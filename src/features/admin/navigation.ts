@@ -66,6 +66,8 @@ export const NAV: NavEntry[] = [
     icon: "stack",
     tabs: [
       { href: "/admin/inventory", key: "items", permission: BUSINESS, exact: true, also: ["/admin/inventory/items"] },
+      // One product by scan or many from an Excel file (ADR-030).
+      { href: "/admin/inventory/import", key: "addItems", permission: "business.products.manage" },
       { href: "/admin/inventory/movements", key: "movements", permission: BUSINESS },
       { href: "/admin/inventory/purchases", key: "purchases", permission: BUSINESS },
       { href: "/admin/inventory/suppliers", key: "suppliers", permission: BUSINESS },

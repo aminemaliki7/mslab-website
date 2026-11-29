@@ -310,6 +310,7 @@ const fr: GuideDict = {
         {
           items: [
             "Articles : créez un article avec son unité, son coût d'achat, son prix de vente et son seuil minimal. La référence (SKU) est attribuée automatiquement.",
+            "Ajouter des articles : Stock → Ajouter. Scannez un produit (s'il existe, indiquez la quantité ; sinon son nom et ses prix), ou importez un fichier Excel avec les colonnes Nom, Prix d'achat, Prix de vente, Code-barres, Quantité (modèle téléchargeable). Chaque ligne est vérifiée avant l'import ; choisissez si les quantités sont du stock déjà possédé ou une livraison achetée.",
             "La quantité en stock ne se modifie jamais à la main : elle change uniquement par des mouvements enregistrés (stock initial, entrée, sortie, perte, endommagé, ajustement d'inventaire). Les ventes et les achats créent leurs mouvements automatiquement.",
             "Mouvements : registre complet et non modifiable — qui a fait quoi, quand et pourquoi.",
             "Achats : un achat de marchandises ou de matières ajoute la quantité au stock, met à jour le coût d'achat et est enregistré comme dépense de type « achat de stock ».",
@@ -676,6 +677,7 @@ const en: GuideDict = {
         {
           items: [
             "Items: create an item with its unit, purchase cost, selling price and minimum level. The reference (SKU) is assigned automatically.",
+            "Adding items: Stock → Add. Scan a product (if it exists, enter the quantity; otherwise its name and prices), or import an Excel file with the columns Name, Purchase price, Selling price, Barcode, Quantity (template provided). Every row is checked before importing; choose whether the quantities are stock you already own or a delivery you bought.",
             "The quantity on hand is never edited by hand: it only changes through recorded movements (initial stock, entry, exit, loss, damaged, stock-count adjustment). Sales and purchases create their movements automatically.",
             "Movements: complete, unchangeable ledger — who did what, when and why.",
             "Purchases: a purchase of goods or materials adds the quantity to stock, updates the purchase cost and is recorded as a \"stock purchase\" expense.",
@@ -1042,6 +1044,7 @@ const ar: GuideDict = {
         {
           items: [
             "الأصناف: أنشئ صنفًا بوحدته وتكلفة شرائه وثمن بيعه وحدّه الأدنى. يُسند المرجع (SKU) تلقائيًا.",
+            "إضافة الأصناف: المخزون ← إضافة. امسح منتجًا (إن كان موجودًا أدخل الكمية؛ وإلا اسمه وأثمانه)، أو استورد ملف Excel بالأعمدة: الاسم، ثمن الشراء، ثمن البيع، الرمز الشريطي، الكمية (النموذج قابل للتحميل). يُتحقق من كل سطر قبل الاستيراد؛ اختر هل الكميات مخزون تملكه أم شحنة مشتراة.",
             "لا تُعدَّل الكمية المتوفرة يدويًا أبدًا: تتغير فقط عبر حركات مسجلة (مخزون أولي، دخول، خروج، ضياع، تلف، تسوية جرد). المبيعات والمشتريات تنشئ حركاتها تلقائيًا.",
             "الحركات: سجل كامل غير قابل للتعديل — من فعل ماذا ومتى ولماذا.",
             "المشتريات: شراء بضائع أو مواد يضيف الكمية إلى المخزون، ويحدّث تكلفة الشراء، ويُسجَّل مصروفًا من نوع «شراء مخزون».",
