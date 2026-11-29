@@ -4,7 +4,7 @@ import { BusinessSupplyIllustration, LibraryIllustration, PrintOnDemandIllustrat
 
 /**
  * Picture for each of MSLAB's four core services, keyed by the service's French slug
- * (stable identifier; slugs are managed in /admin/services). A service added later without a
+ * (stable identifier; slugs are managed in /admin/catalog/services). A service added later without a
  * mapping simply has no illustration (or uses its uploaded image).
  */
 export const SERVICE_ART: Record<string, ComponentType<{ className?: string }>> = {

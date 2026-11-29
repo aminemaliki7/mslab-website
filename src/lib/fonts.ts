@@ -1,4 +1,4 @@
-import { Anton, Archivo, Geist, Geist_Mono, IBM_Plex_Sans_Arabic, Jost } from "next/font/google";
+import { Anton, Archivo, Geist, Geist_Mono, IBM_Plex_Sans_Arabic, Inter, Jost } from "next/font/google";
 
 /**
  * Geist is the primary UI font and is preloaded. The Arabic and mono fonts are NOT preloaded:
@@ -60,3 +60,15 @@ export const plexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const fontVariables = `${jost.variable} ${anton.variable} ${archivo.variable} ${geist.variable} ${geistMono.variable} ${plexArabic.variable}`;
+
+/**
+ * Inter — the back office's UI font only (ADR-029: the admin has its own work-tool design,
+ * separate from the public site's Jost). Loaded by the admin root layout, never by the site.
+ */
+export const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+export const adminFontVariables = `${fontVariables} ${inter.variable}`;

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { PortfolioItem } from "@/features/print-on-demand/queries";
 
-/** Gallery of products MSLAB has made (managed in /admin/print-on-demand). Real photos only. */
+/** Gallery of products MSLAB has made (managed in /admin/catalog/studio). Real photos only. */
 export function PortfolioGallery({ items }: { items: PortfolioItem[] }) {
   return (
     <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">

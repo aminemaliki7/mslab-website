@@ -24,7 +24,7 @@ import { LegalSectionView } from "./legal-blocks";
 import type { InlineContext } from "./legal-inline";
 
 /**
- * Values configured in /admin/settings, keyed by content token. Anything missing here is
+ * Values configured in /admin/settings/company, keyed by content token. Anything missing here is
  * removed from the page by resolveSections() — never shown as a placeholder.
  */
 function configuredValues(locale: Locale, settings: SiteSettings): ResolvedValues {

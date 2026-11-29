@@ -20,9 +20,9 @@ const analyticsOrigins = isProduction
  * The browser talks to Supabase only to upload print-on-demand files to Storage (ADR-021);
  * all data access stays server-side.
  */
-const csp = [
+const cspDirectives = (scriptExtra = "") => [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${gtmScriptOrigin}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${scriptExtra}${gtmScriptOrigin}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseOrigin}${analyticsOrigins}`.trim(),
   "font-src 'self'",
@@ -33,7 +33,16 @@ const csp = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
-].join("; ");
+];
+const csp = cspDirectives().join("; ");
+
+/**
+ * Back office only: the sale scanner (ADR-030) uses the phone camera and, on browsers without a
+ * native barcode reader (iPhone), a WebAssembly decoder served from /vendor/zxing. So /admin may
+ * use the camera of its own origin and compile WebAssembly ('wasm-unsafe-eval' allows
+ * WebAssembly only, not JavaScript eval). The public site keeps camera=() and no WebAssembly.
+ */
+const adminCsp = cspDirectives(" 'wasm-unsafe-eval'").join("; ");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -51,8 +60,50 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Declared after the rule above on purpose: for the same key, the last matching rule wins.
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: adminCsp },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
+        ],
+      },
       // Preview deployments must never be indexed (robots.ts covers crawlers that read robots.txt).
       ...(isProduction ? [] : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
+    ];
+  },
+  // Admin reorganisation (ADR-029): every former back-office URL keeps working (bookmarks,
+  // notification e-mails such as /admin/quotations?ref=…). Query strings are passed through.
+  async redirects() {
+    const moved: Array<[string, string]> = [
+      ["/admin/business/sales", "/admin/sales/orders"],
+      ["/admin/business/customers", "/admin/sales/customers"],
+      ["/admin/business/products", "/admin/inventory"],
+      ["/admin/business/stock", "/admin/inventory/movements"],
+      ["/admin/business/expenses", "/admin/finance/expenses"],
+      ["/admin/business/analytics", "/admin/finance/analytics"],
+      ["/admin/business/reports", "/admin/finance/reports"],
+      ["/admin/business/journal", "/admin/operations"],
+      ["/admin/business/tasks", "/admin/operations/tasks"],
+      ["/admin/business/closing", "/admin/operations/closing"],
+      ["/admin/business/team", "/admin/team"],
+      ["/admin/business/settings", "/admin/settings/business"],
+      ["/admin/business/export", "/admin/export"],
+      ["/admin/quotations", "/admin/sales/requests"],
+      ["/admin/inquiries", "/admin/sales/messages"],
+      ["/admin/products", "/admin/catalog/products"],
+      ["/admin/categories", "/admin/catalog/categories"],
+      ["/admin/services", "/admin/catalog/services"],
+      ["/admin/print-on-demand", "/admin/catalog/studio"],
+    ];
+    return [
+      { source: "/admin/business", destination: "/admin", permanent: true },
+      // Internal stock items now live under /admin/inventory/items/… (the list is /admin/inventory).
+      { source: "/admin/business/products/:path+", destination: "/admin/inventory/items/:path+", permanent: true },
+      ...moved.flatMap(([from, to]) => [
+        { source: from, destination: to, permanent: true },
+        { source: `${from}/:path+`, destination: `${to}/:path+`, permanent: true },
+      ]),
     ];
   },
   images: {

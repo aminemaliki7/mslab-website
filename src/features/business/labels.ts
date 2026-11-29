@@ -7,6 +7,7 @@ const ORDER_TONES: Record<OrderStatus, Tone> = {
   new: "accent",
   confirmed: "accent",
   in_production: "warning",
+  quality_check: "warning",
   ready: "success",
   delivered: "neutral",
   cancelled: "danger",

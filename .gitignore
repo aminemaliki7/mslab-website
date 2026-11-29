@@ -58,3 +58,9 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+.vercel
+.env*
+
+# barcode decoder copied from node_modules by scripts/copy-scanner-wasm.mjs
+/public/vendor/zxing/

@@ -40,7 +40,7 @@ export const viewport: Viewport = {
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
-  // A language switched off in /admin/settings sends visitors to the French site.
+  // A language switched off in /admin/settings/company sends visitors to the French site.
   const [{ enabledLocales }, dict] = await Promise.all([getSiteSettings(), getDictionary(locale)]);
   if (!enabledLocales.includes(locale)) redirect(`/${defaultLocale}`);
   return (

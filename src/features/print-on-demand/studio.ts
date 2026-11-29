@@ -1,7 +1,7 @@
 /**
  * MSLAB Studio configuration types (ADR-026). Pure module: shared by server queries, the
  * editor, the server action and the admin. Configuration is entered by MSLAB in
- * /admin/print-on-demand/studio/<product>; nothing here describes a real product.
+ * /admin/catalog/studio/studio/<product>; nothing here describes a real product.
  */
 import type { MockupKey } from "./mockup-keys";
 

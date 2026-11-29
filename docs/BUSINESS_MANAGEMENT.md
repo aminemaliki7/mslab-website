@@ -57,7 +57,7 @@ audit trigger on every table.
 | Table | Purpose | Write path |
 |---|---|---|
 | `business_categories` | configurable categories, `kind` = `product` \| `expense` | RLS (products.manage / expenses.manage) |
-| `business_products` | product, material or service: SKU, unit, purchase cost, selling price, `quantity_on_hand`, `min_stock`, image, archive, optional `catalog_product_id` | RLS for descriptive fields; **quantity only through stock RPCs** (guard trigger) |
+| `business_products` | product, material or service: SKU (**assigned automatically** since 2026-11-28 — `PREFIX-0001`, prefix from the category name or the item type, next free number; never typed nor changed, see `features/business/sku.ts`), unit, purchase cost, selling price, `quantity_on_hand`, `min_stock`, image, archive, optional `catalog_product_id` | RLS for descriptive fields; **quantity only through stock RPCs** (guard trigger) |
 | `inventory_movements` | append-only stock ledger: type, signed quantity, before/after, reason, user, source (sale / expense) | `business_record_stock_movement`, sale & expense RPCs only |
 | `business_customers` | individual / company, contact data, notes, archive | RLS (customers.manage), no delete |
 | `business_customer_notes` | internal notes & follow-up history (insert-only) | RLS |
@@ -95,6 +95,8 @@ audit trigger on every table.
 - Ledger tables have no UPDATE/DELETE grant; corrections are new rows. Every table is in `audit.log`.
 
 ## 4. Screens (Phase 1)
+
+> **2026-11-28 (ADR-029):** the business screens moved into the reorganised back office — `/admin/business/*` now redirects (308) to `/admin/sales/*`, `/admin/inventory/*`, `/admin/finance/*`, `/admin/operations/*`, `/admin/team`, `/admin/settings/business`; the overview is merged into `/admin`. Route map: `docs/ADMIN_REORGANISATION.md` §8. The routes below are the original (Phase 1–3) addresses.
 
 New sidebar group **Gestion commerciale**, shown only with `business.read`. Existing groups are
 unchanged for the current accounts (they are filtered by their own Phase 0 permissions so a Gérant or
@@ -175,6 +177,32 @@ Recipients: day closed, new sale, payment received, incident → `business.read`
 
 - Database, per persona in a rolled-back block: summary of a sample day exact (revenue 135.00, collected 100.00, operating 40.50, stock purchase 60.00 excluded, result 94.50, receivables 35.00, 1 order delivered, 3 units sold); Associé cannot close the day or record an expense, can assign a task and comment on the report; Gérant moves the task to completed (history = 2 status rows, `completed_at` set); closing stores the snapshot (timeline 2 entries); double close refused; expense and journal entry on the closed day refused for the Gérant; Gérant cannot correct; direct report update refused; Administrator records the late expense and corrects with recomputed figures (operating 45.50, version 2, 1 correction row); anonymous denied on tables and on the summary function.
 - `tsc`, ESLint, unit tests (165, incl. `business-summary.test.mts`), production build.
+
+## 5b. Sale scanner & barcode labels (ADR-030, 2026-11-29)
+
+**Need.** Sales are recorded at the counter every day, often in bulk. The team scans items with a
+phone instead of picking them from a list.
+
+**Decision.** Scanning only *fills the sale form*; recording stays the existing
+`business_record_sale` RPC (one transaction: sale, stock exit, customer link, payment). No new
+write path, no new permission: scanning needs `business.sales.manage` like any sale.
+
+| Piece | Where | Notes |
+|---|---|---|
+| Item barcode | `business_products.barcode` (migration `20261201100000_item_barcodes.sql`, applied to mslab-dev 2026-11-29) | optional manufacturer code (EAN/UPC/ISBN/Code 128), printable ASCII 3–64, unique; edited like any descriptive field (RLS `business.products.manage`); typed, read by a USB reader or scanned with the camera from the item form |
+| Matching | `features/business/scan.ts` | barcode first, then the item reference (SKU, case-insensitive); numeric codes compared without leading zeros (UPC-A ↔ EAN-13). Runs in the browser on the item list already loaded by the sale page — no request per scan |
+| Camera reader | `components/admin/business/barcode-scanner.tsx` | native `BarcodeDetector` when it reads EAN-13 + Code 128 (Chrome Android); otherwise the `barcode-detector` ponyfill (zxing-cpp WebAssembly). Continuous mode, same code ignored 1.5 s, beep + vibration |
+| Sale form | `components/admin/business/sale-form.tsx` | scan bar (camera button + "barcode or reference" field that also takes USB/Bluetooth readers); a scan adds the line with the item price or +1 on its line; quantities stay editable for bulk orders. `?scan=1` opens the camera (Today → "Scanner une vente", quick create). Unknown code → "create an item with this code" in a new tab; the item list reloads when the member comes back (basket kept) |
+| **One-tap screens** (owner request 2026-11-29: "the user only scans, everything else automatic") | `/admin/sales/quick` ("Vendre") and `/admin/inventory/receive` ("Recevoir"), `?scan=1` opens the camera; Today's two first buttons, quick create, Sales and Purchases headers. `components/admin/business/scan-counter.tsx` + `features/business/quick-actions.ts` | the member scans and taps one button. **Sell**: walk-in unless a customer is picked, paid in full in cash (method chips), status `delivered` (untick for an order produced/delivered later → Production, or unpaid), same `business_record_sale` RPC. **Receive**: label "Réception de marchandises", today's date, amount = items total, nature `stock_purchase`, cost updated, same `business_record_expense` RPC; an unknown barcode becomes an item on the spot (`quickCreateItem`: name + optional prices, reference automatic, barcode saved); after saving, labels are offered for the items without a barcode (`/admin/inventory/labels?items=id:qty,…`). Totals are computed on the server from the lines. Full forms stay behind "Plus d'options" |
+| Goods receipt | `/admin/inventory/purchases/new` (`?scan=1` opens the camera; Purchases → "Scanner une livraison", quick create) | the expense form opened as a stock purchase; a scan adds the item at its last purchase cost or +1; "amount = items total" fills the amount. Saved by `business_record_expense` (stock `purchase` movements + cost update + expense, one transaction), needs `business.expenses.manage`. The same scan bar appears in the stock-purchase lines of Finance › Expenses |
+| Shared scan bar | `components/admin/business/scan-bar.tsx` | camera button, code field (USB/Bluetooth readers), last result, unknown-code link, item-list refresh on return — used by the sale and purchase forms |
+| Labels | `/admin/inventory/labels`, `features/business/code128.ts` | Code 128 set B encoder written in-house (no dependency), checked by decoding with the same reader in `tests/unit/business-scan.test.mts`; 50 × 30 mm labels with name, reference and optional price, printed from the browser |
+| Decoder file | `scripts/copy-scanner-wasm.mjs` (`predev`, `prebuild`) → `public/vendor/zxing/zxing_reader-<version>.wasm` (git-ignored) | served from our origin; the library's CDN default is not used |
+| Headers | `next.config.ts` | `/admin/:path*` only: `Permissions-Policy camera=(self)` and CSP `script-src … 'wasm-unsafe-eval'` (WebAssembly compilation only, not JS `eval`). The public site keeps `camera=()` and no WebAssembly |
+
+**Limits.** The camera needs HTTPS (or `localhost`): on a phone, test against a deployed URL, not
+`http://<LAN IP>:3000`. Manual stock movements (loss, damage, count adjustment) are still chosen
+from the item page, not scanned.
 
 ## 6. Environment & rollout
 

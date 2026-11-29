@@ -56,13 +56,13 @@ export async function recordExpense(_prev: AdminActionState, formData: FormData)
   if (error) return fromRpc(error, "record expense");
   if (receipt && !(await attachFile("expense", expenseId, receipt))) {
     // The expense itself is recorded; only the receipt failed — say so on its page.
-    redirect(`/admin/business/expenses/${expenseId}?upload=failed`);
+    redirect(`/admin/finance/expenses/${expenseId}?upload=failed`);
   }
   if (formData.get("stay") === "1") {
     refresh();
     return success("Dépense enregistrée.");
   }
-  redirect(`/admin/business/expenses/${expenseId}?saved=1`);
+  redirect(`/admin/finance/expenses/${expenseId}?saved=1`);
 }
 
 export async function updateExpense(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {

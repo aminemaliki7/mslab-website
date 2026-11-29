@@ -4,8 +4,8 @@
  * status is switched to "validated".
  *
  * Inline syntax inside every string (rendered by components/legal/legal-inline.tsx):
- *   {ph:key}            value MSLAB enters in /admin/settings → "Informations légales"
- *   {fact:key}          company fact from /admin/settings (contact details, legal name)
+ *   {ph:key}            value MSLAB enters in /admin/settings/company → "Informations légales"
+ *   {fact:key}          company fact from /admin/settings/company (contact details, legal name)
  *   [[ … ]]             optional segment: dropped when a value inside it is not configured yet
  *
  * A value that is not configured is NEVER shown as a placeholder on the public site: the
@@ -61,7 +61,7 @@ export const PLACEHOLDERS = [
 export type PlaceholderKey = (typeof PLACEHOLDERS)[number];
 
 /**
- * Placeholders edited in /admin/settings → "Informations légales" (stored in
+ * Placeholders edited in /admin/settings/company → "Informations légales" (stored in
  * site_settings.legal_facts). address/phone/email are the existing contact settings instead.
  * `localized: false` = one value for every language (identifiers, references).
  */

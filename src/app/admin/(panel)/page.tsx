@@ -1,197 +1,226 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
-import { AdminPageHeader, Notice, Panel, StatusBadge, Tile } from "@/components/admin/ui";
+import { ChevronIcon, NavIconGlyph, PlusIcon, ScanIcon } from "@/components/admin/icons";
+import { AdminPageHeader, Notice, Panel, RowList, SeeAll, StatusBadge } from "@/components/admin/ui";
 import { requireAdmin } from "@/features/admin/auth";
 import { formatAdminDateTime, type AdminLang } from "@/features/admin/dictionary";
-import { inquiryStatuses, quotationStatuses, type StatusLabel } from "@/features/admin/labels";
-import { adminTitle, getAdminT } from "@/features/admin/lang";
-import { format } from "@/i18n/format";
+import { guideDict } from "@/features/admin/guide-content";
+import { inquiryStatuses, quotationStatuses } from "@/features/admin/labels";
+import { getAdminT } from "@/features/admin/lang";
+import type { NavIcon } from "@/features/admin/navigation";
+import { newInboxCounts, recentInbox } from "@/features/admin/queries";
+import { shellDict, type AdminShellDict } from "@/features/admin/shell-dictionary";
+import { businessToday, formatDay } from "@/features/business/dates";
+import { businessDict } from "@/features/business/dictionary";
+import { formatMoney } from "@/features/business/money";
 import { getPermissions } from "@/features/business/permissions";
-import { createSessionClient } from "@/lib/supabase/server";
+import { listTasks, myOpenOrdersCount, periodSummary, reportForDay } from "@/features/business/queries";
+import { parseSummary } from "@/features/business/summary";
+import { format } from "@/i18n/format";
 
-export const generateMetadata = adminTitle((t) => t.dashboard.title);
+export async function generateMetadata() {
+  const { lang } = await getAdminT();
+  return { title: shellDict(lang).home.title };
+}
+
+type Action = { key: keyof AdminShellDict["home"]["actions"]; href: string; permission: string; icon: NavIcon | "plus" | "scan" };
+
+/** The counter actions, in order; at most four are shown (those the member may do). */
+const ACTIONS: Action[] = [
+  // The two scanner screens (ADR-030): the member scans, the rest is automatic.
+  { key: "sell", href: "/admin/sales/quick?scan=1", permission: "business.sales.manage", icon: "scan" },
+  { key: "receive", href: "/admin/inventory/receive?scan=1", permission: "business.expenses.manage", icon: "box" },
+  { key: "expense", href: "/admin/finance/expenses#new", permission: "business.expenses.manage", icon: "wallet" },
+  { key: "customer", href: "/admin/sales/customers/new", permission: "business.customers.manage", icon: "users" },
+  { key: "journal", href: "/admin/operations#new", permission: "business.journal.write", icon: "journal" },
+  { key: "task", href: "/admin/operations/tasks#new", permission: "business.tasks.assign", icon: "check" },
+];
 
 /**
- * Dashboard, in the order the team works: what needs handling now (new requests and
- * messages), quick actions for the common tasks, then the site at a glance and recent activity.
+ * "Aujourd'hui" (ADR-029, simplified at the owner's request): the manager serves customers at the
+ * counter, so the home page only offers the actions to record, today's three figures and a short
+ * list of what is waiting. Everything else lives in its own page (menu). Figures come from
+ * business_period_summary() for today — recorded rows only, never sample data.
  */
-export default async function DashboardPage() {
-  const [admin, { lang, t }] = await Promise.all([requireAdmin(), getAdminT()]);
-  // Members whose work is the business module only (Gérant, Associé) land on its overview.
-  const permissions = await getPermissions();
-  if (permissions.has("business.read") && !permissions.has("site.content.manage")) redirect("/admin/business");
-  const d = t.dashboard;
-  const db = await createSessionClient();
-  const count = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
-
-  const [newQuotations, newInquiries, publishedProducts, draftProducts, categories, publishedServices, quotations, inquiries, unsent] = await Promise.all([
-    count(db.from("quotation_requests").select("id", { count: "exact", head: true }).eq("status", "new")),
-    count(db.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new")),
-    count(db.from("products").select("id", { count: "exact", head: true }).eq("status", "published")),
-    count(db.from("products").select("id", { count: "exact", head: true }).eq("status", "draft")),
-    count(db.from("categories").select("id", { count: "exact", head: true })),
-    count(db.from("services").select("id", { count: "exact", head: true }).eq("status", "published")),
-    db.from("quotation_requests").select("id, reference, full_name, company_name, status, created_at").order("created_at", { ascending: false }).limit(5),
-    db.from("inquiries").select("id, reference, full_name, subject, status, created_at").order("created_at", { ascending: false }).limit(5),
-    count(db.from("quotation_requests").select("id", { count: "exact", head: true }).is("notified_at", null).not("notification_error", "is", null)),
-  ]);
-
-  const qStatus = quotationStatuses(t);
-  const iStatus = inquiryStatuses(t);
+export default async function TodayPage() {
+  // Session first: requireAdmin() marks the render as request-time (connection()) before any
+  // Supabase client reads the clock; starting getPermissions() alongside it made Next report
+  // "Date.now() while prerendering" on /admin.
+  const admin = await requireAdmin();
+  const [{ lang, t }, permissions] = await Promise.all([getAdminT(), getPermissions()]);
+  const s = shellDict(lang);
+  const h = s.home;
+  const can = (p: string) => permissions.has(p);
   const firstName = (admin.profile.full_name ?? "").trim().split(/\s+/)[0];
+  const seesRequests = can("requests.read") || can("requests.read.custom") || can("requests.read.digital");
+  const seesMessages = can("messages.read");
+
+  if (!can("business.read")) {
+    const title = firstName ? format(h.hello, { name: firstName }) : h.title;
+    if (!seesRequests && !seesMessages) {
+      return (
+        <>
+          <AdminPageHeader title={title} />
+          <Notice tone="warning">{h.noAccess}</Notice>
+        </>
+      );
+    }
+    return <WebsiteHome title={title} lang={lang} t={t} s={s} seesRequests={seesRequests} seesMessages={seesMessages} />;
+  }
+
+  const today = businessToday();
+  const [{ data: raw, error }, inbox, { data: myTasks }, todayReport, myOrders] = await Promise.all([
+    periodSummary(today, today),
+    newInboxCounts(),
+    listTasks({ view: "mine", userId: admin.id, today, limit: 50 }),
+    reportForDay(today),
+    myOpenOrdersCount(admin.id),
+  ]);
+  const sum = parseSummary(raw);
+  const open = sum.ordersOpen;
+  const money = (cents: number) => formatMoney(cents, lang, { cents: true });
+
+  const actions = ACTIONS.filter((a) => can(a.permission)).slice(0, 4);
+
+  // What is waiting, most urgent first; only non-zero lines, five at most.
+  const todo = [
+    { label: h.myOrders, value: myOrders, href: "/admin/production" },
+    { label: h.toDeliver, value: open.ready ?? 0, href: "/admin/production?status=ready" },
+    { label: h.toConfirm, value: open.new ?? 0, href: "/admin/production?status=new" },
+    { label: h.overdueTasks, value: sum.tasksOverdue, href: "/admin/operations/tasks?view=overdue", danger: true },
+    seesRequests ? { label: h.newRequests, value: inbox.requests, href: "/admin/sales/requests?status=new" } : null,
+    seesMessages ? { label: h.newMessages, value: inbox.messages, href: "/admin/sales/messages?status=new" } : null,
+    { label: h.lowStock, value: sum.lowStock, href: "/admin/inventory?view=low" },
+    { label: h.myTasks, value: myTasks.length, href: "/admin/operations/tasks?view=mine" },
+  ]
+    .filter((x): x is { label: string; value: number; href: string; danger?: boolean } => x !== null && x.value > 0)
+    .slice(0, 5);
+  const closeDay = can("business.day.close") && !todayReport;
 
   return (
-    <>
-      <AdminPageHeader title={firstName ? format(d.hello, { name: firstName }) : d.title} description={d.intro} />
+    <div className="mx-auto max-w-4xl">
+      <AdminPageHeader
+        title={firstName ? format(h.hello, { name: firstName }) : h.title}
+        description={formatDay(today, lang)}
+        actions={
+          // The map of how sections connect (top of the guide), one tap away for new members.
+          <Link href="/admin/guide#map" className="text-accent inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">
+            {guideDict(lang).map.link}
+          </Link>
+        }
+      />
 
-      {unsent > 0 ? <Notice tone="warning">{format(d.unsent, { count: unsent })}</Notice> : null}
-
-      {/* 1. To handle */}
-      <section aria-labelledby="todo-heading">
-        <h2 id="todo-heading" className="text-fg mb-3 text-lg font-semibold">
-          {d.todoTitle}
-        </h2>
-        {newQuotations + newInquiries === 0 ? (
-          <p className="bg-success-soft text-success rounded-[var(--radius-card)] px-5 py-4 font-medium">{d.nothingTodo}</p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            <li>
-              <TodoTile href="/admin/quotations?status=new" value={newQuotations} label={d.newQuotes} cta={d.open} />
-            </li>
-            <li>
-              <TodoTile href="/admin/inquiries?status=new" value={newInquiries} label={d.newMessages} cta={d.open} />
-            </li>
-          </ul>
-        )}
-      </section>
-
-      {/* 2. Quick actions */}
-      <section aria-labelledby="quick-heading" className="mt-10">
-        <h2 id="quick-heading" className="text-fg mb-3 text-lg font-semibold">
-          {d.quickTitle}
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { href: "/admin/products/new", label: d.addProduct },
-            { href: "/admin/categories#new", label: d.addCategory },
-            { href: "/admin/print-on-demand/portfolio/new", label: d.addWork },
-            { href: "/admin/settings", label: d.editCompany },
-          ].map((action) => (
-            <li key={action.href}>
-              <Tile href={action.href} className="flex h-full min-h-16 items-center gap-3 font-semibold">
-                <span aria-hidden="true" className="bg-accent-soft text-accent grid size-9 shrink-0 place-items-center rounded-full text-lg">
-                  +
-                </span>
-                {action.label}
-              </Tile>
+      {actions.length > 0 ? (
+        <ul className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {actions.map((a, i) => (
+            <li key={a.key}>
+              <Link
+                href={a.href}
+                className={
+                  i === 0 && a.key === "sell"
+                    ? "bg-primary text-on-primary hover:bg-primary-hover flex min-h-20 flex-col items-start justify-between gap-2 rounded-[var(--radius-card)] p-4 text-[0.9375rem] font-semibold"
+                    : "border-line bg-bg hover:border-line-strong hover:bg-surface/60 text-fg flex min-h-20 flex-col items-start justify-between gap-2 rounded-[var(--radius-card)] border p-4 text-[0.9375rem] font-semibold"
+                }
+              >
+                <span className={i === 0 && a.key === "sell" ? "" : "text-primary"}>{a.icon === "plus" ? <PlusIcon size={22} /> : a.icon === "scan" ? <ScanIcon size={22} /> : <NavIconGlyph name={a.icon} size={22} />}</span>
+                {h.actions[a.key]}
+              </Link>
             </li>
           ))}
         </ul>
-      </section>
+      ) : null}
 
-      {/* 3. The site at a glance */}
-      <section aria-labelledby="site-heading" className="mt-10">
-        <h2 id="site-heading" className="text-fg mb-3 text-lg font-semibold">
-          {d.siteTitle}
-        </h2>
-        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <Stat href="/admin/products?status=published" value={publishedProducts} label={d.publishedProducts} />
-          <Stat href="/admin/products?status=draft" value={draftProducts} label={d.draftProducts} />
-          <Stat href="/admin/categories" value={categories} label={d.categories} />
-          <Stat href="/admin/services" value={publishedServices} label={d.publishedServices} />
-        </ul>
-      </section>
+      {error ? <Notice tone="danger">{businessDict(lang).common.loadError}</Notice> : null}
+      {/* Today's three figures: one compact block on phones, three cards from tablet width. */}
+      <ul className="border-line bg-bg divide-line mb-6 divide-y rounded-[var(--radius-card)] border sm:grid sm:grid-cols-3 sm:gap-3 sm:divide-y-0 sm:border-0 sm:bg-transparent">
+        {[
+          { label: h.salesToday, value: `${sum.salesCount} · ${money(sum.revenue)}`, href: "/admin/sales/orders" },
+          { label: h.collectedToday, value: money(sum.collected), href: "/admin/sales/payments" },
+          { label: h.owed, value: money(sum.receivableTotal), href: "/admin/finance", hint: h.owedHint, warn: sum.receivableTotal > 0 },
+        ].map((k) => (
+          <li key={k.label}>
+            <Link href={k.href} className="hover:bg-surface sm:border-line sm:bg-bg sm:hover:border-line-strong flex min-h-12 items-center justify-between gap-3 px-4 py-2.5 sm:block sm:h-full sm:rounded-[var(--radius-card)] sm:border sm:p-4 sm:hover:bg-bg">
+              <span className="text-fg-muted text-xs font-medium">{k.label}</span>
+              <span className={`block text-base font-semibold tabular-nums sm:mt-1 sm:text-xl ${k.warn ? "text-warning" : "text-fg"}`} dir="ltr">
+                {k.value}
+              </span>
+              {k.hint ? <span className="text-fg-subtle mt-1 hidden text-xs sm:block">{k.hint}</span> : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
 
-      {/* 4. Recent activity */}
-      <div className="mt-10 grid gap-6 xl:grid-cols-2">
-        <Panel title={d.recentQuotes} actions={<SeeAll href="/admin/quotations">{t.common.seeAll}</SeeAll>}>
-          <ActivityList
-            lang={lang}
-            empty={d.noQuotes}
-            items={(quotations.data ?? []).map((q) => ({
-              href: `/admin/quotations/${q.id}`,
-              title: q.company_name ? `${q.full_name} (${q.company_name})` : q.full_name,
-              meta: q.reference,
-              date: q.created_at,
-              badge: qStatus[q.status],
-            }))}
-          />
-        </Panel>
-        <Panel title={d.recentMessages} actions={<SeeAll href="/admin/inquiries">{t.common.seeAll}</SeeAll>}>
-          <ActivityList
-            lang={lang}
-            empty={d.noMessages}
-            items={(inquiries.data ?? []).map((i) => ({
-              href: `/admin/inquiries/${i.id}`,
-              title: i.subject,
-              meta: `${i.full_name} · ${i.reference}`,
-              date: i.created_at,
-              badge: iStatus[i.status],
-            }))}
-          />
-        </Panel>
+      <Panel title={h.todo}>
+        {todo.length === 0 && !closeDay ? (
+          <p className="text-success text-sm font-medium">{h.todoEmpty}</p>
+        ) : (
+          <ul className="divide-line -mx-4 -my-4 divide-y">
+            {todo.map((x) => (
+              <li key={x.label}>
+                <Link href={x.href} className="hover:bg-surface flex min-h-12 items-center gap-3 px-4 py-2 text-sm">
+                  <span className={`min-w-8 rounded-full px-2 text-center text-xs leading-6 font-semibold tabular-nums ${x.danger ? "bg-danger-soft text-danger" : "bg-warning-soft text-warning"}`}>{x.value}</span>
+                  <span className="flex-1 font-medium">{x.label}</span>
+                  <ChevronIcon size={16} className="text-fg-subtle rtl:-scale-x-100" />
+                </Link>
+              </li>
+            ))}
+            {closeDay ? (
+              <li>
+                <Link href="/admin/operations/closing" className="hover:bg-surface flex min-h-12 items-center gap-3 px-4 py-2 text-sm">
+                  <span className="text-primary min-w-8 text-center">
+                    <NavIconGlyph name="lock" size={18} />
+                  </span>
+                  <span className="flex-1 font-medium">{h.dayOpen}</span>
+                  <ChevronIcon size={16} className="text-fg-subtle rtl:-scale-x-100" />
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+type AdminT = Awaited<ReturnType<typeof getAdminT>>["t"];
+
+/** Members without business access (website editors): the website inbox. */
+async function WebsiteHome({ title, lang, t, s, seesRequests, seesMessages }: { title: string; lang: AdminLang; t: AdminT; s: AdminShellDict; seesRequests: boolean; seesMessages: boolean }) {
+  const recent = await recentInbox(6);
+  const qStatus = quotationStatuses(t);
+  const iStatus = inquiryStatuses(t);
+  return (
+    <>
+      <AdminPageHeader title={title} description={s.home.websiteIntro} />
+      <div className="grid gap-4 xl:grid-cols-2">
+        {seesRequests ? (
+          <Panel title={s.tabs.requests} actions={<SeeAll href="/admin/sales/requests">{t.common.seeAll}</SeeAll>}>
+            <RowList
+              empty={s.home.recentRequestsEmpty}
+              items={recent.requests.map((q) => ({
+                key: q.id,
+                href: `/admin/sales/requests/${q.id}`,
+                title: q.company_name ? `${q.full_name} (${q.company_name})` : q.full_name,
+                meta: `${q.reference} · ${formatAdminDateTime(q.created_at, lang)}`,
+                trailing: <StatusBadge status={qStatus[q.status]} />,
+              }))}
+            />
+          </Panel>
+        ) : null}
+        {seesMessages ? (
+          <Panel title={s.tabs.messages} actions={<SeeAll href="/admin/sales/messages">{t.common.seeAll}</SeeAll>}>
+            <RowList
+              empty={t.dashboard.noMessages}
+              items={recent.messages.map((i) => ({
+                key: i.id,
+                href: `/admin/sales/messages/${i.id}`,
+                title: i.subject,
+                meta: `${i.full_name} · ${i.reference} · ${formatAdminDateTime(i.created_at, lang)}`,
+                trailing: <StatusBadge status={iStatus[i.status]} />,
+              }))}
+            />
+          </Panel>
+        ) : null}
       </div>
     </>
-  );
-}
-
-function TodoTile({ href, value, label, cta }: { href: string; value: number; label: string; cta: string }) {
-  return (
-    <Tile href={href} className={value > 0 ? "border-accent bg-accent-soft/40" : undefined}>
-      <span className="flex items-end justify-between gap-4">
-        <span>
-          <span className="text-fg block text-4xl font-semibold tabular-nums" dir="ltr">
-            {value}
-          </span>
-          <span className="text-fg mt-1 block font-medium">{label}</span>
-        </span>
-        <span className="text-accent text-sm font-semibold">{cta}</span>
-      </span>
-    </Tile>
-  );
-}
-
-function Stat({ href, value, label }: { href: string; value: number; label: string }) {
-  return (
-    <li>
-      <Tile href={href} className="h-full">
-        <span className="text-fg block text-2xl font-semibold tabular-nums" dir="ltr">
-          {value}
-        </span>
-        <span className="text-fg-muted mt-1 block text-sm">{label}</span>
-      </Tile>
-    </li>
-  );
-}
-
-function SeeAll({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className="text-accent inline-flex min-h-11 items-center text-sm font-medium">
-      {children}
-    </Link>
-  );
-}
-
-function ActivityList({ items, empty, lang }: { items: Array<{ href: string; title: string; meta: string; date: string; badge: StatusLabel }>; empty: string; lang: AdminLang }) {
-  if (items.length === 0) return <p className="text-fg-muted text-sm">{empty}</p>;
-  return (
-    <ul className="divide-line -my-2 divide-y">
-      {items.map((item) => (
-        <li key={item.href}>
-          <Link href={item.href} className="hover:bg-surface -mx-2 flex items-center justify-between gap-4 rounded-[var(--radius-control)] px-2 py-3">
-            <span className="min-w-0">
-              <span dir="auto" className="text-fg block truncate text-start font-medium">
-                {item.title}
-              </span>
-              <span className="text-fg-muted block text-xs">
-                <span dir="auto">{item.meta}</span> · {formatAdminDateTime(item.date, lang)}
-              </span>
-            </span>
-            <StatusBadge status={item.badge} />
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }

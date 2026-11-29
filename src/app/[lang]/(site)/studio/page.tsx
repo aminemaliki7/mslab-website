@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * MSLAB Studio (docs/STUDIO_CX_PLAN.md): prepare a production project in five steps and send it
  * as a quote request. The supports, their photos and the verified options come from the admin
- * (/admin/print-on-demand); the request goes through the existing production request form and
+ * (/admin/catalog/studio); the request goes through the existing production request form and
  * server action (validation, anti-spam, upload tickets unchanged).
  */
 export default async function StudioPage() {

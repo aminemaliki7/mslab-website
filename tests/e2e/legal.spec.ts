@@ -29,7 +29,7 @@ for (const locale of LOCALES) {
         const anchors = await page.locator('main a[href^="#"]').evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
         for (const anchor of anchors) await expect(page.locator(anchor)).toHaveCount(1);
 
-        // Values not configured in /admin/settings are hidden: no marker, token or markup leaks.
+        // Values not configured in /admin/settings/company are hidden: no marker, token or markup leaks.
         const text = await page.locator("main").innerText();
         expect(text).not.toMatch(/compléter|to be completed|يُستكمل|\{(?:ph|fact):|\[\[|\]\]/i);
         expect(text).not.toMatch(/Version provisoire|Provisional version|نسخة مؤقتة/i);

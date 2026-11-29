@@ -71,6 +71,8 @@ migration history), `src/features/admin/*`, `src/app/admin/(panel)/*`, `src/comp
 
 ## 1. Navigation architecture
 
+> **Superseded for routes by ADR-029** (`docs/ADMIN_REORGANISATION.md`): the implemented sections and URLs are listed there (§8). The module plan below still applies.
+
 **Recommendation: one unified back office.** The ERP *is* the admin: the website content becomes one
 section ("Site web") instead of building a second workspace beside it (that would duplicate the shell,
 auth, i18n and the requests inbox). URLs stay under `/admin/*`; the sidebar is grouped and filtered

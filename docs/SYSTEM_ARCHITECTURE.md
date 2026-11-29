@@ -140,6 +140,7 @@ Rule: anything reading `cookies()`/`headers()` stays out of `'use cache'` and in
 | `@playwright/test` | planned (dev) | E2E | 2 |
 | `supabase` CLI | planned (dev, via npx) | local stack, migrations, types | 3 |
 | `prettier` + `prettier-plugin-tailwindcss` | optional (dev) | formatting / class sorting | 2 |
+| `barcode-detector` 3.2.3 (pinned) → `zxing-wasm` 3.1.6 | installed | phone barcode reading in the admin sale scanner on browsers without a native `BarcodeDetector` (iPhone). MIT, maintained; only loaded by `import()` when the scanner opens; decoder `.wasm` served from `/vendor/zxing` (ADR-030, `docs/BUSINESS_MANAGEMENT.md` §5b). Label barcodes are generated in-house (`features/business/code128.ts`), no package | business |
 | Email SDK | **not planned** | use `fetch` to provider API | — |
 | i18n library, UI kit, state manager, form library, `clsx`/`tailwind-merge`, `negotiator` | **not planned** | covered by platform features | — |
 

@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -15,6 +16,10 @@ export type AdminUser = { id: string; email: string | null; profile: Tables<"adm
 type AdminSession = { admin: AdminUser; mfaVerified: boolean };
 
 const getAdminSession = cache(async (): Promise<AdminSession | null> => {
+  // The session check compares the token expiry with the clock (Date.now()). Mark it as
+  // request-time so Next never runs it while prefetching/prerendering an admin route
+  // (dev error "Date.now() while prerendering"; docs: optimizing-prefetching, connection).
+  await connection();
   const supabase = await createSessionClient();
   const {
     data: { user },

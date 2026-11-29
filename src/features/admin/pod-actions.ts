@@ -193,7 +193,7 @@ export async function savePortfolioItem(_prev: AdminActionState, formData: FormD
     return fromDb(error, "insert portfolio item");
   }
   updateTag(PORTFOLIO_TAG);
-  redirect(`/admin/print-on-demand/portfolio/${data.id}?created=1`);
+  redirect(`/admin/catalog/studio/portfolio/${data.id}?created=1`);
 }
 
 export async function deletePortfolioItem(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -206,7 +206,7 @@ export async function deletePortfolioItem(_prev: AdminActionState, formData: For
   if (error) return fromDb(error, "delete portfolio item");
   if (current?.image_path) await db.storage.from(CATALOG_BUCKET).remove([current.image_path]);
   updateTag(PORTFOLIO_TAG);
-  redirect("/admin/print-on-demand");
+  redirect("/admin/catalog/studio");
 }
 
 // ─── Mockup studio products ──────────────────────────────────────────────────

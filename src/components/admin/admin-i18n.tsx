@@ -23,7 +23,7 @@ export function AdminLangSwitcher({ current, label, className }: { current: Admi
     <form action={setAdminLang} className={className}>
       <fieldset>
         <legend className="sr-only">{label}</legend>
-        <div className="border-line inline-flex rounded-full border p-0.5" dir="ltr">
+        <div className="border-line-strong inline-flex rounded-[var(--radius-control)] border p-0.5" dir="ltr">
           {ADMIN_LANGS.map((lang) => (
             <button
               key={lang}
@@ -34,7 +34,7 @@ export function AdminLangSwitcher({ current, label, className }: { current: Admi
               aria-pressed={lang === current}
               title={ADMIN_LANG_NAMES[lang].name}
               className={cn(
-                "inline-flex h-9 min-w-11 items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors",
+                "inline-flex h-7 min-w-9 items-center justify-center rounded-[4px] px-2 text-xs font-semibold transition-colors pointer-coarse:h-9",
                 lang === current ? "bg-primary text-on-primary" : "text-fg-muted hover:bg-surface-strong hover:text-fg",
               )}
             >

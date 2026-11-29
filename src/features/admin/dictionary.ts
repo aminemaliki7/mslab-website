@@ -154,8 +154,8 @@ const fr = {
     unsent: "{count} demande(s) de devis n'ont pas été envoyées par e-mail : consultez-les dans « Demandes de devis ».",
   },
   products: {
-    title: "Produits",
-    description: "Les articles de votre catalogue. Seuls les produits « Publié » apparaissent sur le site.",
+    title: "Produits du site",
+    description: "La vitrine du site public : ce que les visiteurs voient. Seuls les produits « Publié » apparaissent. Ne change pas le stock : pour vendre et compter, utilisez Stock → Articles.",
     count: "{count} produit(s)",
     add: "Ajouter un produit",
     newTitle: "Nouveau produit",
@@ -217,8 +217,8 @@ const fr = {
     valueSuggestions: "Valeurs courantes",
   },
   categories: {
-    title: "Catégories",
-    description: "Les rayons de votre catalogue (ex. Papeterie, Livres). Chaque produit peut être rangé dans une catégorie.",
+    title: "Catégories du site",
+    description: "Les rayons de la vitrine du site (ex. Papeterie, Livres). Sans lien avec les catégories du stock (Paramètres).",
     editTitle: "Modifier la catégorie",
     deleted: "Catégorie supprimée.",
     created: "Catégorie créée.",
@@ -271,7 +271,7 @@ const fr = {
   },
   quotations: {
     title: "Demandes de devis",
-    description: "Les demandes envoyées par vos clients depuis le site. Ouvrez une demande pour voir le détail et mettre à jour son statut.",
+    description: "Les demandes envoyées depuis le site. Ouvrez une demande, liez-la à un client, puis créez la vente quand il confirme.",
     searchPlaceholder: "Référence, nom, entreprise, e-mail…",
     colReference: "Référence",
     colCustomer: "Client",
@@ -707,8 +707,8 @@ const en: AdminDict = {
     unsent: "{count} quote request(s) were not sent by email: see them in “Quote requests”.",
   },
   products: {
-    title: "Products",
-    description: "The items in your catalogue. Only “Published” products appear on the site.",
+    title: "Website products",
+    description: "The public website showcase: what visitors see. Only \"Published\" products appear. Does not change stock: to sell and count, use Stock → Items.",
     count: "{count} product(s)",
     add: "Add a product",
     newTitle: "New product",
@@ -770,8 +770,8 @@ const en: AdminDict = {
     valueSuggestions: "Common values",
   },
   categories: {
-    title: "Categories",
-    description: "The sections of your catalogue (e.g. Stationery, Books). Each product can be placed in a category.",
+    title: "Website categories",
+    description: "The sections of the website showcase (e.g. Stationery, Books). Unrelated to stock categories (Settings).",
     editTitle: "Edit category",
     deleted: "Category deleted.",
     created: "Category created.",
@@ -824,7 +824,7 @@ const en: AdminDict = {
   },
   quotations: {
     title: "Quote requests",
-    description: "Requests sent by your customers from the site. Open one to see the details and update its status.",
+    description: "Requests sent from the website. Open one, link it to a customer, then create the sale when they confirm.",
     searchPlaceholder: "Reference, name, company, email…",
     colReference: "Reference",
     colCustomer: "Customer",
@@ -1258,8 +1258,8 @@ const ar: AdminDict = {
     unsent: "{count} طلب(ات) عروض أسعار لم تُرسل بالبريد الإلكتروني: راجعها في «طلبات عروض الأسعار».",
   },
   products: {
-    title: "المنتجات",
-    description: "منتجات الكتالوج. لا تظهر في الموقع إلا المنتجات «المنشورة».",
+    title: "منتجات الموقع",
+    description: "واجهة الموقع العمومي: ما يراه الزوار. لا تظهر إلا المنتجات «المنشورة». لا تغيّر المخزون: للبيع والإحصاء استعمل المخزون ← الأصناف.",
     count: "{count} منتج",
     add: "إضافة منتج",
     newTitle: "منتج جديد",
@@ -1321,8 +1321,8 @@ const ar: AdminDict = {
     valueSuggestions: "قيم شائعة",
   },
   categories: {
-    title: "الفئات",
-    description: "أقسام الكتالوج (مثل: القرطاسية، الكتب). يمكن وضع كل منتج في فئة.",
+    title: "فئات الموقع",
+    description: "أقسام واجهة الموقع (مثل القرطاسية، الكتب). لا علاقة لها بفئات المخزون (الإعدادات).",
     editTitle: "تعديل الفئة",
     deleted: "تم حذف الفئة.",
     created: "تم إنشاء الفئة.",
@@ -1375,7 +1375,7 @@ const ar: AdminDict = {
   },
   quotations: {
     title: "طلبات عروض الأسعار",
-    description: "الطلبات التي يرسلها عملاؤك من الموقع. افتح طلباً لرؤية التفاصيل وتحديث حالته.",
+    description: "الطلبات المرسلة من الموقع. افتح الطلب، اربطه بعميل، ثم أنشئ البيع عندما يؤكد.",
     searchPlaceholder: "المرجع، الاسم، الشركة، البريد…",
     colReference: "المرجع",
     colCustomer: "العميل",
@@ -1687,6 +1687,7 @@ export const ADMIN_DICTIONARIES: Record<AdminLang, AdminDict> = { fr, en, ar };
 const MESSAGES: Record<string, { en: string; ar: string }> = {
   "Produit enregistré.": { en: "Product saved.", ar: "تم حفظ المنتج." },
   "Requête invalide.": { en: "Invalid request.", ar: "طلب غير صالح." },
+  "Numérotation enregistrée.": { en: "Numbering saved.", ar: "تم حفظ الترقيم." },
   "Statut mis à jour.": { en: "Status updated.", ar: "تم تحديث الحالة." },
   "Produit mis en avant.": { en: "Product featured.", ar: "تم تمييز المنتج." },
   "Produit retiré de la une.": { en: "Product no longer featured.", ar: "تم إلغاء تمييز المنتج." },

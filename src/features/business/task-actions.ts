@@ -42,7 +42,7 @@ export async function saveTask(_prev: AdminActionState, formData: FormData): Pro
     refresh();
     return success("Tâche enregistrée.");
   }
-  redirect(`/admin/business/tasks/${data.id}`);
+  redirect(`/admin/operations/tasks/${data.id}`);
 }
 
 export async function setTaskStatus(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {

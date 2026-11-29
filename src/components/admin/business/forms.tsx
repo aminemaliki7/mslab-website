@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { AdminForm } from "@/components/admin/admin-form";
 import { CheckboxField } from "@/components/admin/fields";
 import { addCustomerNote, linkRequest, saveCustomer } from "@/features/business/customer-actions";
 import { addAttachment, updateExpense, voidExpense } from "@/features/business/expense-actions";
 import { MANUAL_MOVEMENTS, OPEN_ORDER_STATUSES, PAYMENT_METHODS } from "@/features/business/labels";
 import { recordMovement, saveProduct } from "@/features/business/product-actions";
-import { cancelSale, recordPayment, saveSaleNotes, setSaleStatus, voidPayment } from "@/features/business/sale-actions";
+import { addSaleComment, cancelSale, recordPayment, saveSaleNotes, saveSaleProduction, setSaleStatus, voidPayment } from "@/features/business/sale-actions";
+import { shellDict } from "@/features/admin/shell-dictionary";
 import { addCategory, assignRole, attachStaff, saveSupplier } from "@/features/business/settings-actions";
 import { addComment } from "@/features/business/journal-actions";
+import { skuPrefix, SKU_DIGITS } from "@/features/business/sku";
+import { Field, Input } from "@/components/ui/form";
+import { ScanIcon } from "@/components/admin/icons";
+import { BarcodeScanner } from "./barcode-scanner";
 import { AmountInput, Choice, FileInput, QtyInput, TextArea, TextInput } from "./fields";
 import { useBusinessT } from "./use-business-t";
 
@@ -20,6 +25,7 @@ export type ProductValues = {
   id?: string;
   name?: string;
   sku?: string | null;
+  barcode?: string | null;
   item_type?: "product" | "material" | "service";
   category_id?: string | null;
   unit?: string;
@@ -37,7 +43,20 @@ export function ProductForm({ values, categories, catalog, canStock }: { values:
   const p = b.products;
   const [type, setType] = useState(values.item_type ?? "product");
   const [track, setTrack] = useState(values.track_stock ?? true);
+  const [categoryId, setCategoryId] = useState(values.category_id ?? "");
+  const [barcode, setBarcode] = useState(values.barcode ?? "");
+  const [scanOpen, setScanOpen] = useState(false);
+  const closeScanner = useCallback(() => setScanOpen(false), []);
+  const onBarcodeScan = useCallback(
+    (code: string) => {
+      setBarcode(code);
+      return { tone: "success" as const, text: code };
+    },
+    [],
+  );
   const stocked = type !== "service" && track;
+  // Reference preview: the number is given by the server when the item is saved.
+  const preview = `${skuPrefix(categories.find((c) => c.value === categoryId)?.label, type)}-${"·".repeat(SKU_DIGITS)}`;
   return (
     <AdminForm action={saveProduct} submitLabel={values.id ? b.common.save : b.common.create} encType="multipart/form-data">
       {(state) => (
@@ -63,8 +82,56 @@ export function ProductForm({ values, categories, catalog, canStock }: { values:
                 ))}
               </select>
             </div>
-            <Choice name="category_id" label={b.common.category} options={categories} defaultValue={values.category_id} emptyLabel={b.common.noCategory} error={state.fieldErrors.category_id} />
-            <TextInput name="sku" label={p.sku} hint={p.skuHint} maxLength={40} defaultValue={values.sku} error={state.fieldErrors.sku} />
+            <div
+              onChange={(e) => {
+                const target = e.target;
+                if (target instanceof HTMLSelectElement && target.name === "category_id") setCategoryId(target.value);
+              }}
+            >
+              <Choice name="category_id" label={b.common.category} options={categories} defaultValue={values.category_id} emptyLabel={b.common.noCategory} error={state.fieldErrors.category_id} />
+            </div>
+            {/* Reference: assigned by the system (features/business/sku.ts), shown read-only. */}
+            <div>
+              <p className="text-fg mb-1.5 block text-sm font-medium">{p.sku}</p>
+              <p className="border-line bg-surface text-fg flex h-12 items-center rounded-[var(--radius-control)] border px-3 font-mono text-sm sm:h-11" dir="ltr" aria-live="polite">
+                {values.id ? (values.sku ?? <span className="text-fg-muted font-sans">{p.skuPending}</span>) : preview}
+              </p>
+              {values.id ? null : <p className="text-fg-muted mt-1.5 text-xs">{p.skuHint}</p>}
+            </div>
+            {/* Manufacturer barcode (ADR-030): typed, read by a USB reader, or scanned with the camera. */}
+            <div>
+              <Field id="barcode" label={b.scan.barcode} hint={b.scan.barcodeHint} error={state.fieldErrors.barcode}>
+                {(f) => (
+                  <div className="flex gap-2">
+                    <Input
+                      {...f}
+                      name="barcode"
+                      value={barcode}
+                      onChange={(e) => setBarcode(e.target.value)}
+                      onKeyDown={(e) => {
+                        // A USB reader ends with Enter: keep the code, do not submit the form.
+                        if (e.key === "Enter") e.preventDefault();
+                      }}
+                      dir="ltr"
+                      maxLength={64}
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="min-w-0 flex-1 font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setScanOpen(true)}
+                      aria-label={b.scan.scanBarcode}
+                      title={b.scan.scanBarcode}
+                      className="border-line-strong hover:border-accent hover:text-accent inline-flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-control)] border sm:size-11"
+                    >
+                      <ScanIcon size={20} />
+                    </button>
+                  </div>
+                )}
+              </Field>
+              <BarcodeScanner open={scanOpen} onClose={closeScanner} onScan={onBarcodeScan} continuous={false} title={b.scan.scanBarcode} />
+            </div>
             <TextInput name="unit" label={p.unit} hint={p.unitHint} maxLength={20} required defaultValue={values.unit ?? (lang === "fr" ? "unité" : lang === "ar" ? "وحدة" : "unit")} error={state.fieldErrors.unit} />
             <AmountInput name="purchase_cost" label={p.purchaseCost} defaultValue={values.purchase_cost} error={state.fieldErrors.purchase_cost} />
             <AmountInput name="selling_price" label={p.sellingPrice} defaultValue={values.selling_price} error={state.fieldErrors.selling_price} />
@@ -153,7 +220,7 @@ export type CustomerValues = {
   notes?: string | null;
 };
 
-export function CustomerForm({ values, quick, fromRequest }: { values: CustomerValues; quick?: boolean; fromRequest?: string }) {
+export function CustomerForm({ values, quick, fromRequest, fromInquiry }: { values: CustomerValues; quick?: boolean; fromRequest?: string; fromInquiry?: string }) {
   const { b } = useBusinessT();
   const c = b.customers;
   return (
@@ -163,6 +230,7 @@ export function CustomerForm({ values, quick, fromRequest }: { values: CustomerV
           {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
           {quick ? <input type="hidden" name="stay" value="1" /> : null}
           {fromRequest ? <input type="hidden" name="from_request" value={fromRequest} /> : null}
+          {fromInquiry ? <input type="hidden" name="from_inquiry" value={fromInquiry} /> : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput name="name" label={c.name} required defaultValue={values.name} error={state.fieldErrors.name} />
             <TextInput name="phone" label={b.common.phone} type="tel" maxLength={40} defaultValue={values.phone} error={state.fieldErrors.phone} />
@@ -267,6 +335,42 @@ export function SaleNotesForm({ saleId, notes, dueDate }: { saleId: string; note
           <TextInput name="due_date" type="date" label={b.sales.dueDate} defaultValue={dueDate} error={state.fieldErrors.due_date} />
           <TextArea name="notes" label={b.common.notes} defaultValue={notes} error={state.fieldErrors.notes} />
         </div>
+      )}
+    </AdminForm>
+  );
+}
+
+/** Migration B: who produces the order, the date promised to the customer, what to produce. */
+export function SaleProductionForm({ saleId, assignedTo, deliveryDue, notes, staff }: { saleId: string; assignedTo: string | null; deliveryDue: string | null; notes: string | null; staff: Option[] }) {
+  const { lang } = useBusinessT();
+  const o = shellDict(lang).order;
+  return (
+    <AdminForm action={saveSaleProduction} submitLabel={o.save} submitVariant="secondary">
+      {(state) => (
+        <div className="space-y-3">
+          <input type="hidden" name="id" value={saleId} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Choice name="assigned_to" label={o.assignee} options={staff} defaultValue={assignedTo} emptyLabel={o.unassigned} error={state.fieldErrors.assigned_to} />
+            <TextInput name="delivery_due" type="date" label={o.deliveryDue} defaultValue={deliveryDue} error={state.fieldErrors.delivery_due} />
+          </div>
+          <TextArea name="production_notes" label={o.notes} placeholder={o.notesHint} defaultValue={notes} error={state.fieldErrors.production_notes} />
+        </div>
+      )}
+    </AdminForm>
+  );
+}
+
+/** Internal comment on an order (kept in its history; Gérant and Associés). */
+export function SaleCommentForm({ saleId }: { saleId: string }) {
+  const { lang } = useBusinessT();
+  const o = shellDict(lang).order;
+  return (
+    <AdminForm action={addSaleComment} submitLabel={o.addComment} submitVariant="secondary">
+      {(state) => (
+        <>
+          <input type="hidden" name="id" value={saleId} />
+          <TextArea id="sale-comment" name="note" label={o.comment} rows={2} maxLength={1000} placeholder={o.commentPlaceholder} error={state.fieldErrors.note} />
+        </>
       )}
     </AdminForm>
   );

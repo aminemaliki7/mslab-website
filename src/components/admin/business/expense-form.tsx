@@ -1,28 +1,67 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AdminForm } from "@/components/admin/admin-form";
 import { CheckboxField } from "@/components/admin/fields";
 import { Field, Input, Select } from "@/components/ui/form";
+import { format } from "@/i18n/format";
 import { recordExpense } from "@/features/business/expense-actions";
 import { PAYMENT_METHODS } from "@/features/business/labels";
-import { formatMoney, inputAmount, lineTotalCents, parseCents, parseMilli } from "@/features/business/money";
-import { AmountInput, Choice, FileInput, TextArea, TextInput } from "./fields";
+import { centsToDecimal, formatMoney, formatQty, inputAmount, inputQty, lineTotalCents, parseCents, parseMilli } from "@/features/business/money";
+import { matchScannedItem } from "@/features/business/scan";
+import type { ScanFeedback } from "./barcode-scanner";
+import { Choice, FileInput, TextArea, TextInput } from "./fields";
+import { ScanBar, unknownCodeFeedback } from "./scan-bar";
 import { useBusinessT } from "./use-business-t";
 
 type Option = { value: string; label: string };
-type StockOption = { id: string; name: string; unit: string; purchase_cost: number | null };
+export type StockOption = { id: string; name: string; unit: string; purchase_cost: number | null; sku: string | null; barcode: string | null };
 type Line = { key: number; product_id: string; quantity: string; unit_cost: string };
 type Treatment = "operating" | "stock_purchase" | "investment";
 
-/** Quick expense entry; a stock purchase adds the received items (stock + purchase cost). */
-export function ExpenseForm({ categories, suppliers, stockItems, today }: { categories: Option[]; suppliers: Option[]; stockItems: StockOption[]; today: string }) {
+/**
+ * Quick expense entry; a stock purchase adds the received items (stock + purchase cost). Received
+ * items can be scanned (ADR-030): a scan adds the item at its last purchase cost, or +1 on its line.
+ * Used on Finance › Expenses (stays on the page) and on Stock › Purchases › receive (opens the
+ * recorded purchase).
+ */
+export function ExpenseForm({
+  categories,
+  suppliers,
+  stockItems,
+  today,
+  initialTreatment = "operating",
+  stay = true,
+  defaultLabel,
+  autoScan = false,
+  canCreateItem = false,
+}: {
+  categories: Option[];
+  suppliers: Option[];
+  stockItems: StockOption[];
+  today: string;
+  initialTreatment?: Treatment;
+  /** Stay on the page after saving (expenses list) instead of opening the recorded expense. */
+  stay?: boolean;
+  defaultLabel?: string;
+  /** Open the camera as soon as the page loads (receive page with ?scan=1). */
+  autoScan?: boolean;
+  /** Offer "create an item with this code" when a scanned code is unknown. */
+  canCreateItem?: boolean;
+}) {
   const { b, lang } = useBusinessT();
   const e = b.expenses;
-  const [treatment, setTreatment] = useState<Treatment>("operating");
+  const t = b.scan;
+  const [treatment, setTreatment] = useState<Treatment>(initialTreatment);
   const [lines, setLines] = useState<Line[]>([]);
-  const [nextKey, setNextKey] = useState(1);
+  const [amount, setAmount] = useState("");
+  const keyRef = useRef(1);
+  const linesRef = useRef<Line[]>([]);
   const byId = new Map(stockItems.map((p) => [p.id, p]));
+
+  useEffect(() => {
+    linesRef.current = lines;
+  }, [lines]);
 
   const linesTotal = lines.reduce((sum, l) => {
     const qty = parseMilli(l.quantity);
@@ -31,11 +70,35 @@ export function ExpenseForm({ categories, suppliers, stockItems, today }: { cate
   }, 0);
   const update = (key: number, patch: Partial<Line>) => setLines((c) => c.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
+  /** A scanned or typed code: add the received item, or +1 on its line. */
+  const addByCode = useCallback(
+    (value: string): ScanFeedback | undefined => {
+      const item = matchScannedItem(stockItems, value);
+      if (!item) return unknownCodeFeedback(value, canCreateItem, t);
+      const current = linesRef.current;
+      const existing = current.find((l) => l.product_id === item.id);
+      let qtyMilli = 1000;
+      let next: Line[];
+      if (existing) {
+        qtyMilli = (parseMilli(existing.quantity) ?? 0) + 1000;
+        next = current.map((l) => (l.key === existing.key ? { ...l, quantity: inputQty(qtyMilli / 1000, lang) } : l));
+      } else {
+        const key = keyRef.current++;
+        next = [...current, { key, product_id: item.id, quantity: "1", unit_cost: item.purchase_cost != null ? inputAmount(item.purchase_cost, lang) : "" }];
+      }
+      // Written to the ref at once: a second scan can arrive before React re-renders.
+      linesRef.current = next;
+      setLines(next);
+      return { tone: "success", text: format(t.received, { name: item.name, qty: `${formatQty(qtyMilli, lang, { milli: true })} ${item.unit}` }) };
+    },
+    [stockItems, canCreateItem, lang, t],
+  );
+
   return (
     <AdminForm action={recordExpense} submitLabel={e.record} encType="multipart/form-data" idempotent>
       {(state) => (
         <div className="space-y-5">
-          <input type="hidden" name="stay" value="1" />
+          {stay ? <input type="hidden" name="stay" value="1" /> : null}
           <input type="hidden" name="lines" value={JSON.stringify(treatment === "stock_purchase" ? lines.filter((l) => l.product_id).map(({ product_id, quantity, unit_cost }) => ({ product_id, quantity, unit_cost })) : [])} />
 
           <fieldset>
@@ -52,8 +115,10 @@ export function ExpenseForm({ categories, suppliers, stockItems, today }: { cate
           </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextInput name="label" label={e.label} hint={e.labelHint} required error={state.fieldErrors.label} />
-            <AmountInput name="amount" label={`${b.common.amount} (MAD)`} required error={state.fieldErrors.amount} />
+            <TextInput name="label" label={e.label} hint={e.labelHint} required defaultValue={defaultLabel} error={state.fieldErrors.label} />
+            <Field id="amount" label={`${b.common.amount} (MAD)`} required error={state.fieldErrors.amount}>
+              {(p) => <Input {...p} name="amount" value={amount} onChange={(ev) => setAmount(ev.target.value)} inputMode="decimal" autoComplete="off" dir="ltr" placeholder="0,00" />}
+            </Field>
             <Choice name="category_id" label={b.common.category} options={categories} emptyLabel={b.common.noCategory} />
             <Choice name="payment_method" label={b.sales.method} options={PAYMENT_METHODS.map((m) => ({ value: m, label: b.paymentMethod[m] }))} defaultValue="cash" />
             <TextInput name="expense_date" type="date" label={e.date} required defaultValue={today} error={state.fieldErrors.expense_date} />
@@ -65,6 +130,12 @@ export function ExpenseForm({ categories, suppliers, stockItems, today }: { cate
               <legend className="sr-only">{e.stockLines}</legend>
               <p className="text-sm font-semibold">{e.stockLines}</p>
               <p className="text-fg-muted -mt-2 text-xs">{e.stockLinesHint}</p>
+              <ScanBar
+                onCode={addByCode}
+                hint={t.deliveryHint}
+                autoScan={autoScan}
+                footer={format(t.basket, { count: lines.length, total: formatMoney(linesTotal, lang, { cents: true }) })}
+              />
               {lines.map((line) => {
                 const product = byId.get(line.product_id);
                 return (
@@ -104,10 +175,10 @@ export function ExpenseForm({ categories, suppliers, stockItems, today }: { cate
                 <button
                   type="button"
                   onClick={() => {
-                    setLines((c) => [...c, { key: nextKey, product_id: "", quantity: "1", unit_cost: "" }]);
-                    setNextKey((k) => k + 1);
+                    const key = keyRef.current++;
+                    setLines((c) => [...c, { key, product_id: "", quantity: "1", unit_cost: "" }]);
                   }}
-                  className="border-line-strong hover:border-accent inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold"
+                  className="border-line-strong hover:border-accent inline-flex min-h-11 items-center rounded-[var(--radius-control)] border px-4 text-sm font-semibold"
                 >
                   {e.addLine}
                 </button>
@@ -115,6 +186,15 @@ export function ExpenseForm({ categories, suppliers, stockItems, today }: { cate
                   {e.linesTotal} : <strong className="tabular-nums" dir="ltr">{formatMoney(linesTotal, lang, { cents: true })}</strong>
                 </p>
               </div>
+              {linesTotal > 0 && parseCents(amount) !== linesTotal ? (
+                <button
+                  type="button"
+                  onClick={() => setAmount(lang === "fr" ? centsToDecimal(linesTotal).replace(".", ",") : centsToDecimal(linesTotal))}
+                  className="text-accent min-h-11 text-sm font-semibold underline-offset-4 hover:underline"
+                >
+                  {format(t.useItemsTotal, { total: formatMoney(linesTotal, lang, { cents: true }) })}
+                </button>
+              ) : null}
               <CheckboxField name="update_cost" label={e.updateCost} checked />
             </fieldset>
           ) : null}

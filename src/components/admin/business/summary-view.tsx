@@ -44,9 +44,9 @@ function methods(s: Summary, b: BusinessDict, lang: AdminLang): string | undefin
 
 function Kpi({ label, value, hint, foot, tone }: { label: string; value: string; hint: string; foot?: string; tone?: "warning" | "danger" }) {
   return (
-    <li className={cn("rounded-[var(--radius-card)] border p-4", tone === "danger" ? "border-danger bg-danger-soft" : tone === "warning" ? "border-warning bg-warning-soft" : "border-line bg-bg")}>
-      <p className="text-fg text-sm font-semibold">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums" dir="ltr">{value}</p>
+    <li className="border-line bg-bg rounded-[var(--radius-card)] border p-4">
+      <p className="text-fg-muted text-xs font-medium">{label}</p>
+      <p className={cn("mt-1 text-xl font-semibold tabular-nums", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-fg")} dir="ltr">{value}</p>
       <p className="text-fg-muted mt-1 text-xs leading-snug">{hint}</p>
       {foot ? <p className="text-fg-muted border-line mt-2 border-t pt-2 text-xs">{foot}</p> : null}
     </li>
@@ -60,12 +60,12 @@ export function Counters({ items }: { items: Array<{ label: string; value: numbe
       {items.map((i) => {
         const body: ReactNode = (
           <>
-            <span className="block text-2xl font-semibold tabular-nums" dir="ltr">{i.value}</span>
+            <span className={cn("block text-lg font-semibold tabular-nums", i.tone === "danger" && i.value > 0 ? "text-danger" : i.tone === "warning" && i.value > 0 ? "text-warning" : "text-fg")} dir="ltr">{i.value}</span>
             <span className="text-fg-muted block text-xs leading-snug">{i.label}</span>
           </>
         );
-        const cls = cn("block h-full rounded-[var(--radius-card)] border p-3", i.tone === "danger" && i.value > 0 ? "border-danger bg-danger-soft" : i.tone === "warning" && i.value > 0 ? "border-warning bg-warning-soft" : "border-line bg-bg");
-        return <li key={i.label}>{i.href ? <Link href={i.href} className={cn(cls, "hover:border-fg")}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
+        const cls = cn("border-line bg-bg block h-full rounded-[var(--radius-card)] border px-3 py-2.5", i.tone === "danger" && i.value > 0 && "border-s-danger border-s-2", i.tone === "warning" && i.value > 0 && "border-s-warning border-s-2");
+        return <li key={i.label}>{i.href ? <Link href={i.href} className={cn(cls, "hover:border-line-strong")}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
       })}
     </ul>
   );
@@ -76,7 +76,7 @@ export function OperationalDetails({ s, b, lang }: { s: Summary; b: BusinessDict
   const c = b.closing;
   const moves = MOVEMENT_TYPES.filter((t) => s.movements[t]);
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-4 lg:grid-cols-2">
       <div>
         <h3 className="mb-2 text-sm font-semibold">{c.productsSold}</h3>
         {s.productsSold.length === 0 ? (

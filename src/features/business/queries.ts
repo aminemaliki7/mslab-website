@@ -81,7 +81,7 @@ export async function productOptions() {
   const db = await createSessionClient();
   const { data } = await db
     .from("business_products")
-    .select("id, name, sku, unit, item_type, track_stock, quantity_on_hand, selling_price, purchase_cost")
+    .select("id, name, sku, barcode, unit, item_type, track_stock, quantity_on_hand, selling_price, purchase_cost")
     .eq("is_archived", false)
     .order("name")
     .limit(1000);
@@ -187,7 +187,7 @@ export async function getSale(id: string) {
 }
 
 // ─── Expenses ───────────────────────────────────────────────────────────────
-export async function listExpenses({ from, to, treatment, category }: { from: string; to: string; treatment?: Treatment; category?: string }) {
+export async function listExpenses({ from, to, treatment, category, supplier }: { from: string; to: string; treatment?: Treatment; category?: string; supplier?: string }) {
   const db = await createSessionClient();
   let query = db
     .from("business_expenses")
@@ -199,6 +199,7 @@ export async function listExpenses({ from, to, treatment, category }: { from: st
     .limit(500);
   if (treatment) query = query.eq("treatment", treatment);
   if (category) query = query.eq("category_id", category);
+  if (supplier) query = query.eq("supplier_id", supplier);
   const { data, error } = await query;
   return { data: data ?? [], error };
 }
@@ -244,6 +245,13 @@ export async function listActivities(day: string) {
 }
 
 /** Recent sales for the journal's "related sale" select. */
+/** One sale as a select option (same shape as recentSaleOptions). */
+export async function saleOption(id: string) {
+  const db = await createSessionClient();
+  const { data } = await db.from("business_sales").select("id, number, business_customers(name)").eq("id", id).maybeSingle();
+  return data;
+}
+
 export async function recentSaleOptions() {
   const db = await createSessionClient();
   const { data } = await db.from("business_sales").select("id, number, business_customers(name)").order("sold_at", { ascending: false }).limit(50);
@@ -291,9 +299,9 @@ export async function recentTransactions(limit = 8) {
   ]);
   type Row = { key: string; kind: "sale" | "payment" | "expense"; at: string; href: string; title: string; amount: number; muted: boolean };
   const rows: Row[] = [
-    ...(sales ?? []).map((s) => ({ key: `s-${s.id}`, kind: "sale" as const, at: s.sold_at, href: `/admin/business/sales/${s.id}`, title: s.business_customers?.name ? `${s.number} · ${s.business_customers.name}` : s.number, amount: s.total, muted: s.order_status === "cancelled" })),
-    ...(payments ?? []).map((p) => ({ key: `p-${p.id}`, kind: "payment" as const, at: p.paid_at, href: `/admin/business/sales/${p.sale_id}`, title: p.business_sales?.number ?? "", amount: p.amount, muted: p.is_void })),
-    ...(expenses ?? []).map((e) => ({ key: `e-${e.id}`, kind: "expense" as const, at: e.created_at, href: `/admin/business/expenses/${e.id}`, title: e.label, amount: e.amount, muted: e.is_void })),
+    ...(sales ?? []).map((s) => ({ key: `s-${s.id}`, kind: "sale" as const, at: s.sold_at, href: `/admin/sales/orders/${s.id}`, title: s.business_customers?.name ? `${s.number} · ${s.business_customers.name}` : s.number, amount: s.total, muted: s.order_status === "cancelled" })),
+    ...(payments ?? []).map((p) => ({ key: `p-${p.id}`, kind: "payment" as const, at: p.paid_at, href: `/admin/sales/orders/${p.sale_id}`, title: p.business_sales?.number ?? "", amount: p.amount, muted: p.is_void })),
+    ...(expenses ?? []).map((e) => ({ key: `e-${e.id}`, kind: "expense" as const, at: e.created_at, href: `/admin/finance/expenses/${e.id}`, title: e.label, amount: e.amount, muted: e.is_void })),
   ];
   return rows.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
 }
@@ -392,4 +400,114 @@ export async function listNotifications(limit = 100) {
   const db = await createSessionClient();
   const { data, error } = await db.from("notifications").select("*").order("created_at", { ascending: false }).limit(limit);
   return { data: data ?? [], error };
+}
+
+// ─── ADR-029: views added by the admin reorganisation (no new table) ────────
+
+/** Payments by payment date (voided ones included, flagged). */
+export async function listPayments({ from, to, method }: { from: string; to: string; method?: PaymentMethod }) {
+  const db = await createSessionClient();
+  const range = dayRange(from, to);
+  let query = db
+    .from("business_payments")
+    .select("id, sale_id, amount, method, paid_at, reference, is_void, business_sales(number), business_customers(id, name)")
+    .gte("paid_at", range.start)
+    .lt("paid_at", range.end)
+    .order("paid_at", { ascending: false })
+    .limit(500);
+  if (method) query = query.eq("method", method);
+  const { data, error } = await query;
+  return { data: data ?? [], error };
+}
+
+/** Sales not fully paid (any date, cancelled excluded), oldest first. */
+export async function listReceivables(limit = 100) {
+  const db = await createSessionClient();
+  const { data, error } = await db
+    .from("business_sales")
+    .select("id, number, sold_at, total, amount_paid, balance, business_customers(id, name)")
+    .neq("payment_status", "paid")
+    .neq("order_status", "cancelled")
+    .gt("balance", 0)
+    .order("sold_at", { ascending: true })
+    .limit(limit);
+  return { data: data ?? [], error };
+}
+
+/** Number of orders in each status (production board tabs). */
+export async function orderStatusCounts(): Promise<Record<OrderStatus, number>> {
+  const db = await createSessionClient();
+  const statuses: OrderStatus[] = ["new", "confirmed", "in_production", "ready", "delivered", "cancelled"];
+  const results = await Promise.all(statuses.map((s) => db.from("business_sales").select("id", { count: "exact", head: true }).eq("order_status", s)));
+  return Object.fromEntries(statuses.map((s, i) => [s, results[i].count ?? 0])) as Record<OrderStatus, number>;
+}
+
+/** Orders of one production stage, most recent status change first. */
+export async function listOrdersByStatus(status: OrderStatus, limit = 50) {
+  const db = await createSessionClient();
+  const { data, error } = await db
+    .from("business_sales")
+    .select("id, number, sold_at, status_changed_at, order_status, payment_status, due_date, assigned_to, delivery_due, business_customers(id, name), business_sale_items(position, description, quantity, unit)")
+    .eq("order_status", status)
+    .order("status_changed_at", { ascending: status === "delivered" || status === "cancelled" ? false : true })
+    .limit(limit);
+  return { data: data ?? [], error };
+}
+
+/** Global search across the business records the member can read (RLS applies). */
+export async function searchBusiness(term: string) {
+  const db = await createSessionClient();
+  const like = `%${term}%`;
+  const [customers, orders, items] = await Promise.all([
+    db.from("business_customers").select("id, name, phone, email").or(`name.ilike.${like},phone.ilike.${like},email.ilike.${like},contact_name.ilike.${like}`).limit(8),
+    db.from("business_sales").select("id, number, sold_at, order_status, business_customers(name)").ilike("number", like).order("sold_at", { ascending: false }).limit(8),
+    db.from("business_products").select("id, name, sku, unit, quantity_on_hand").or(`name.ilike.${like},sku.ilike.${like}`).eq("is_archived", false).limit(8),
+  ]);
+  return { customers: customers.data ?? [], orders: orders.data ?? [], items: items.data ?? [] };
+}
+
+/**
+ * Customer side of a website request or message (ADR-029 audit): the linked customer, or
+ * possible existing customers with the same e-mail or phone (avoids duplicate records), and the
+ * sales already created from the request. RLS applies (business.read).
+ */
+export async function inboxCustomerContext({ customerId, email, phone, requestId }: { customerId: string | null; email: string | null; phone: string | null; requestId?: string }) {
+  const db = await createSessionClient();
+  const digits = (phone ?? "").replace(/\D/g, "");
+  const [linked, matches, sales] = await Promise.all([
+    customerId ? db.from("business_customers").select("id, name, phone, email").eq("id", customerId).maybeSingle() : Promise.resolve({ data: null }),
+    customerId || (!email && digits.length < 6)
+      ? Promise.resolve({ data: [] as Array<{ id: string; name: string; phone: string | null; email: string | null }> })
+      : db
+          .from("business_customers")
+          .select("id, name, phone, email")
+          .eq("is_archived", false)
+          .or([email ? `email.ilike.${safeSearchTerm(email)}` : null, digits.length >= 6 ? `phone.ilike.%${digits.slice(-9)}%` : null].filter(Boolean).join(","))
+          .limit(3),
+    requestId
+      ? db.from("business_sales").select("id, number, sold_at, total, order_status").eq("quotation_request_id", requestId).order("sold_at", { ascending: false })
+      : Promise.resolve({ data: [] as Array<{ id: string; number: string; sold_at: string; total: number; order_status: OrderStatus }> }),
+  ]);
+  return { linked: linked.data, matches: matches.data ?? [], sales: sales.data ?? [] };
+}
+
+/** Tasks attached to a sale or a customer (order page, customer page). */
+export async function relatedTasks({ saleId, customerId }: { saleId?: string; customerId?: string }) {
+  const db = await createSessionClient();
+  let query = db.from("business_tasks").select("id, title, status, priority, due_date, assigned_to").order("status").order("due_date", { ascending: true, nullsFirst: false }).limit(20);
+  if (saleId) query = query.eq("sale_id", saleId);
+  if (customerId) query = query.eq("customer_id", customerId);
+  const { data } = await query;
+  return data ?? [];
+}
+
+/** Open orders assigned to a member (home page "orders assigned to me", migration B). */
+export async function myOpenOrdersCount(userId: string): Promise<number> {
+  const db = await createSessionClient();
+  const { count } = await db
+    .from("business_sales")
+    .select("id", { count: "exact", head: true })
+    .eq("assigned_to", userId)
+    .not("order_status", "in", "(delivered,cancelled)");
+  return count ?? 0;
 }

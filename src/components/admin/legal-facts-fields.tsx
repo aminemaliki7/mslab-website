@@ -24,7 +24,7 @@ export type LegalFactGroupView = { id: "company" | "data" | "sales" | "delivery"
 const MULTILINE: ReadonlySet<LegalFactKey> = new Set(["paymentTerms", "proofProcess", "deliveryZones", "deliveryFees", "pickup", "refundMethod"]);
 
 /**
- * "Informations légales" panel of /admin/settings. Every value is optional: until it is filled
+ * "Informations légales" panel of /admin/settings/company. Every value is optional: until it is filled
  * in, the public legal pages simply leave out the sentence or row that needs it.
  */
 export function LegalFactsFields({ groups, errors }: { groups: LegalFactGroupView[]; errors: Record<string, string> }) {

@@ -15,3 +15,10 @@ export function resolvePeriod(params: Record<string, string | string[] | undefin
   }
   return { key: "today", from: today, to: today };
 }
+
+/** List pages: ?from=&to= (Morocco days), default = month to date; to ≥ from, never after today. */
+export function resolveRange(params: Record<string, string | string[] | undefined>, today: string): { from: string; to: string } {
+  const from = isIsoDate(params.from) && params.from <= today ? params.from : `${today.slice(0, 8)}01`;
+  const to = isIsoDate(params.to) && params.to >= from && params.to <= today ? params.to : today;
+  return { from, to };
+}

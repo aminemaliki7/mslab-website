@@ -18,7 +18,7 @@ type PageMetadataInput = {
 
 /**
  * Localized metadata with canonical + hreflang alternates (x-default → fr).
- * Only languages enabled in /admin/settings are announced as alternates.
+ * Only languages enabled in /admin/settings/company are announced as alternates.
  */
 export async function buildPageMetadata({ locale, route, title, description, index = true }: PageMetadataInput): Promise<Metadata> {
   const { enabledLocales } = await getSiteSettings();

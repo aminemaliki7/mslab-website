@@ -25,7 +25,7 @@ export const legalDocuments: Record<LegalDocumentKey, LegalDocument> = {
 export const orderedLegalDocuments = LEGAL_DOCUMENTS.map((key) => legalDocuments[key]);
 
 /**
- * Text MSLAB entered in /admin/settings (ADR-014) still takes precedence for the legal notice and
+ * Text MSLAB entered in /admin/settings/company (ADR-014) still takes precedence for the legal notice and
  * privacy policy, in the locale it was written for; the versioned documents are the default.
  */
 export function legalAdminOverride(key: LegalDocumentKey, settings: SiteSettings, locale: Locale): string | null {

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useAdminT } from "@/components/admin/admin-i18n";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Field, Input } from "@/components/ui/form";
 import { translateMessage } from "@/features/admin/dictionary";
 import { signIn, type LoginState } from "@/features/admin/session-actions";

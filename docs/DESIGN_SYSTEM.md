@@ -127,3 +127,22 @@ Accessibility: everything is disabled for `prefers-reduced-motion: reduce` (dura
 
 ### Print-on-demand mockup studio
 `components/print-on-demand/mockups.tsx` draws eleven products as original SVG (T-shirt, hoodie, tote bag, mug, box, notebook, sticker, business card, flyer, poster, letterhead), each with a print area. `mockup-studio.tsx` places the visitor's image (object URL — nothing is uploaded for the preview) or text in that area with size / position sliders (always LTR) and product colors; "Utiliser ce produit" fills the request form's product type and hands the file to the uploader (`mockup-handoff.ts`). Which products appear, and their order, is set in `/admin/print-on-demand` (`mockup_products` table). The preview is labelled as indicative: final formats and colors are confirmed with the quote.
+
+## 12. Back-office surface (ADR-029, 2026-11-28)
+
+The admin is a work tool and does **not** use the public site's look. `src/app/admin/layout.tsx` sets
+`<html data-surface="admin">`; the end of `globals.css` overrides the semantic tokens for that surface only:
+
+| Token | Admin | Public site |
+|---|---|---|
+| `--font-sans` | Inter (`--font-inter`), Arabic IBM Plex Sans Arabic | Jost |
+| Body text | 14 px / 1.5, tabular figures in tables | 15 px / 1.7 |
+| `--color-canvas` / `--color-bg` | `#f5f6f8` page / `#ffffff` panels | ivory / white |
+| `--color-line` / `--color-line-strong` | `#e4e7ec` / `#d0d5dd` | warm greys |
+| `--radius-control` / `--radius-card` | 6 px / 8 px | 12 px / 20 px |
+| Buttons | `components/admin/button.tsx`: sentence case, radius 6 px, 36 px (44 px on touch) | pills, small capitals |
+
+Brand teal stays for the primary action, focus ring and the active-menu indicator only. No decorative
+motion, no shadows on panels (one soft shadow for menus/dialogs). Components: `components/admin/ui.tsx`
+(`AdminPageHeader`, `Panel`, `Table`/`Td`, `FilterBar`, `KpiCard`, `Tabs`, `RowList`, `EmptyState`,
+`Notice`), `date-range.tsx`, `shell.tsx`, `icons.tsx`. Details: `docs/ADMIN_REORGANISATION.md` §5 and §8.

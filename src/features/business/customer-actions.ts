@@ -15,7 +15,7 @@ export async function saveCustomer(_prev: AdminActionState, formData: FormData):
   if (!(await authorize("business.customers.manage"))) return notAllowed();
   const parsed = customerSchema.safeParse(formFields(formData));
   if (!parsed.success) return fromZod(parsed.error);
-  const { id, from_request, ...row } = parsed.data;
+  const { id, from_request, from_inquiry, ...row } = parsed.data;
   const db = await createSessionClient();
   if (id) {
     const { error } = await db.from("business_customers").update(row).eq("id", id);
@@ -29,12 +29,16 @@ export async function saveCustomer(_prev: AdminActionState, formData: FormData):
     const { error: linkError } = await db.rpc("business_link_customer", { p_customer_id: data.id, p_request_id: from_request });
     if (linkError) console.error("[business] link new customer to request", linkError.message);
   }
+  if (from_inquiry) {
+    const { error: linkError } = await db.rpc("business_link_customer", { p_customer_id: data.id, p_inquiry_id: from_inquiry });
+    if (linkError) console.error("[business] link new customer to message", linkError.message);
+  }
   // "Quick add" stays on the list (and keeps the flow fast); the full form opens the profile.
   if (formData.get("stay") === "1") {
     refresh();
     return success("Client enregistré.");
   }
-  redirect(`/admin/business/customers/${data.id}`);
+  redirect(`/admin/sales/customers/${data.id}`);
 }
 
 const archiveSchema = z.object({ id: z.uuid(), archived: z.enum(["true", "false"]) });
@@ -78,6 +82,25 @@ export async function linkRequest(_prev: AdminActionState, formData: FormData): 
   if (error) return fromRpc(error, "link request");
   refresh();
   return success("Demande liée.");
+}
+
+const inboxLinkSchema = z
+  .object({ customer_id: z.uuid(), request_id: z.uuid().optional(), inquiry_id: z.uuid().optional() })
+  .refine((v) => Boolean(v.request_id) !== Boolean(v.inquiry_id));
+
+/** Links a website request or message to an existing customer (from the request / message page). */
+export async function linkInboxToCustomer(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  if (!(await authorize("business.customers.manage"))) return notAllowed();
+  const parsed = inboxLinkSchema.safeParse(formFields(formData));
+  if (!parsed.success) return failure("Requête invalide.");
+  const { customer_id, request_id, inquiry_id } = parsed.data;
+  const { error } = await (await createSessionClient()).rpc(
+    "business_link_customer",
+    request_id ? { p_customer_id: customer_id, p_request_id: request_id } : { p_customer_id: customer_id, p_inquiry_id: inquiry_id },
+  );
+  if (error) return fromRpc(error, "link inbox");
+  refresh();
+  return success(request_id ? "Demande liée." : "Message lié.");
 }
 
 const unlinkSchema = z.object({ request_id: z.uuid() });

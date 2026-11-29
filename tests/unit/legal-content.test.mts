@@ -141,7 +141,7 @@ describe("unconfigured values are hidden, never shown as placeholders", () => {
     }
   });
 
-  it("every {ph:…} used in the texts can be configured in /admin/settings", () => {
+  it("every {ph:…} used in the texts can be configured in /admin/settings/company", () => {
     const configurable = new Set<string>(LEGAL_FACT_FIELDS.map((f) => f.key));
     for (const doc of docs) {
       for (const [, key] of JSON.stringify(doc.text).matchAll(/\{ph:([A-Za-z]+)\}/g)) assert.ok(configurable.has(key!), `${doc.key}: ph:${key}`);

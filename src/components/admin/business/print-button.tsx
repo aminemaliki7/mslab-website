@@ -7,7 +7,7 @@ export function PrintButton({ label, hint }: { label: string; hint: string }) {
       type="button"
       title={hint}
       onClick={() => window.print()}
-      className="border-line-strong text-fg hover:bg-surface inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium print:hidden"
+      className="border-line-strong bg-bg text-fg hover:bg-surface inline-flex min-h-9 items-center rounded-[var(--radius-control)] border px-3 text-[0.8125rem] font-medium pointer-coarse:min-h-11 print:hidden"
     >
       {label}
     </button>

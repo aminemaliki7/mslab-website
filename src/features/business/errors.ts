@@ -33,6 +33,8 @@ const CODES: Record<string, string> = {
   already_closed: "Cette journée est déjà clôturée.",
   invalid_period: "Période invalide (400 jours maximum).",
   report_not_found: "Requête invalide.",
+  comment_required: "Écrivez un commentaire (2 caractères minimum).",
+  sale_not_found: "Vente introuvable.",
 };
 
 export function fromRpc(error: PostgrestError, context: string): AdminActionState {

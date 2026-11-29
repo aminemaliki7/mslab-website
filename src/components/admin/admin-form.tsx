@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { idle, type AdminActionState } from "@/features/admin/action-state";
 import { translateErrors, translateMessage } from "@/features/admin/dictionary";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ type Props = {
   /** Form-level confirmation (e.g. destructive actions). */
   confirm?: string;
   submitVariant?: "primary" | "secondary" | "ghost";
+  /** Kept for callers; React sends files itself when the action is a function (setting it only logs a warning). */
   encType?: "multipart/form-data";
   /**
    * Money / stock operations: adds a `client_key` (UUID) that stays the same while the request
@@ -29,7 +30,7 @@ type Props = {
  * translated) via the state render-prop. The save bar sticks to the bottom of the screen on
  * long forms so the button is always reachable.
  */
-export function AdminForm({ action, submitLabel, children, className, confirm, submitVariant = "primary", encType, idempotent }: Props) {
+export function AdminForm({ action, submitLabel, children, className, confirm, submitVariant = "primary", idempotent }: Props) {
   const { lang, t } = useAdminT();
   const [state, formAction, pending] = useActionState(action, idle);
   const keyRef = useRef<string | null>(null);
@@ -56,7 +57,7 @@ export function AdminForm({ action, submitLabel, children, className, confirm, s
   }
 
   return (
-    <form action={formAction} onSubmit={onSubmit} encType={encType} className={cn("space-y-6", className)} noValidate>
+    <form action={formAction} onSubmit={onSubmit} className={cn("space-y-6", className)} noValidate>
       {children(shown)}
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" variant={submitVariant} disabled={pending} className="max-sm:w-full">

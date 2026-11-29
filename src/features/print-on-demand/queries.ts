@@ -31,7 +31,7 @@ function localized<T extends Record<string, unknown>>(row: T, base: string, loca
   return typeof value === "string" && value.trim() ? value : null;
 }
 
-/** Active materials and finishes offered in the request form (managed in /admin/print-on-demand). */
+/** Active materials and finishes offered in the request form (managed in /admin/catalog/studio). */
 export async function listProductionOptions(locale: Locale): Promise<ProductionOption[]> {
   "use cache";
   cacheLife("hours");

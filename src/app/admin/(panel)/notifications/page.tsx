@@ -12,13 +12,13 @@ import { listNotifications, unreadNotifications } from "@/features/business/quer
 export const generateMetadata = businessTitle((b) => b.notifications.title);
 
 const HREF: Record<string, (id: string) => string> = {
-  quotation_request: (id) => `/admin/quotations/${id}`,
-  inquiry: (id) => `/admin/inquiries/${id}`,
-  daily_report: (id) => `/admin/business/reports/${id}`,
-  task: (id) => `/admin/business/tasks/${id}`,
-  product: (id) => `/admin/business/products/${id}`,
-  sale: (id) => `/admin/business/sales/${id}`,
-  activity: () => `/admin/business/journal`,
+  quotation_request: (id) => `/admin/sales/requests/${id}`,
+  inquiry: (id) => `/admin/sales/messages/${id}`,
+  daily_report: (id) => `/admin/finance/reports/${id}`,
+  task: (id) => `/admin/operations/tasks/${id}`,
+  product: (id) => `/admin/inventory/items/${id}`,
+  sale: (id) => `/admin/sales/orders/${id}`,
+  activity: () => `/admin/operations`,
 };
 
 const TONE: Record<string, string> = {

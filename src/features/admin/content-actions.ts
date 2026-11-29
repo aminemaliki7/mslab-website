@@ -61,7 +61,7 @@ export async function saveProduct(_prev: AdminActionState, formData: FormData): 
     .single();
   if (error) return fromDb(error, "insert product");
   updateTag(CATALOG_TAG);
-  redirect(`/admin/products/${data.id}?created=1`);
+  redirect(`/admin/catalog/products/${data.id}?created=1`);
 }
 
 export async function setProductStatus(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -104,7 +104,7 @@ export async function deleteProduct(_prev: AdminActionState, formData: FormData)
     if (storageError) console.error("[admin] orphan images after product delete", id, storageError.message);
   }
   updateTag(CATALOG_TAG);
-  redirect("/admin/products?deleted=1");
+  redirect("/admin/catalog/products?deleted=1");
 }
 
 // ─── Product images ─────────────────────────────────────────────────────────
@@ -208,7 +208,7 @@ export async function saveCategory(_prev: AdminActionState, formData: FormData):
   const { data, error } = await db.from("categories").insert(row).select("id").single();
   if (error) return fromDb(error, "insert category");
   updateTag(CATALOG_TAG);
-  redirect(`/admin/categories/${data.id}?created=1`);
+  redirect(`/admin/catalog/categories/${data.id}?created=1`);
 }
 
 export async function deleteCategory(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -222,7 +222,7 @@ export async function deleteCategory(_prev: AdminActionState, formData: FormData
   const { error } = await db.from("categories").delete().eq("id", id);
   if (error) return fromDb(error, "delete category");
   updateTag(CATALOG_TAG);
-  redirect("/admin/categories?deleted=1");
+  redirect("/admin/catalog/categories?deleted=1");
 }
 
 // ─── Services ───────────────────────────────────────────────────────────────
@@ -244,7 +244,7 @@ export async function saveService(_prev: AdminActionState, formData: FormData): 
   const { data, error } = await db.from("services").insert(row).select("id").single();
   if (error) return fromDb(error, "insert service");
   updateTag(SERVICES_TAG);
-  redirect(`/admin/services/${data.id}?created=1`);
+  redirect(`/admin/catalog/services/${data.id}?created=1`);
 }
 
 export async function setServiceStatus(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -265,5 +265,5 @@ export async function deleteService(_prev: AdminActionState, formData: FormData)
   const { error } = await (await createSessionClient()).from("services").delete().eq("id", id);
   if (error) return fromDb(error, "delete service");
   updateTag(SERVICES_TAG);
-  redirect("/admin/services?deleted=1");
+  redirect("/admin/catalog/services?deleted=1");
 }

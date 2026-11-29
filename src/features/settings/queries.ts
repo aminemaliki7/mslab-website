@@ -35,7 +35,7 @@ export type SiteSettings = {
   /** Legal pages text, written/validated by MSLAB (Loi 09-08). Empty → "being prepared" notice. */
   legalNotice: PerLocale;
   privacyPolicy: PerLocale;
-  /** Values for the legal documents (/admin/settings → Informations légales); missing = hidden. */
+  /** Values for the legal documents (/admin/settings/company → Informations légales); missing = hidden. */
   legalFacts: LegalFactValues;
   social: {
     facebook: string | null;
@@ -93,7 +93,7 @@ export function parseLegalFacts(raw: unknown): LegalFactValues {
   return result;
 }
 
-/** Public site settings, cached; invalidated with updateTag(SETTINGS_TAG) from /admin/settings. */
+/** Public site settings, cached; invalidated with updateTag(SETTINGS_TAG) from /admin/settings/company. */
 export async function getSiteSettings(): Promise<SiteSettings> {
   "use cache";
   cacheTag(SETTINGS_TAG);

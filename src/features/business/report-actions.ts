@@ -23,7 +23,7 @@ export async function closeDay(_prev: AdminActionState, formData: FormData): Pro
     p_priorities: v.priorities ?? undefined,
   });
   if (error) return fromRpc(error, "close day");
-  redirect(`/admin/business/reports/${reportId}?closed=1`);
+  redirect(`/admin/finance/reports/${reportId}?closed=1`);
 }
 
 export async function correctReport(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {

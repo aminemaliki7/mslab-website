@@ -653,6 +653,7 @@ export type Database = {
         Row: {
           allow_negative: boolean
           archived_at: string | null
+          barcode: string | null
           catalog_product_id: string | null
           category_id: string | null
           created_at: string
@@ -675,6 +676,7 @@ export type Database = {
         Insert: {
           allow_negative?: boolean
           archived_at?: string | null
+          barcode?: string | null
           catalog_product_id?: string | null
           category_id?: string | null
           created_at?: string
@@ -697,6 +699,7 @@ export type Database = {
         Update: {
           allow_negative?: boolean
           archived_at?: string | null
+          barcode?: string | null
           catalog_product_id?: string | null
           category_id?: string | null
           created_at?: string
@@ -957,6 +960,7 @@ export type Database = {
       business_sales: {
         Row: {
           amount_paid: number
+          assigned_to: string | null
           balance: number | null
           cancel_reason: string | null
           cancelled_at: string | null
@@ -964,6 +968,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           customer_id: string | null
+          delivery_due: string | null
           discount_amount: number
           due_date: string | null
           id: string
@@ -971,6 +976,7 @@ export type Database = {
           number: string
           order_status: Database["public"]["Enums"]["business_order_status"]
           payment_status: Database["public"]["Enums"]["business_payment_status"]
+          production_notes: string | null
           quotation_request_id: string | null
           sold_at: string
           status_changed_at: string
@@ -980,6 +986,7 @@ export type Database = {
         }
         Insert: {
           amount_paid?: number
+          assigned_to?: string | null
           balance?: number | null
           cancel_reason?: string | null
           cancelled_at?: string | null
@@ -987,6 +994,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          delivery_due?: string | null
           discount_amount?: number
           due_date?: string | null
           id?: string
@@ -994,6 +1002,7 @@ export type Database = {
           number: string
           order_status?: Database["public"]["Enums"]["business_order_status"]
           payment_status?: Database["public"]["Enums"]["business_payment_status"]
+          production_notes?: string | null
           quotation_request_id?: string | null
           sold_at?: string
           status_changed_at?: string
@@ -1003,6 +1012,7 @@ export type Database = {
         }
         Update: {
           amount_paid?: number
+          assigned_to?: string | null
           balance?: number | null
           cancel_reason?: string | null
           cancelled_at?: string | null
@@ -1010,6 +1020,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          delivery_due?: string | null
           discount_amount?: number
           due_date?: string | null
           id?: string
@@ -1017,6 +1028,7 @@ export type Database = {
           number?: string
           order_status?: Database["public"]["Enums"]["business_order_status"]
           payment_status?: Database["public"]["Enums"]["business_payment_status"]
+          production_notes?: string | null
           quotation_request_id?: string | null
           sold_at?: string
           status_changed_at?: string
@@ -1025,6 +1037,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "business_sales_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "admin_profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "business_sales_created_by_fkey"
             columns: ["created_by"]
@@ -2752,6 +2771,10 @@ export type Database = {
           occurred_at: string
         }[]
       }
+      business_add_sale_comment: {
+        Args: { p_note: string; p_sale_id: string }
+        Returns: undefined
+      }
       business_analytics: {
         Args: { p_from: string; p_granularity?: string; p_to: string }
         Returns: Json
@@ -2925,6 +2948,7 @@ export type Database = {
         | "new"
         | "confirmed"
         | "in_production"
+        | "quality_check"
         | "ready"
         | "delivered"
         | "cancelled"
@@ -3111,6 +3135,7 @@ export const Constants = {
         "new",
         "confirmed",
         "in_production",
+        "quality_check",
         "ready",
         "delivered",
         "cancelled",

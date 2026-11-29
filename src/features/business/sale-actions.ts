@@ -7,7 +7,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { fromRpc, notAllowed } from "./errors";
 import { centsToDecimal, lineTotalCents, milliToDecimal, parseCents, parseMilli } from "./money";
 import { authorize } from "./permissions";
-import { formFields, paymentSchema, reasonSchema, saleNotesSchema, saleSchema, saleStatusSchema } from "./schemas";
+import { formFields, paymentSchema, reasonSchema, saleCommentSchema, saleNotesSchema, saleProductionSchema, saleSchema, saleStatusSchema } from "./schemas";
 
 /**
  * Sales, payments and order follow-up (ADR-028). Every money/stock change is one RPC call
@@ -66,7 +66,7 @@ export async function recordSale(_prev: AdminActionState, formData: FormData): P
     },
   });
   if (error) return fromRpc(error, "record sale");
-  redirect(`/admin/business/sales/${saleId}?saved=1`);
+  redirect(`/admin/sales/orders/${saleId}?saved=1`);
 }
 
 export async function recordPayment(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -130,4 +130,28 @@ export async function saveSaleNotes(_prev: AdminActionState, formData: FormData)
   if (error) return fromRpc(error, "sale notes");
   refresh();
   return success("Notes enregistrées.");
+}
+
+/** Production details of an order (migration B): assignee, promised date, what to produce. RLS: sales.manage. */
+export async function saveSaleProduction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  if (!(await authorize("business.sales.manage"))) return notAllowed();
+  const parsed = saleProductionSchema.safeParse(formFields(formData));
+  if (!parsed.success) return fromZod(parsed.error);
+  const { id, ...row } = parsed.data;
+  const { error } = await (await createSessionClient()).from("business_sales").update(row).eq("id", id);
+  if (error) return fromRpc(error, "sale production");
+  refresh();
+  return success("Production enregistrée.");
+}
+
+/** Internal comment on an order (insert-only history). Gérant and Associés (journal.comment). */
+export async function addSaleComment(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const allowed = (await authorize("business.sales.manage")) ?? (await authorize("business.journal.comment"));
+  if (!allowed) return notAllowed();
+  const parsed = saleCommentSchema.safeParse(formFields(formData));
+  if (!parsed.success) return fromZod(parsed.error);
+  const { error } = await (await createSessionClient()).rpc("business_add_sale_comment", { p_sale_id: parsed.data.id, p_note: parsed.data.note });
+  if (error) return fromRpc(error, "sale comment");
+  refresh();
+  return success("Commentaire ajouté.");
 }

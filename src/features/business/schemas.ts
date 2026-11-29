@@ -74,7 +74,14 @@ const PAYMENT_METHODS = ["cash", "transfer", "cheque", "card", "other"] as const
 export const productSchema = z.object({
   id: uuidOrNull,
   name: required(2, 160),
-  sku: optional(40).refine((v) => v === null || /^[A-Za-z0-9][A-Za-z0-9._/-]{0,39}$/.test(v), { error: "Format invalide." }),
+  // No `sku`: the reference is assigned by the server (features/business/sku.ts), never typed.
+  // Manufacturer barcode (ADR-030): printable ASCII without spaces, as the database checks.
+  barcode: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || /^[!-~]{3,64}$/.test(v), { error: "Code-barres invalide (3 à 64 caractères, sans espace)." }),
   item_type: z.enum(["product", "material", "service"]),
   category_id: uuidOrNull,
   unit: required(1, 20),
@@ -116,6 +123,7 @@ export const customerSchema = z.object({
   city: optional(80),
   notes: optional(4000),
   from_request: uuidOrNull.optional(),
+  from_inquiry: uuidOrNull.optional(),
 });
 
 export const customerNoteSchema = z.object({
@@ -181,6 +189,11 @@ export const saleStatusSchema = z.object({
 });
 
 export const saleNotesSchema = z.object({ id: z.uuid(), notes: optional(4000), due_date: optionalIsoDate });
+
+/** Migration B: who produces the order, the date promised to the customer, what to produce. */
+export const saleProductionSchema = z.object({ id: z.uuid(), assigned_to: uuidOrNull, delivery_due: optionalIsoDate, production_notes: optional(4000) });
+
+export const saleCommentSchema = z.object({ id: z.uuid(), note: required(2, 1000) });
 
 // ─── Expenses ───────────────────────────────────────────────────────────────
 export const expenseLineSchema = z.object({ product_id: z.uuid(), quantity: z.string(), unit_cost: z.string() });

@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useAdminT } from "@/components/admin/admin-i18n";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Field, Input } from "@/components/ui/form";
 import { translateMessage } from "@/features/admin/dictionary";
 import { startTotpEnrollment, verifyTotp, type MfaState, type TotpEnrollment } from "@/features/admin/session-actions";

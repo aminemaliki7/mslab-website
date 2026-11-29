@@ -69,7 +69,7 @@ export async function notifyContact(input: ContactInput, reference: string) {
     "",
     input.message,
     "",
-    `Administration : ${siteUrl}/admin/inquiries?ref=${encodeURIComponent(reference)}`,
+    `Administration : ${siteUrl}/admin/sales/messages?ref=${encodeURIComponent(reference)}`,
   ].join("\n");
 
   await deliver(
@@ -101,7 +101,7 @@ export async function notifyQuote(input: QuoteInput, reference: string, productN
     ...lines,
     "",
     input.message ? `Précisions :\n${input.message}\n` : "",
-    `Administration : ${siteUrl}/admin/quotations?ref=${encodeURIComponent(reference)}`,
+    `Administration : ${siteUrl}/admin/sales/requests?ref=${encodeURIComponent(reference)}`,
   ].join("\n");
 
   await deliver(
@@ -143,7 +143,7 @@ export async function notifyCustomRequest(
     input.description,
     "",
     "Fichiers et finitions : voir l'administration.",
-    `Administration : ${siteUrl}/admin/quotations?ref=${encodeURIComponent(reference)}`,
+    `Administration : ${siteUrl}/admin/sales/requests?ref=${encodeURIComponent(reference)}`,
   ].join("\n");
 
   await deliver(
@@ -186,7 +186,7 @@ export async function notifyDigitalRequest(
     "",
     input.description,
     "",
-    `Administration : ${siteUrl}/admin/quotations?ref=${encodeURIComponent(reference)}`,
+    `Administration : ${siteUrl}/admin/sales/requests?ref=${encodeURIComponent(reference)}`,
   ].join("\n");
 
   await deliver(
@@ -222,7 +222,7 @@ export async function notifyBriefRequest(
     input.message ? `\n${input.message}` : "",
     "",
     "Les fichiers sont dans l'administration.",
-    `Administration : ${siteUrl}/admin/quotations?ref=${encodeURIComponent(reference)}`,
+    `Administration : ${siteUrl}/admin/sales/requests?ref=${encodeURIComponent(reference)}`,
   ].join("\n");
 
   await deliver(
