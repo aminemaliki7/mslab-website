@@ -1,17 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AdminForm } from "@/components/admin/admin-form";
 import { CheckboxField } from "@/components/admin/fields";
 import { Field, Input, Select } from "@/components/ui/form";
 import { format } from "@/i18n/format";
 import { OPEN_ORDER_STATUSES, PAYMENT_METHODS } from "@/features/business/labels";
-import { centsToDecimal, dbMilli, formatMoney, formatQty, inputAmount, inputQty, lineTotalCents, parseCents, parseMilli } from "@/features/business/money";
+import { centsToDecimal, dbMilli, formatMoney, formatQty, inputAmount, lineTotalCents, parseCents, parseMilli } from "@/features/business/money";
 import { recordSale } from "@/features/business/sale-actions";
-import { matchScannedItem } from "@/features/business/scan";
-import type { ScanFeedback } from "./barcode-scanner";
-import { ScanBar, unknownCodeFeedback } from "./scan-bar";
 import { Choice, TextArea, TextInput } from "./fields";
 import { useBusinessT } from "./use-business-t";
 
@@ -31,9 +28,10 @@ type Kind = "product" | "service" | "custom";
 type Line = { key: number; line_kind: Kind; product_id: string | null; description: string; quantity: string; unit_price: string; discount: string };
 
 /**
- * Fast sale entry: lines are added with one tap or by scanning (ADR-030), prices come from the
- * product (editable), and the total is previewed in integer cents. The server re-validates and
- * Postgres recomputes everything; recording the sale also deducts stock and posts the payment.
+ * Detailed sale form ("Plus d'options" of the Vendre screen, and sales created from a website
+ * request): discounts, services, custom lines, date, initial status. Scanning lives on the Vendre
+ * screen only (ADR-030). The server re-validates and Postgres recomputes everything; recording
+ * the sale also deducts stock and posts the payment.
  */
 export function SaleForm({
   products,
@@ -41,31 +39,19 @@ export function SaleForm({
   defaultCustomer,
   requestId,
   canNegative,
-  canCreateItem = false,
-  autoScan = false,
 }: {
   products: SaleProductOption[];
   customers: Array<{ id: string; name: string; phone: string | null }>;
   defaultCustomer?: string;
   requestId?: string;
   canNegative: boolean;
-  /** Offer "create an item with this code" when a scanned code is unknown. */
-  canCreateItem?: boolean;
-  /** Open the camera as soon as the page loads (/admin/sales/orders/new?scan=1). */
-  autoScan?: boolean;
 }) {
   const { b, lang } = useBusinessT();
   const s = b.sales;
-  const t = b.scan;
   const [lines, setLines] = useState<Line[]>([]);
   const keyRef = useRef(1);
-  const linesRef = useRef<Line[]>([]);
   const [discount, setDiscount] = useState("");
   const [paid, setPaid] = useState("");
-
-  useEffect(() => {
-    linesRef.current = lines;
-  }, [lines]);
 
   const byId = new Map(products.map((p) => [p.id, p]));
   const stockItems = products.filter((p) => p.item_type !== "service");
@@ -75,32 +61,6 @@ export function SaleForm({
     const key = keyRef.current++;
     setLines((current) => [...current, { key, line_kind: kind, product_id: null, description: "", quantity: "1", unit_price: "", discount: "" }]);
   }
-
-  /** A scanned or typed code: add the item, or +1 on its line if it is already in the sale. */
-  const addByCode = useCallback(
-    (value: string): ScanFeedback | undefined => {
-      const product = matchScannedItem(products, value);
-      if (!product) return unknownCodeFeedback(value, canCreateItem, t);
-      const kind: Kind = product.item_type === "service" ? "service" : "product";
-      const current = linesRef.current;
-      const existing = current.find((l) => l.product_id === product.id && l.line_kind === kind);
-      let qtyMilli = 1000;
-      let next: Line[];
-      if (existing) {
-        qtyMilli = (parseMilli(existing.quantity) ?? 0) + 1000;
-        next = current.map((l) => (l.key === existing.key ? { ...l, quantity: inputQty(qtyMilli / 1000, lang) } : l));
-      } else {
-        const key = keyRef.current++;
-        const price = product.selling_price != null ? inputAmount(product.selling_price, lang) : "";
-        next = [...current, { key, line_kind: kind, product_id: product.id, description: "", quantity: "1", unit_price: price, discount: "" }];
-      }
-      // Written to the ref at once: a second scan can arrive before React re-renders.
-      linesRef.current = next;
-      setLines(next);
-      return { tone: "success", text: format(t.added, { name: product.name, qty: `${formatQty(qtyMilli, lang, { milli: true })} ${product.unit}` }) };
-    },
-    [products, canCreateItem, lang, t],
-  );
 
   function update(key: number, patch: Partial<Line>) {
     setLines((current) => current.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -145,19 +105,11 @@ export function SaleForm({
               )}
             </Field>
             <div className="flex items-end">
-              <Link href="/admin/sales/customers#quick" className="text-accent inline-flex min-h-11 items-center text-sm font-medium">
+              <Link href="/admin/sales/customers/new" className="text-accent inline-flex min-h-11 items-center text-sm font-medium">
                 + {b.customers.new}
               </Link>
             </div>
           </div>
-
-          {/* Scan: phone camera, USB / Bluetooth reader or typed code (ADR-030) */}
-          <ScanBar
-            onCode={addByCode}
-            hint={t.hint}
-            autoScan={autoScan}
-            footer={format(t.basket, { count: lines.length, total: formatMoney(Math.max(total, 0), lang, { cents: true }) })}
-          />
 
           {/* Lines */}
           <fieldset className="space-y-3">

@@ -24,7 +24,7 @@ export default async function QuickReceivePage({ searchParams }: PageProps<"/adm
         title={b.quick.receiveTitle}
         description={b.quick.receiveDescription}
         actions={
-          <Link href="/admin/inventory/purchases/new" className="text-accent inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">
+          <Link href="/admin/finance/expenses#new" className="text-accent inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">
             {b.quick.moreOptions}
           </Link>
         }

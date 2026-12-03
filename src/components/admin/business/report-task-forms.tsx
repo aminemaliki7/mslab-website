@@ -23,14 +23,15 @@ function NotesFields({ values, errors, prefix = "" }: { values?: Notes; errors: 
   );
 }
 
-export function CloseDayForm({ day }: { day: string }) {
+/** Closing form; after a reopen it starts from the notes written at the first closing. */
+export function CloseDayForm({ day, values }: { day: string; values?: Notes }) {
   const { b } = useBusinessT();
   return (
     <AdminForm action={closeDay} submitLabel={b.closing.close} confirm={b.closing.closeConfirm}>
       {(state) => (
         <>
           <input type="hidden" name="day" value={day} />
-          <NotesFields errors={state.fieldErrors} />
+          <NotesFields values={values} errors={state.fieldErrors} />
           <p className="text-fg-muted text-sm">{b.closing.lockedHint}</p>
         </>
       )}

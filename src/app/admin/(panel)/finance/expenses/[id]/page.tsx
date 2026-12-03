@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/admin-form";
 import { AttachmentForm, ExpenseUpdateForm, ReasonForm } from "@/components/admin/business/forms";
-import { AdminPageHeader, Dl, Notice, Panel } from "@/components/admin/ui";
+import { AdminPageHeader, Dl, Fold, Notice, Panel } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { format } from "@/i18n/format";
 import { formatAdminDateTime, translateMessage } from "@/features/admin/dictionary";
@@ -81,21 +81,24 @@ export default async function ExpensePage({ params, searchParams }: PageProps<"/
           </Panel>
         </div>
         <div className="space-y-6">
-          <Panel title={e.editTitle}>
-            {canManage ? (
+          {/* Editing and voiding are occasional: folded. */}
+          {canManage ? (
+            <Fold title={e.editTitle}>
               <ExpenseUpdateForm
                 values={expense}
                 categories={categories.filter((c) => c.is_active || c.id === expense.category_id).map((c) => ({ value: c.id, label: c.name }))}
                 suppliers={suppliers.map((s) => ({ value: s.id, label: s.name }))}
               />
-            ) : (
-              <p dir="auto" className="text-sm whitespace-pre-line">{expense.description ?? "—"}</p>
-            )}
-          </Panel>
-          {can("business.finance.correct") && !expense.is_void ? (
-            <Panel title={e.voidTitle} description={e.voidHint}>
-              <ReasonForm kind="voidExpense" id={expense.id} />
+            </Fold>
+          ) : expense.description ? (
+            <Panel title={e.editTitle}>
+              <p dir="auto" className="text-sm whitespace-pre-line">{expense.description}</p>
             </Panel>
+          ) : null}
+          {can("business.finance.correct") && !expense.is_void ? (
+            <Fold title={e.voidTitle} hint={e.voidHint} danger>
+              <ReasonForm kind="voidExpense" id={expense.id} />
+            </Fold>
           ) : null}
         </div>
       </div>

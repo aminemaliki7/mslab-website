@@ -2848,6 +2848,7 @@ export type Database = {
         Args: { p_note?: string; p_sale_id: string; p_status: string }
         Returns: undefined
       }
+      business_reopen_day: { Args: { p_date: string }; Returns: string }
       business_sync_notifications: { Args: never; Returns: number }
       business_void_expense: {
         Args: { p_expense_id: string; p_reason: string }
@@ -2954,7 +2955,7 @@ export type Database = {
         | "cancelled"
       business_payment_method: "cash" | "transfer" | "cheque" | "card" | "other"
       business_payment_status: "unpaid" | "partial" | "paid"
-      business_report_status: "closed" | "corrected"
+      business_report_status: "closed" | "corrected" | "reopened"
       business_task_priority: "low" | "normal" | "high" | "urgent"
       business_task_status: "todo" | "in_progress" | "completed" | "blocked"
       contact_method: "email" | "phone" | "whatsapp"
@@ -3142,7 +3143,7 @@ export const Constants = {
       ],
       business_payment_method: ["cash", "transfer", "cheque", "card", "other"],
       business_payment_status: ["unpaid", "partial", "paid"],
-      business_report_status: ["closed", "corrected"],
+      business_report_status: ["closed", "corrected", "reopened"],
       business_task_priority: ["low", "normal", "high", "urgent"],
       business_task_status: ["todo", "in_progress", "completed", "blocked"],
       contact_method: ["email", "phone", "whatsapp"],

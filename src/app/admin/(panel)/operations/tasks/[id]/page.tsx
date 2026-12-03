@@ -1,7 +1,8 @@
+import { MarkSeen } from "@/components/admin/mark-seen";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TaskCommentForm, TaskForm, TaskStatusForm } from "@/components/admin/business/report-task-forms";
-import { AdminPageHeader, Dl, Panel } from "@/components/admin/ui";
+import { AdminPageHeader, Dl, Fold, Panel } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { format } from "@/i18n/format";
 import { formatAdminDateTime } from "@/features/admin/dictionary";
@@ -40,6 +41,8 @@ export default async function TaskPage({ params }: PageProps<"/admin/operations/
 
   return (
     <>
+      {/* Opening this page clears its notifications (owner request). */}
+      <MarkSeen kind="task" id={id} />
       <AdminPageHeader
         title={task.title}
         description={format(t.createdBy, { name: names.get(task.created_by) ?? b.common.unknownUser, date: formatAdminDateTime(task.created_at, lang) })}
@@ -91,7 +94,7 @@ export default async function TaskPage({ params }: PageProps<"/admin/operations/
             <p className="text-fg-muted text-sm">{t.noRights}</p>
           )}
           {canEdit ? (
-            <Panel title={t.editTitle}>
+            <Fold title={t.editTitle}>
               <TaskForm
                 values={task}
                 staff={staff}
@@ -101,7 +104,7 @@ export default async function TaskPage({ params }: PageProps<"/admin/operations/
                   ...sales.map((s) => ({ value: s.id, label: s.number })),
                 ]}
               />
-            </Panel>
+            </Fold>
           ) : null}
         </div>
       </div>

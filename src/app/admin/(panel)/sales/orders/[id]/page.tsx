@@ -1,9 +1,10 @@
+import { MarkSeen } from "@/components/admin/mark-seen";
 import { RelatedTasksPanel } from "@/components/admin/business/related-tasks";
 import { shellDict } from "@/features/admin/shell-dictionary";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaymentForm, ReasonForm, SaleCommentForm, SaleNotesForm, SaleProductionForm, SaleStatusForm } from "@/components/admin/business/forms";
-import { AdminPageHeader, Dl, Notice, Panel, StatusBadge, Table, Td } from "@/components/admin/ui";
+import { AdminPageHeader, Dl, Fold, Notice, Panel, StatusBadge, Table, Td } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { format } from "@/i18n/format";
 import { formatAdminDateTime, translateMessage } from "@/features/admin/dictionary";
@@ -30,10 +31,13 @@ export default async function SalePage({ params, searchParams }: PageProps<"/adm
   const cancelled = sale.order_status === "cancelled";
   const hasValidPayments = payments.some((p) => !p.is_void);
   const o = shellDict(lang).order;
+  const showProduction = sale.order_status !== "delivered" || Boolean(sale.assigned_to || sale.delivery_due || sale.production_notes);
   const late = sale.delivery_due !== null && sale.delivery_due < businessToday() && sale.order_status !== "delivered" && !cancelled;
 
   return (
     <>
+      {/* Opening this page clears its notifications (owner request). */}
+      <MarkSeen kind="sale" id={id} />
       <AdminPageHeader
         title={format(s.detailTitle, { number: sale.number })}
         description={format(s.soldOn, { date: formatAdminDateTime(sale.sold_at, lang), name: names.get(sale.created_by ?? "") ?? b.common.unknownUser })}
@@ -133,27 +137,31 @@ export default async function SalePage({ params, searchParams }: PageProps<"/adm
         </div>
 
         <div className="space-y-6">
-          {canManage && !cancelled ? (
+          {/* One "follow-up" section: status, then production (who, promised date, what to produce).
+              A counter sale already handed over has no production to follow: that part is hidden
+              unless it holds something. */}
+          {!cancelled && (canManage || showProduction) ? (
             <Panel title={s.statusTitle}>
-              <SaleStatusForm saleId={sale.id} status={sale.order_status} />
+              {canManage ? <SaleStatusForm saleId={sale.id} status={sale.order_status} /> : null}
+              {showProduction ? (
+                <div className={canManage ? "border-line mt-5 border-t pt-5" : undefined}>
+                  <h3 className="mb-3 text-sm font-semibold">{o.title}</h3>
+                  {canManage ? (
+                    <SaleProductionForm saleId={sale.id} assignedTo={sale.assigned_to} deliveryDue={sale.delivery_due} notes={sale.production_notes} staff={staff} />
+                  ) : (
+                    <Dl
+                      items={[
+                        { label: o.assignee, value: sale.assigned_to ? (names.get(sale.assigned_to) ?? "—") : o.unassigned },
+                        { label: o.deliveryDue, value: sale.delivery_due ? formatShortDay(sale.delivery_due, lang) : "—" },
+                        { label: o.notes, value: sale.production_notes ? <span className="whitespace-pre-line">{sale.production_notes}</span> : "—" },
+                      ]}
+                    />
+                  )}
+                  {late ? <p className="text-danger mt-3 text-xs font-medium">{o.late}</p> : null}
+                </div>
+              ) : null}
             </Panel>
           ) : null}
-
-          {/* Production (migration B): who, promised date, what to produce. */}
-          <Panel title={o.title}>
-            {canManage && !cancelled ? (
-              <SaleProductionForm saleId={sale.id} assignedTo={sale.assigned_to} deliveryDue={sale.delivery_due} notes={sale.production_notes} staff={staff} />
-            ) : (
-              <Dl
-                items={[
-                  { label: o.assignee, value: sale.assigned_to ? (names.get(sale.assigned_to) ?? "—") : o.unassigned },
-                  { label: o.deliveryDue, value: sale.delivery_due ? formatShortDay(sale.delivery_due, lang) : "—" },
-                  { label: o.notes, value: sale.production_notes ? <span className="whitespace-pre-line">{sale.production_notes}</span> : "—" },
-                ]}
-              />
-            )}
-            {late ? <p className="text-danger mt-3 text-xs font-medium">{o.late}</p> : null}
-          </Panel>
 
           <RelatedTasksPanel saleId={sale.id} lang={lang} s={shellDict(lang)} canAssign={can("business.tasks.assign")} />
           <Panel title={s.eventsTitle}>
@@ -180,18 +188,19 @@ export default async function SalePage({ params, searchParams }: PageProps<"/adm
             ) : null}
           </Panel>
 
+          {/* Rarely needed: folded. Notes open by themselves when they hold something. */}
           {canManage ? (
-            <Panel title={s.detailsTitle}>
+            <Fold title={s.detailsTitle} open={Boolean(sale.notes)}>
               <SaleNotesForm saleId={sale.id} notes={sale.notes} dueDate={sale.due_date} />
-            </Panel>
+            </Fold>
           ) : sale.notes ? (
             <Panel title={s.detailsTitle}><p dir="auto" className="text-sm whitespace-pre-line">{sale.notes}</p></Panel>
           ) : null}
 
           {canManage && !cancelled ? (
-            <Panel title={s.cancelTitle} description={s.cancelHint}>
+            <Fold title={s.cancelTitle} hint={s.cancelHint} danger>
               {hasValidPayments ? <p className="text-warning text-sm">{translateMessage("Annulez d'abord les paiements de cette vente.", lang)}</p> : <ReasonForm kind="cancelSale" id={sale.id} />}
-            </Panel>
+            </Fold>
           ) : null}
         </div>
       </div>

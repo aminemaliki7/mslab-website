@@ -367,3 +367,38 @@ production, payments; purchase → stock and expenses; closing → report). New 
 s'enchaîne" map (`components/admin/admin-map.tsx`): four circuits (sell, restock, money, day) as
 clickable chains showing each page's menu location from `NAV`, plus a "don't mix up" list; top of
 `/admin/guide`, linked from Today. No page, URL, permission or database object changed; fr/en/ar.
+
+## 12. One way per job (2026-11-29, owner request: "no duplicates, nothing in the wrong place")
+
+| Job | Before | Now |
+|---|---|---|
+| Sell | Vendre + full form with its own scanner + 2 menu entries | **Vendre** (Today, Nouveau, Sales header). Full form = "Formulaire détaillé" link, Production and website requests; no scanner |
+| Receive a delivery | Recevoir + `/inventory/purchases/new` + scanner in the expense form + Ajouter "delivery bought" | **Recevoir**. Page removed (redirect), expense form without scanner, Ajouter = stock already owned only |
+| Add items | "Ajouter" tab + "Nouvel article" button | Button **Ajouter des articles** on Stock › Articles (scan / Excel); detailed item form behind "Formulaire détaillé" |
+| Labels | "Étiquettes" tab | Button on Stock › Articles (+ item page, + after a delivery) |
+| Stock tabs | 6 | 4: Articles, Mouvements, Achats, Fournisseurs (`also` keeps the right tab lit on Ajouter, Étiquettes, Recevoir, Vendre) |
+| Nouveau menu | 7 entries | 6: Vendre, Recevoir une livraison, Dépense, Client, Journal, Tâche |
+| Page texts | 2–3 sentences | one short sentence; relations live in the guide's map |
+| Guide | selling and stock explained twice | one short version each |
+
+## 13. Shorter screens (2026-12-03, owner request: "clear, simple, adds value")
+
+Audit of all record and list pages, from the counter (Gérant) and remote (Associé) point of view.
+Rule applied: what is used every day stays open; what is occasional is folded (`Fold` in
+`components/admin/ui.tsx`, `HashFold` for "+ New …" forms that open from `#new` links); exact
+duplicates are removed. No page, URL, permission or database object removed.
+
+| Where | Change |
+|---|---|
+| CSV exports | were in 7 page headers + 5 Analyses sections + an Analyses panel → **one place**: Analyses → "Exports CSV" (header link jumps there) |
+| Synthèse | "Aller plus loin" links removed (they repeated the menu) |
+| Clients | always-open "Ajout rapide" form removed → one "Nouveau client" button; customer form shows 4 fields, the rest under "Plus d'informations" |
+| Customer record | contact details always visible (tap to call / mail), edit form folded |
+| Dépenses, Tâches | "new" form folded under one line above the list; opens from "Nouveau" (`#new`) |
+| Sale record | status + production = one "Suivi de la commande" section; production hidden for a delivered sale with nothing to follow; notes and "Annuler la vente" folded |
+| Expense / task records | edit form folded; "Annuler la dépense" folded (danger) |
+| Request / message | "Informations techniques" folded |
+| Day report | corrections history shown only when it exists, folded; "Corriger le rapport" folded |
+| Équipe | permissions grid folded (reference) |
+| Item record | unchanged on purpose: the open form is where prices are read |
+| **Journal du jour** (owner: "no need") | page, tab, "Nouveau → Activité du journal", Today button, closing list and the journal-only counters (productions terminées, incidents) removed; `/admin/operations` redirects to Clôture. Journée = Tâches, Clôture, Rapports. The `business_activities` tables and older reports' timelines are kept (read-only, shown only when they hold data) — no database change |

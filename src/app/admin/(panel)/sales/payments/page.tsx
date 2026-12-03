@@ -31,11 +31,6 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/s
       <AdminPageHeader
         title={p.title}
         description={p.description}
-        actions={
-          <a href={`/admin/export/payments?from=${from}&to=${to}`} download className="text-accent inline-flex min-h-9 items-center text-[0.8125rem] font-medium">
-            ↓ {b.analytics.export}
-          </a>
-        }
       />
       <DateRangeFilter action="/admin/sales/payments" from={from} to={to} labels={{ from: b.common.from, to: b.common.to, apply: b.overview.apply }}>
         <label className="text-fg-muted grid gap-0.5 text-xs">

@@ -22,7 +22,6 @@ export default async function ReportsPage() {
     <>
       <AdminPageHeader title={r.title} description={r.description} actions={
           <>
-            <a href="/admin/export/reports" download className="text-accent inline-flex min-h-11 items-center text-sm font-medium">↓ {b.analytics.export}</a>
             {can("business.day.close") ? <ButtonLink href="/admin/operations/closing">{b.closing.close}</ButtonLink> : null}
           </>
         } />
@@ -45,7 +44,7 @@ export default async function ReportsPage() {
                 <Td label={r.colCollected} className="tabular-nums">{formatMoney(s.collected, lang, { cents: true })}</Td>
                 <Td label={r.colResult} className={`tabular-nums ${s.operatingResult < 0 ? "text-danger" : ""}`}>{formatMoney(s.operatingResult, lang, { cents: true })}</Td>
                 <Td label={r.colStatus}>
-                  <Badge tone={row.status === "corrected" ? "warning" : "success"}>{r.status[row.status]}</Badge>
+                  <Badge tone={row.status === "closed" ? "success" : "warning"}>{r.status[row.status]}</Badge>
                   {row.version > 1 ? <span className="text-fg-muted ms-1 text-xs">v{row.version}</span> : null}
                 </Td>
               </tr>

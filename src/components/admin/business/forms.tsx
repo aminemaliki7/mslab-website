@@ -10,12 +10,12 @@ import { recordMovement, saveProduct } from "@/features/business/product-actions
 import { addSaleComment, cancelSale, recordPayment, saveSaleNotes, saveSaleProduction, setSaleStatus, voidPayment } from "@/features/business/sale-actions";
 import { shellDict } from "@/features/admin/shell-dictionary";
 import { addCategory, assignRole, attachStaff, saveSupplier } from "@/features/business/settings-actions";
-import { addComment } from "@/features/business/journal-actions";
 import { skuPrefix, SKU_DIGITS } from "@/features/business/sku";
 import { Field, Input } from "@/components/ui/form";
 import { ScanIcon } from "@/components/admin/icons";
 import { BarcodeScanner } from "./barcode-scanner";
 import { AmountInput, Choice, FileInput, QtyInput, TextArea, TextInput } from "./fields";
+import { Fold } from "@/components/admin/ui";
 import { useBusinessT } from "./use-business-t";
 
 type Option = { value: string; label: string };
@@ -220,15 +220,15 @@ export type CustomerValues = {
   notes?: string | null;
 };
 
-export function CustomerForm({ values, quick, fromRequest, fromInquiry }: { values: CustomerValues; quick?: boolean; fromRequest?: string; fromInquiry?: string }) {
+/** Customer: the four fields used every day, the rest folded (opened when it already holds data). */
+export function CustomerForm({ values, fromRequest, fromInquiry }: { values: CustomerValues; fromRequest?: string; fromInquiry?: string }) {
   const { b } = useBusinessT();
   const c = b.customers;
   return (
-    <AdminForm action={saveCustomer} submitLabel={values.id ? b.common.save : quick ? b.common.add : b.common.create}>
+    <AdminForm action={saveCustomer} submitLabel={values.id ? b.common.save : b.common.create}>
       {(state) => (
         <div className="space-y-4">
           {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
-          {quick ? <input type="hidden" name="stay" value="1" /> : null}
           {fromRequest ? <input type="hidden" name="from_request" value={fromRequest} /> : null}
           {fromInquiry ? <input type="hidden" name="from_inquiry" value={fromInquiry} /> : null}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -241,19 +241,20 @@ export function CustomerForm({ values, quick, fromRequest, fromInquiry }: { valu
               defaultValue={values.customer_type ?? "individual"}
             />
             <TextInput name="email" label={b.common.email} type="email" maxLength={254} defaultValue={values.email} error={state.fieldErrors.email} />
-            {!quick ? (
-              <>
+          </div>
+          <Fold
+            title={c.moreInfo}
+            open={Boolean(values.contact_name || values.city || values.address || values.notes || state.fieldErrors.contact_name || state.fieldErrors.city || state.fieldErrors.address || state.fieldErrors.notes)}
+          >
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <TextInput name="contact_name" label={c.contactName} maxLength={120} defaultValue={values.contact_name} error={state.fieldErrors.contact_name} />
                 <TextInput name="city" label={b.common.city} maxLength={80} defaultValue={values.city} error={state.fieldErrors.city} />
-              </>
-            ) : null}
-          </div>
-          {!quick ? (
-            <>
+              </div>
               <TextInput name="address" label={b.common.address} maxLength={500} defaultValue={values.address} error={state.fieldErrors.address} />
               <TextArea name="notes" label={b.common.notes} defaultValue={values.notes} error={state.fieldErrors.notes} />
-            </>
-          ) : null}
+            </div>
+          </Fold>
         </div>
       )}
     </AdminForm>
@@ -498,21 +499,6 @@ export function AssignRoleForm({ staffId, roles }: { staffId: string; roles: Opt
         <>
           <input type="hidden" name="staff_id" value={staffId} />
           <Choice id={`role-${staffId}`} name="role_id" label={b.team.rolesTitle} options={roles} />
-        </>
-      )}
-    </AdminForm>
-  );
-}
-
-// ─── Journal ────────────────────────────────────────────────────────────────
-export function CommentForm({ activityId }: { activityId: string }) {
-  const { b } = useBusinessT();
-  return (
-    <AdminForm action={addComment} submitLabel={b.journal.addComment} submitVariant="secondary">
-      {(state) => (
-        <>
-          <input type="hidden" name="activity_id" value={activityId} />
-          <TextArea id={`comment-${activityId}`} name="body" label={b.journal.comments} rows={2} maxLength={2000} placeholder={b.journal.commentPlaceholder} error={state.fieldErrors.body} />
         </>
       )}
     </AdminForm>

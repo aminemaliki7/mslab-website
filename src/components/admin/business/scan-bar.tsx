@@ -7,6 +7,7 @@ import { ScanIcon } from "@/components/admin/icons";
 import { Field, Input } from "@/components/ui/form";
 import { format } from "@/i18n/format";
 import type { BusinessDict } from "@/features/business/dictionary";
+import { isStorableCode, normalizeScannedCode } from "@/features/business/barcode";
 import { BarcodeScanner, type ScanFeedback } from "./barcode-scanner";
 import { useBusinessT } from "./use-business-t";
 
@@ -79,14 +80,15 @@ export function ScanBar({
 
   const handle = useCallback(
     (raw: string) => {
-      const value = raw.trim();
+      // Typed or USB-reader codes get the same normalisation as camera reads (GS1 → product number…).
+      const value = normalizeScannedCode(raw);
       if (!value) return undefined;
-      const feedback = onCode(value);
+      const feedback: ScanFeedback | undefined = isStorableCode(value) ? onCode(value) : { tone: "danger", text: t.unsupported };
       if (feedback?.tone === "danger") staleItems.current = true;
       setLast(feedback ?? null);
       return feedback;
     },
-    [onCode],
+    [onCode, t.unsupported],
   );
   const close = useCallback(() => setOpen(false), [setOpen]);
 

@@ -215,34 +215,6 @@ export async function getExpense(id: string) {
   return { expense, items: items ?? [], files: (files ?? []).map((f) => ({ ...f, url: urls.get(f.storage_path) ?? null })) };
 }
 
-// ─── Daily journal ──────────────────────────────────────────────────────────
-export async function listActivities(day: string) {
-  const db = await createSessionClient();
-  const range = dayRange(day);
-  const { data: activities, error } = await db
-    .from("business_activities")
-    .select("*, business_customers(id, name), business_sales(id, number)")
-    .gte("occurred_at", range.start)
-    .lt("occurred_at", range.end)
-    .order("occurred_at", { ascending: true })
-    .limit(300);
-  const ids = (activities ?? []).map((a) => a.id);
-  const [{ data: comments }, { data: files }] = ids.length
-    ? await Promise.all([
-        db.from("business_activity_comments").select("*").in("activity_id", ids).order("created_at"),
-        db.from("business_attachments").select("*").eq("entity_type", "activity").in("entity_id", ids).order("created_at"),
-      ])
-    : [{ data: [] }, { data: [] }];
-  const urls = await signedUrls((files ?? []).map((f) => f.storage_path));
-  return {
-    error,
-    data: (activities ?? []).map((a) => ({
-      ...a,
-      comments: (comments ?? []).filter((c) => c.activity_id === a.id),
-      files: (files ?? []).filter((f) => f.entity_id === a.id).map((f) => ({ ...f, url: urls.get(f.storage_path) ?? null })),
-    })),
-  };
-}
 
 /** Recent sales for the journal's "related sale" select. */
 /** One sale as a select option (same shape as recentSaleOptions). */
@@ -319,7 +291,11 @@ export async function lowStockProducts(limit = 6) {
 
 export async function reportForDay(day: string) {
   const db = await createSessionClient();
-  const { data } = await db.from("business_daily_reports").select("id, status, closed_at, closed_by").eq("report_date", day).maybeSingle();
+  const { data } = await db
+    .from("business_daily_reports")
+    .select("id, status, closed_at, closed_by, observations, problems, decisions, priorities")
+    .eq("report_date", day)
+    .maybeSingle();
   return data;
 }
 

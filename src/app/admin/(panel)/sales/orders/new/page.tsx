@@ -18,14 +18,11 @@ export default async function NewSalePage({ searchParams }: PageProps<"/admin/sa
       <AdminPageHeader title={b.sales.newTitle} description={b.sales.newDescription} back={{ href: "/admin/sales/orders", label: b.sales.title }} />
       <div className="max-w-4xl">
         <SaleForm
-          key={params.scan === "1" ? "scan" : "manual"}
           products={products}
           customers={customers}
           defaultCustomer={uuid(params.customer)}
           requestId={uuid(params.request)}
           canNegative={can("business.stock.negative")}
-          canCreateItem={can("business.products.manage")}
-          autoScan={params.scan === "1"}
         />
       </div>
     </>

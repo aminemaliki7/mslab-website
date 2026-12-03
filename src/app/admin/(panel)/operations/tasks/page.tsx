@@ -1,6 +1,7 @@
+import { HashFold } from "@/components/admin/hash-fold";
 import Link from "next/link";
 import { TaskForm } from "@/components/admin/business/report-task-forms";
-import { AdminPageHeader, EmptyState, Notice, Panel, Table, Td } from "@/components/admin/ui";
+import { AdminPageHeader, EmptyState, Notice, Table, Td } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { businessToday, formatShortDay } from "@/features/business/dates";
 import { businessTitle, getBusinessT } from "@/features/business/lang";
@@ -47,7 +48,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/admin/oper
       ) : null}
 
       {canAssign ? (
-        <Panel id="new" title={t.newTitle} className="mb-6">
+        <HashFold id="new" title={t.newTitle}>
           <TaskForm
             values={{ sale_id: preSale, customer_id: preCustomer }}
             stay
@@ -55,7 +56,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/admin/oper
             customers={customers.map((c) => ({ value: c.id, label: c.name }))}
             sales={[...(preSale && !sales.some((x) => x.id === preSale) && extraSale ? [extraSale] : []), ...sales].map((s) => ({ value: s.id, label: s.business_customers?.name ? `${s.number} · ${s.business_customers.name}` : s.number }))}
           />
-        </Panel>
+        </HashFold>
       ) : null}
 
       <nav aria-label={t.title} className="mb-5 flex flex-wrap gap-2">

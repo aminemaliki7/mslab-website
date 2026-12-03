@@ -25,8 +25,6 @@ export type AddableItem = {
   purchase_cost: number | null;
   selling_price: number | null;
 };
-type Mode = "stock" | "purchase";
-type Option = { value: string; label: string };
 type Row = { line: number; name: string; barcode: string | null; cost: number | null; price: number | null; qty: number | null };
 
 const field = "border-line-strong bg-bg h-11 w-full rounded-[var(--radius-control)] border px-3";
@@ -34,74 +32,32 @@ const primary = "bg-primary text-on-primary hover:bg-primary-hover inline-flex m
 
 /**
  * "Ajouter des articles" (ADR-030): one product by scanning it, or many from an Excel / CSV file.
- * Both send rows to importItems(); the file is read in the browser (features/business/spreadsheet.ts)
- * so every row is shown, matched and checked before anything is saved.
+ * Quantities entered here are stock already owned (opening inventory); deliveries that were bought
+ * go through the Recevoir screen. Both parts send rows to importItems(); the file is read in the
+ * browser (features/business/spreadsheet.ts) so every row is shown, matched and checked first.
  */
-export function AddItems({ items, suppliers, canStock, canPurchase, autoScan }: { items: AddableItem[]; suppliers: Option[]; canStock: boolean; canPurchase: boolean; autoScan: boolean }) {
-  const { b } = useBusinessT();
-  const t = b.addItems;
-  const [mode, setMode] = useState<Mode>(canStock ? "stock" : "purchase");
-  const [supplier, setSupplier] = useState("");
-  const withQuantities = canStock || canPurchase;
-
+export function AddItems({ items, canStock, autoScan }: { items: AddableItem[]; canStock: boolean; autoScan: boolean }) {
   const send = useCallback(
     async (prev: ImportState, rows: Row[]): Promise<ImportState> => {
       const data = new FormData();
       data.set("client_key", crypto.randomUUID());
-      data.set("mode", mode);
-      data.set("supplier_id", mode === "purchase" ? supplier : "");
-      data.set("rows", JSON.stringify(withQuantities ? rows : rows.map((r) => ({ ...r, qty: null }))));
+      data.set("rows", JSON.stringify(canStock ? rows : rows.map((r) => ({ ...r, qty: null }))));
       return importItems(prev, data);
     },
-    [mode, supplier, withQuantities],
+    [canStock],
   );
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      {withQuantities ? (
-        <fieldset className="border-line bg-bg rounded-[var(--radius-card)] border p-4">
-          <legend className="px-1 text-sm font-semibold">{t.modeTitle}</legend>
-          <div className="mt-1 grid gap-2 sm:grid-cols-2">
-            {(
-              [
-                ["stock", t.modeStock, t.modeStockHint, canStock],
-                ["purchase", t.modePurchase, t.modePurchaseHint, canPurchase],
-              ] as const
-            )
-              .filter(([, , , allowed]) => allowed)
-              .map(([value, label, hint]) => (
-                <label key={value} className="border-line has-[:checked]:border-primary has-[:checked]:bg-accent-soft block cursor-pointer rounded-[var(--radius-control)] border p-3">
-                  <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="sr-only" />
-                  <span className="block text-sm font-semibold">{label}</span>
-                  <span className="text-fg-muted mt-0.5 block text-xs leading-snug">{hint}</span>
-                </label>
-              ))}
-          </div>
-          {mode === "purchase" && suppliers.length > 0 ? (
-            <label className="mt-3 grid max-w-sm gap-1 text-sm">
-              <span className="text-fg-muted text-xs font-medium">{t.supplier}</span>
-              <select value={supplier} onChange={(e) => setSupplier(e.target.value)} className={`${field} select-control pe-10`}>
-                <option value="">{b.common.none}</option>
-                {suppliers.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-        </fieldset>
-      ) : null}
-
-      <ScanOne items={items} send={send} mode={mode} withQuantities={withQuantities} autoScan={autoScan} />
-      <ImportFile items={items} send={send} mode={mode} withQuantities={withQuantities} />
+      <ScanOne items={items} send={send} withQuantities={canStock} autoScan={autoScan} />
+      <ImportFile items={items} send={send} />
     </div>
   );
 }
 
 // ─── One product by scan ─────────────────────────────────────────────────────
 
-function ScanOne({ items, send, mode, withQuantities, autoScan }: { items: AddableItem[]; send: (p: ImportState, r: Row[]) => Promise<ImportState>; mode: Mode; withQuantities: boolean; autoScan: boolean }) {
+function ScanOne({ items, send, withQuantities, autoScan }: { items: AddableItem[]; send: (p: ImportState, r: Row[]) => Promise<ImportState>; withQuantities: boolean; autoScan: boolean }) {
   const { b, lang } = useBusinessT();
   const t = b.addItems;
   const [open, setOpen] = useState(autoScan);
@@ -137,7 +93,7 @@ function ScanOne({ items, send, mode, withQuantities, autoScan }: { items: Addab
   const cost = importAmount(form.cost);
   const price = importAmount(form.price);
   const qty = importQuantity(form.qty);
-  const invalid = cost === "invalid" || price === "invalid" || qty === "invalid" || (!known && form.name.trim().length < 2) || (mode === "purchase" && withQuantities && (qty ?? 0) > 0 && cost === null);
+  const invalid = cost === "invalid" || price === "invalid" || qty === "invalid" || (!known && form.name.trim().length < 2);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -158,9 +114,8 @@ function ScanOne({ items, send, mode, withQuantities, autoScan }: { items: Addab
     <section className="border-line bg-bg space-y-3 rounded-[var(--radius-card)] border p-4">
       <div>
         <h2 className="text-base font-semibold">{t.scanTitle}</h2>
-        <p className="text-fg-muted text-xs">{t.scanHint}</p>
       </div>
-      <ScanBar onCode={onCode} hint={b.scan.hint} open={open} onOpenChange={setOpen} />
+      <ScanBar onCode={onCode} hint={t.scanHint} open={open} onOpenChange={setOpen} />
       {code ? (
         <form onSubmit={submit} className="border-primary space-y-3 rounded-[var(--radius-card)] border-2 p-4">
           <p className="text-sm font-semibold" dir="auto">
@@ -200,7 +155,7 @@ function ScanOne({ items, send, mode, withQuantities, autoScan }: { items: Addab
 
 // ─── Many products from a file ───────────────────────────────────────────────
 
-function ImportFile({ items, send, mode, withQuantities }: { items: AddableItem[]; send: (p: ImportState, r: Row[]) => Promise<ImportState>; mode: Mode; withQuantities: boolean }) {
+function ImportFile({ items, send }: { items: AddableItem[]; send: (p: ImportState, r: Row[]) => Promise<ImportState> }) {
   const { b, lang } = useBusinessT();
   const t = b.addItems;
   const [parsed, setParsed] = useState<{ rows: ImportRow[]; hasHeader: boolean; tooMany: boolean } | null>(null);
@@ -239,11 +194,9 @@ function ImportFile({ items, send, mode, withQuantities }: { items: AddableItem[
       (parsed?.rows ?? []).map((row) => {
         const match = row.issues.length ? undefined : matchImportRow(row, items);
         const issues: string[] = row.issues.map((i) => t.issues[i]);
-        const needsCost = mode === "purchase" && withQuantities && (row.qty ?? 0) > 0 && row.cost === null && match?.purchase_cost == null;
-        if (needsCost) issues.push(t.issues.costNeeded);
         return { row, match, issues };
       }),
-    [parsed, items, mode, withQuantities, t],
+    [parsed, items, t],
   );
   const ok = checked.filter((c) => c.issues.length === 0);
 
@@ -347,11 +300,6 @@ function Result({ state }: { state: ImportState }) {
     <div role="status" className="space-y-2">
       <div className="bg-success-soft text-success flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[var(--radius-card)] px-4 py-3 text-sm font-semibold">
         <span>{format(t.done, { created: state.created ?? 0, updated: state.updated ?? 0, stocked: state.stocked ?? 0 })}</span>
-        {state.expenseId ? (
-          <Link href={`/admin/finance/expenses/${state.expenseId}`} className="underline underline-offset-4">
-            {t.viewPurchase}
-          </Link>
-        ) : null}
         <Link href="/admin/inventory" className="underline underline-offset-4">
           {t.viewItems}
         </Link>

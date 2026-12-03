@@ -1,16 +1,19 @@
+import { MarkSeen } from "@/components/admin/mark-seen";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActionButton } from "@/components/admin/admin-form";
 import { CorrectReportForm, ReportCommentForm, TaskForm } from "@/components/admin/business/report-task-forms";
 import { PrintButton } from "@/components/admin/business/print-button";
 import { Counters, FinancialKpis, OperationalDetails } from "@/components/admin/business/summary-view";
-import { AdminPageHeader, Dl, Notice, Panel } from "@/components/admin/ui";
+import { AdminPageHeader, Dl, Fold, Notice, Panel } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { format } from "@/i18n/format";
 import { formatAdminDateTime, translateMessage } from "@/features/admin/dictionary";
-import { formatDay, formatShortDay, formatTime } from "@/features/business/dates";
+import { businessToday, formatDay, formatShortDay, formatTime } from "@/features/business/dates";
 import { businessTitle, getBusinessT } from "@/features/business/lang";
 import { ACTIVITY_TYPES } from "@/features/business/labels";
 import { requirePermission } from "@/features/business/permissions";
+import { reopenDay } from "@/features/business/report-actions";
 import { getReport, staffNames, staffOptions } from "@/features/business/queries";
 import { parseSummary, parseTimeline } from "@/features/business/summary";
 
@@ -35,16 +38,21 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/a
 
   return (
     <>
+      {/* Opening this page clears its notifications (owner request). */}
+      <MarkSeen kind="daily_report" id={id} />
       <AdminPageHeader
         title={format(r.detailTitle, { date: formatShortDay(report.report_date, lang) })}
         description={format(r.closedBy, { name: names.get(report.closed_by ?? "") ?? b.common.unknownUser, date: formatAdminDateTime(report.closed_at, lang) })}
         back={{ href: "/admin/finance/reports", label: r.title }}
         actions={
           <>
-            <Badge tone={report.status === "corrected" ? "warning" : "success"}>{r.status[report.status]}</Badge>
+            <Badge tone={report.status === "closed" ? "success" : "warning"}>{r.status[report.status]}</Badge>
+            {/* Reopen: same day only, while the day is closed (owner request). */}
+            {can("business.day.close") && report.status !== "reopened" && report.report_date === businessToday() ? (
+              <ActionButton action={reopenDay} label={b.closing.reopen} confirm={b.closing.reopenConfirm} variant="secondary" hidden={{ day: report.report_date }} />
+            ) : null}
             <Badge>{format(r.version, { n: report.version })}</Badge>
             <PrintButton label={b.print.button} hint={b.print.hint} />
-            <a href={`/admin/export/reports?from=${report.report_date}&to=${report.report_date}`} download className="text-accent inline-flex min-h-11 items-center text-sm font-medium print:hidden">↓ CSV</a>
           </>
         }
       />
@@ -61,8 +69,9 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/a
             { label: c.ordersReceived, value: s.salesCount },
             { label: c.ordersCompleted, value: s.ordersCompleted },
             { label: c.ordersCancelled, value: s.ordersCancelled, tone: "warning" },
-            { label: c.productionCompleted, value: s.productionCompleted },
-            { label: c.incidents, value: s.incidents, tone: "danger" },
+            // Journal-based figures (journal removed 2026-12-03): only on older reports that have some.
+            ...(s.productionCompleted > 0 ? [{ label: c.productionCompleted, value: s.productionCompleted }] : []),
+            ...(s.incidents > 0 ? [{ label: c.incidents, value: s.incidents, tone: "danger" as const }] : []),
             { label: b.overview.newCustomers, value: s.newCustomers },
           ]}
         />
@@ -76,10 +85,9 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/a
           <Dl items={NOTE_KEYS.map((k) => ({ label: c[k], value: report[k] ? <span className="whitespace-pre-line">{report[k]}</span> : "—" }))} />
         </Panel>
 
+        {/* Activity timeline of older reports (journal removed 2026-12-03): only when it has entries. */}
+        {timeline.length > 0 ? (
         <Panel title={r.timeline}>
-          {timeline.length === 0 ? (
-            <p className="text-fg-muted text-sm">{b.journal.empty}</p>
-          ) : (
             <ol className="space-y-2 text-sm">
               {timeline.map((a) => (
                 <li key={a.id} className="border-line border-s-2 ps-3">
@@ -93,8 +101,8 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/a
                 </li>
               ))}
             </ol>
-          )}
         </Panel>
+        ) : null}
 
         <Panel title={r.commentsTitle}>
           {comments.length === 0 ? <p className="text-fg-muted mb-4 text-sm">—</p> : null}
@@ -126,10 +134,9 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/a
         </Panel>
       </div>
 
-      <Panel title={r.correctionsTitle} className="mt-6">
-        {corrections.length === 0 ? (
-          <p className="text-fg-muted text-sm">{r.correctionsEmpty}</p>
-        ) : (
+      {/* History of corrections and reopenings: shown only when there is one, folded. */}
+      {corrections.length > 0 ? (
+        <Fold title={`${r.correctionsTitle} (${corrections.length})`} className="mt-6">
           <ol className="space-y-3 text-sm">
             {corrections.map((x) => {
               const refreshed = typeof x.next === "object" && x.next !== null && !Array.isArray(x.next) && "summary" in x.next;
@@ -144,15 +151,13 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/a
               );
             })}
           </ol>
-        )}
-        {can("business.reports.correct") ? (
-          <details className="mt-5 print:hidden">
-            <summary className="text-accent min-h-11 cursor-pointer py-2 text-sm font-semibold">{r.correctTitle}</summary>
-            <p className="text-fg-muted mb-4 text-sm">{r.correctHint}</p>
-            <CorrectReportForm id={report.id} values={report} />
-          </details>
-        ) : null}
-      </Panel>
+        </Fold>
+      ) : null}
+      {can("business.reports.correct") ? (
+        <Fold title={r.correctTitle} hint={r.correctHint} className="mt-6 print:hidden">
+          <CorrectReportForm id={report.id} values={report} />
+        </Fold>
+      ) : null}
     </>
   );
 }

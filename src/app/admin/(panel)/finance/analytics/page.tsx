@@ -46,7 +46,16 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
 
   return (
     <>
-      <AdminPageHeader title={t.title} description={t.description} />
+      <AdminPageHeader
+        title={t.title}
+        description={t.description}
+        actions={
+          // Every CSV export lives in one place: the section at the bottom of this page.
+          <a href="#exports" className="text-accent inline-flex min-h-11 items-center text-sm font-medium">
+            ↓ {t.export}
+          </a>
+        }
+      />
       <PeriodFilter action="/admin/finance/analytics" period={period} b={b} />
       <nav aria-label={t.granularity} className="-mt-3 mb-6 flex flex-wrap items-center gap-2">
         <span className="text-fg-muted text-sm">{t.granularity} :</span>
@@ -58,7 +67,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
       </nav>
       {error ? <Notice tone="danger">{b.common.loadError}</Notice> : null}
 
-      <Panel title={`${t.trend} · ${formatShortDay(period.from, lang)} → ${formatShortDay(period.to, lang)}`} actions={<ExportLink href={`/admin/export/series?${exportQuery}`}>{t.export}</ExportLink>}>
+      <Panel title={`${t.trend} · ${formatShortDay(period.from, lang)} → ${formatShortDay(period.to, lang)}`}>
         {sum((s) => s.revenue) === 0 && sum((s) => s.operating) === 0 ? (
           <p className="text-fg-muted text-sm">{t.noData}</p>
         ) : (
@@ -108,7 +117,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
           <p className="text-fg-muted mt-1 text-sm">{format(t.ordersLine, a.orders)}</p>
         </Panel>
 
-        <Panel title={t.ageing} description={t.ageingHint} actions={<ExportLink href={`/admin/export/customers?${exportQuery}`}>{t.export}</ExportLink>}>
+        <Panel title={t.ageing} description={t.ageingHint}>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {(["0_30", "31_60", "61_90", "90_plus"] as const).map((k) => (
               <li key={k} className={`rounded-[var(--radius-control)] border p-3 ${k === "90_plus" && a.ageing[k].amount > 0 ? "border-danger bg-danger-soft" : k === "61_90" && a.ageing[k].amount > 0 ? "border-warning bg-warning-soft" : "border-line"}`}>
@@ -120,7 +129,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
           </ul>
         </Panel>
 
-        <Panel title={t.salesByProduct} description={t.marginHint} className="xl:col-span-2" actions={<ExportLink href={`/admin/export/sales?${exportQuery}`}>{t.export}</ExportLink>}>
+        <Panel title={t.salesByProduct} description={t.marginHint} className="xl:col-span-2">
           {a.salesByProduct.length === 0 ? (
             <p className="text-fg-muted text-sm">{t.noData}</p>
           ) : (
@@ -142,7 +151,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
           {a.customLines.count > 0 ? <p className="text-fg-muted mt-3 text-sm">{format(t.customLines, { count: a.customLines.count, amount: m(a.customLines.revenue) })}</p> : null}
         </Panel>
 
-        <Panel title={t.expenseBreakdown} actions={<ExportLink href={`/admin/export/expenses?${exportQuery}`}>{t.export}</ExportLink>}>
+        <Panel title={t.expenseBreakdown}>
           {a.expensesByCategory.length === 0 ? (
             <p className="text-fg-muted text-sm">{t.noData}</p>
           ) : (
@@ -160,7 +169,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
           )}
         </Panel>
 
-        <Panel title={t.inventory} description={t.inventoryHint} actions={<ExportLink href={`/admin/export/products?${exportQuery}`}>{t.export}</ExportLink>}>
+        <Panel title={t.inventory} description={t.inventoryHint}>
           {a.inventory.length === 0 ? (
             <p className="text-fg-muted text-sm">{t.noData}</p>
           ) : (
@@ -211,7 +220,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
         </Panel>
       </div>
 
-      <Panel title={t.exportsTitle} description={t.exportHint} className="mt-6">
+      <Panel id="exports" title={t.exportsTitle} description={t.exportHint} className="mt-6">
         <ul className="flex flex-wrap gap-2">
           {EXPORTS.map((k) => (
             <li key={k}>
@@ -243,10 +252,3 @@ function DataTable({ head, children }: { head: string[]; children: ReactNode }) 
   );
 }
 
-function ExportLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} download className="text-accent inline-flex min-h-11 items-center text-sm font-medium">
-      ↓ {children}
-    </a>
-  );
-}

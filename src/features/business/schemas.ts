@@ -3,8 +3,8 @@
  * Amounts are parsed into integer cents and quantities into thousandths — never floats.
  */
 import { z } from "zod";
+import { isStorableCode, normalizeScannedCode } from "./barcode";
 import { fromLocalInput, isIsoDate } from "./dates";
-import { ACTIVITY_TYPES } from "./labels";
 import { parseCents, parseMilli } from "./money";
 
 const text = (max: number) => z.string().trim().max(max, { error: `${max} caractères maximum.` });
@@ -80,8 +80,8 @@ export const productSchema = z.object({
     .string()
     .trim()
     .optional()
-    .transform((v) => (v ? v : null))
-    .refine((v) => v === null || /^[!-~]{3,64}$/.test(v), { error: "Code-barres invalide (3 à 64 caractères, sans espace)." }),
+    .transform((v) => (v ? normalizeScannedCode(v) || null : null))
+    .refine((v) => v === null || isStorableCode(v), { error: "Code-barres invalide (3 à 64 caractères, sans espace)." }),
   item_type: z.enum(["product", "material", "service"]),
   category_id: uuidOrNull,
   unit: required(1, 20),
@@ -236,21 +236,6 @@ export const expenseUpdateSchema = z.object({
   description: optional(2000),
 });
 
-// ─── Journal ────────────────────────────────────────────────────────────────
-
-export const activitySchema = z.object({
-  id: uuidOrNull,
-  activity_type: z.enum(ACTIVITY_TYPES),
-  title: required(2, 160),
-  description: optional(4000),
-  occurred_at: localDateTime,
-  responsible_id: uuidOrNull,
-  customer_id: uuidOrNull,
-  sale_id: uuidOrNull,
-});
-
-export const commentSchema = z.object({ activity_id: z.uuid(), body: required(1, 2000) });
-
 // ─── Settings & team ────────────────────────────────────────────────────────
 export const categorySchema = z.object({ kind: z.enum(["product", "expense"]), name: required(1, 80) });
 
@@ -289,6 +274,7 @@ const notesFields = {
 };
 
 export const closeDaySchema = z.object({ day: isoDate, ...notesFields });
+export const reopenDaySchema = z.object({ day: isoDate });
 
 export const correctReportSchema = z.object({
   id: z.uuid(),

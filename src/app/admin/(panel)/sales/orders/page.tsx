@@ -36,15 +36,7 @@ export default async function BusinessSalesPage({ searchParams }: PageProps<"/ad
         description={s.description}
         actions={
           <>
-            <a href={`/admin/export/sales${from ? `?from=${from}&to=${to}` : ""}`} download className="text-accent inline-flex min-h-11 items-center text-sm font-medium">↓ {b.analytics.export}</a>
-            {can("business.sales.manage") ? (
-              <>
-                <ButtonLink href="/admin/sales/quick?scan=1">{b.quick.sellTitle}</ButtonLink>
-                <ButtonLink href="/admin/sales/orders/new" variant="secondary">
-                  {s.new}
-                </ButtonLink>
-              </>
-            ) : null}
+            {can("business.sales.manage") ? <ButtonLink href="/admin/sales/quick?scan=1">{b.quick.sellTitle}</ButtonLink> : null}
           </>
         }
       />
@@ -96,7 +88,7 @@ export default async function BusinessSalesPage({ searchParams }: PageProps<"/ad
 
       {error ? <Notice tone="danger">{b.common.loadError}</Notice> : null}
       {data.length === 0 ? (
-        <EmptyState action={can("business.sales.manage") ? <ButtonLink href="/admin/sales/orders/new">{s.new}</ButtonLink> : undefined}>
+        <EmptyState action={can("business.sales.manage") ? <ButtonLink href="/admin/sales/quick?scan=1">{b.quick.sellTitle}</ButtonLink> : undefined}>
           {status || payment || from || q ? b.common.noResult : s.empty}
         </EmptyState>
       ) : (

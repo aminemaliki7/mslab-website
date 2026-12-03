@@ -37,7 +37,7 @@ export const MAP_LANES = [
       { id: "site", href: "/admin/catalog/products" },
       { id: "requests", href: "/admin/sales/requests" },
       { id: "customers", href: "/admin/sales/customers" },
-      { id: "sale", href: "/admin/sales/orders" },
+      { id: "sale", href: "/admin/sales/quick", permission: "business.sales.manage" },
       { id: "production", href: "/admin/production" },
       { id: "payments", href: "/admin/sales/payments" },
     ],
@@ -46,7 +46,7 @@ export const MAP_LANES = [
     id: "restock",
     steps: [
       { id: "suppliers", href: "/admin/inventory/suppliers" },
-      { id: "purchase", href: "/admin/inventory/purchases" },
+      { id: "purchase", href: "/admin/inventory/receive", permission: "business.expenses.manage" },
       { id: "items", href: "/admin/inventory" },
       { id: "labels", href: "/admin/inventory/labels" },
     ],
@@ -63,7 +63,6 @@ export const MAP_LANES = [
   {
     id: "day",
     steps: [
-      { id: "journal", href: "/admin/operations" },
       { id: "tasks", href: "/admin/operations/tasks" },
       { id: "closing", href: "/admin/operations/closing" },
       { id: "reports", href: "/admin/finance/reports" },
@@ -110,7 +109,6 @@ const fr: GuideDict = {
     confuseTitle: "À ne pas confondre",
     confuse: [
       "« Articles » (Stock) = ce que vous vendez et comptez. « Produits du site » (Site web) = la vitrine en ligne. Modifier l'un ne change pas l'autre.",
-      "« Journal du jour » (Journée) = ce qui se passe à l'atelier. « Historique des modifications » (Équipe) = qui a modifié quoi dans l'administration.",
       "« Catégories du site » = les rayons de la vitrine. « Catégories stock & dépenses » (Paramètres) = le classement interne.",
       "Un achat de stock est aussi une dépense : la même ligne apparaît dans Stock → Achats et dans Caisse → Dépenses. Ce n'est pas un doublon.",
     ],
@@ -135,7 +133,6 @@ const fr: GuideDict = {
       moneyOut: { label: "Sorties", caption: "Dépenses et achats" },
       summary: { label: "Synthèse", caption: "Ce qui reste à encaisser" },
       analytics: { label: "Analyses", caption: "Les tendances" },
-      journal: { label: "Journal du jour", caption: "Ce qui s'est passé" },
       tasks: { label: "Tâches", caption: "Qui fait quoi" },
       closing: { label: "Clôture", caption: "Le soir" },
       reports: { label: "Rapport", caption: "Lu par les associés" },
@@ -161,9 +158,9 @@ const fr: GuideDict = {
           items: [
             "Le menu de gauche contient les six entrées du quotidien : Aujourd'hui, Ventes, Clients, Stock, Caisse et Journée. Site web, Équipe et Paramètres sont rangés sous « Plus ».",
             "Chaque entrée regroupe plusieurs pages sous forme d'onglets en haut de l'écran (par exemple Ventes → Toutes les ventes, Paiements, Production).",
-            "Le bouton « Nouveau » de la barre du haut crée rapidement une vente, une dépense, un client, une activité du journal ou une tâche.",
+            "Le bouton « Nouveau » de la barre du haut : vendre, recevoir une livraison, une dépense, un client ou une tâche.",
             "La barre de recherche trouve un client, un numéro de vente, une demande, un message ou un article.",
-            "La cloche ouvre vos notifications : nouvelle vente, paiement, stock bas, tâche assignée, incident…",
+            "La cloche ouvre vos notifications : nouvelle vente, paiement, stock bas, tâche assignée, incident… Une notification disparaît de la liste dès que vous l'ouvrez, ou dès que vous ouvrez la fiche qu'elle concerne.",
             "Votre nom, en bas du menu (sur téléphone : vos initiales, en haut à droite), ouvre votre compte : langue de l'interface (français, anglais, arabe), ce guide, le site public et la déconnexion.",
             "Sur téléphone, une barre en bas de l'écran donne accès aux entrées principales ; « Plus » ouvre le menu complet.",
           ],
@@ -181,7 +178,7 @@ const fr: GuideDict = {
         {
           heading: "Gérant",
           items: [
-            "Fait tourner l'activité au quotidien : ventes, paiements, clients, stock, dépenses, journal, tâches.",
+            "Fait tourner l'activité au quotidien : ventes, paiements, clients, stock, dépenses, tâches, clôture.",
             "Clôture la journée. Ne peut pas annuler un paiement ou une dépense ni corriger une journée déjà clôturée : il le demande à un administrateur.",
           ],
         },
@@ -189,7 +186,7 @@ const fr: GuideDict = {
           heading: "Associé",
           items: [
             "Suit l'activité à distance : voit tous les écrans et chiffres de gestion, sans pouvoir enregistrer de vente ni de dépense.",
-            "Peut commenter le journal et les rapports, et créer ou assigner des tâches (demandes de suivi).",
+            "Peut commenter les ventes et les rapports, et créer ou assigner des tâches (demandes de suivi).",
           ],
         },
         {
@@ -212,10 +209,9 @@ const fr: GuideDict = {
           items: [
             "Ouvrez « Aujourd'hui » : la liste « À faire » montre ce qui attend (commandes à confirmer ou à livrer, nouvelles demandes, messages, stock bas, tâches en retard).",
             "Enregistrez chaque vente au moment où elle a lieu : Aujourd'hui → « Vendre », scannez, puis « Encaisser ».",
-            "Enregistrez chaque dépense ou achat dès qu'il est payé (Nouveau → Dépense ou achat), avec le justificatif si possible.",
+            "Enregistrez chaque dépense dès qu'elle est payée (Nouveau → Dépense) ; une livraison de marchandises : « Recevoir une livraison ».",
             "Traitez les demandes et messages reçus par le site (Clients → Demandes de devis / Messages du site).",
             "Faites avancer les commandes en production (Ventes → Production).",
-            "Notez au journal ce qui compte : livraison, rendez-vous client, visite fournisseur, incident…",
             "En fin de journée, ouvrez Journée → Clôture, vérifiez le résumé, ajoutez vos observations, puis clôturez la journée.",
           ],
         },
@@ -236,46 +232,30 @@ const fr: GuideDict = {
     },
     sales: {
       title: "Ventes",
-      intro: "Toutes les ventes et commandes, leurs paiements et leur avancement en production.",
+      intro: "Vendre en scannant, encaisser, suivre les commandes.",
       blocks: [
         {
-          heading: "Enregistrer une vente",
+          heading: "Vendre",
           ordered: true,
           items: [
-            "Nouveau → Vente (ou Ventes → Nouvelle vente).",
-            "Choisissez le client, ou laissez « Client de passage » pour une vente au comptoir.",
-            "Ajoutez les lignes : « + Produit » (article du stock, déduit automatiquement), « + Service », ou « + Ligne libre » pour une production sur mesure.",
-            "Ajoutez une remise si besoin. Les totaux sont recalculés par le serveur.",
-            "Enregistrez. Le numéro de vente est attribué automatiquement.",
-          ],
-        },
-        {
-          heading: "Scanner les articles avec le téléphone",
-          ordered: true,
-          items: [
-            "Aujourd'hui → « Vendre » (ou Nouveau → Scanner une vente) : la caméra s'ouvre. La première fois, autorisez l'accès à la caméra.",
-            "Visez le code-barres : l'article s'ajoute à la vente avec son prix, avec un bip. Scanner le même article à nouveau ajoute 1.",
-            "Pour une commande en gros, scannez l'article une fois puis tapez la quantité sur sa ligne.",
-            "Touchez « Terminer », puis « Encaisser » : la vente, le paiement en espèces et la sortie de stock sont enregistrés automatiquement, et l'écran se vide pour le client suivant. Changez le mode de paiement ou choisissez un client en un geste si besoin. Pour une commande à livrer plus tard ou non payée, décochez « Remis au client » ou « Payé maintenant ».",
-            "Le scanner lit le code-barres du fabricant (EAN, ISBN…) s'il est enregistré sur l'article, ou l'étiquette MSLAB (référence de l'article).",
-            "Un lecteur de codes-barres USB ou Bluetooth fonctionne aussi : cliquez dans le champ « Code-barres ou référence » et scannez.",
-            "Code inconnu ? Touchez « Créer un article avec ce code » (nouvel onglet), enregistrez l'article, revenez à la vente et scannez de nouveau : la vente en cours est conservée.",
+            "Aujourd'hui → « Vendre » : la caméra s'ouvre (la première fois, autorisez-la).",
+            "Scannez chaque article. Scanner à nouveau ajoute 1 ; pour une commande en gros, tapez la quantité. Tous les codes-barres sont lus (EAN, UPC, QR, DataMatrix, GS1, PDF417…) ; dans un endroit sombre, touchez « Lampe ».",
+            "Touchez « Encaisser » : la vente, le paiement en espèces et la sortie de stock sont enregistrés. Changez le mode de paiement ou choisissez un client si besoin.",
+            "Commande à livrer plus tard ou non payée : décochez « Remis au client » ou « Payé maintenant ».",
+            "Remise, ligne libre ou autre date : « Formulaire détaillé » en haut de l'écran.",
           ],
         },
         {
           heading: "Paiements",
           items: [
-            "Sur la fiche d'une vente, « Enregistrer un paiement » : montant, mode (espèces, virement, chèque, carte, autre) et référence.",
-            "Une vente peut être payée en plusieurs fois ; elle passe de « Non payée » à « Partiellement payée » puis « Payée ».",
+            "Sur la fiche d'une vente non soldée : « Enregistrer un paiement ». Une vente peut être payée en plusieurs fois.",
             "L'onglet Paiements liste tous les encaissements par date.",
           ],
         },
         {
-          heading: "Suivre la commande",
+          heading: "Production",
           items: [
-            "Étapes : Nouvelle → Confirmée → En production → Prête à livrer → Livrée.",
-            "Ventes → Production montre les commandes par étape. Ouvrez une commande pour la faire avancer, désigner un responsable, fixer la date de livraison promise et noter les détails de production (tailles, couleurs, finitions…).",
-            "Une commande dont la date de livraison est dépassée est signalée « En retard ».",
+            "Ventes → Production : les commandes par étape (Nouvelle → Confirmée → En production → Prête à livrer → Livrée). Ouvrez-en une pour la faire avancer, désigner un responsable et noter la date promise.",
           ],
         },
       ],
@@ -296,7 +276,7 @@ const fr: GuideDict = {
           ordered: true,
           items: [
             "Le nombre à côté de « Clients » dans le menu indique les nouvelles demandes et nouveaux messages.",
-            "Ouvrez la demande, lisez-la, puis changez son statut au fil du traitement.",
+            "Ouvrez la demande : elle passe automatiquement « En cours d'étude » et sa notification disparaît. Changez ensuite son statut au fil du traitement. Un message du site ouvert passe de même à « Lu ».",
             "Liez-la à un client : si un client existe avec le même e-mail ou téléphone, il est proposé ; sinon, « Créer le client ».",
             "Quand le client confirme, cliquez « Nouvelle vente » depuis la demande : la vente lui est rattachée.",
           ],
@@ -305,20 +285,28 @@ const fr: GuideDict = {
     },
     stock: {
       title: "Stock",
-      intro: "Les articles (produits, matières, services) et chaque entrée ou sortie de stock.",
+      intro: "Les articles, ce qui entre et ce qui sort.",
       blocks: [
         {
+          heading: "Recevoir une livraison",
+          ordered: true,
           items: [
-            "Articles : créez un article avec son unité, son coût d'achat, son prix de vente et son seuil minimal. La référence (SKU) est attribuée automatiquement.",
-            "Ajouter des articles : Stock → Ajouter. Scannez un produit (s'il existe, indiquez la quantité ; sinon son nom et ses prix), ou importez un fichier Excel avec les colonnes Nom, Prix d'achat, Prix de vente, Code-barres, Quantité (modèle téléchargeable). Chaque ligne est vérifiée avant l'import ; choisissez si les quantités sont du stock déjà possédé ou une livraison achetée.",
-            "La quantité en stock ne se modifie jamais à la main : elle change uniquement par des mouvements enregistrés (stock initial, entrée, sortie, perte, endommagé, ajustement d'inventaire). Les ventes et les achats créent leurs mouvements automatiquement.",
-            "Mouvements : registre complet et non modifiable — qui a fait quoi, quand et pourquoi.",
-            "Achats : un achat de marchandises ou de matières ajoute la quantité au stock, met à jour le coût d'achat et est enregistré comme dépense de type « achat de stock ».",
-            "Recevoir une livraison : Aujourd'hui → « Recevoir une livraison » (ou Nouveau → Scanner une livraison). Scannez chaque article reçu (scanner à nouveau ajoute 1). Un code inconnu ? Touchez « Créer l'article », donnez son nom : il est créé avec ce code-barres. Puis « Enregistrer la réception » : le stock, le coût d'achat et la dépense sont mis à jour automatiquement. Pour les articles sans code-barres, « Imprimer les étiquettes » est proposé avec les bonnes quantités.",
-            "Fournisseurs : la liste utilisée dans les achats et les dépenses.",
-            "Code-barres du fabricant : sur la fiche d'un article, saisissez-le ou touchez l'icône de scan pour le lire avec la caméra. Il sera reconnu par le scanner de vente.",
-            "Étiquettes : Stock → Étiquettes. Indiquez le nombre d'étiquettes par article, puis imprimez (50 × 30 mm, sur imprimante d'étiquettes ou papier A4 adhésif). Collez-les sur les produits sans code-barres : le scanner de vente les reconnaît.",
-            "Quand un article passe sous son seuil minimal, il apparaît dans « À faire » et une notification est envoyée.",
+            "Aujourd'hui → « Recevoir une livraison », puis scannez chaque article reçu.",
+            "Code inconnu : « Créer l'article », donnez son nom et ses prix.",
+            "« Enregistrer la réception » : le stock, le coût d'achat et la dépense sont mis à jour. Les étiquettes sont proposées pour les articles sans code-barres.",
+          ],
+        },
+        {
+          heading: "Ajouter des articles",
+          items: [
+            "Stock → Articles → « Ajouter des articles » : scannez un produit, ou importez un fichier Excel (Nom, Prix d'achat, Prix de vente, Code-barres, Quantité). Pour le stock que vous avez déjà.",
+          ],
+        },
+        {
+          heading: "À savoir",
+          items: [
+            "Le stock ne se modifie jamais à la main : ventes, réceptions et mouvements (perte, ajustement…) le changent. Tout est tracé dans Mouvements.",
+            "Un article sous son seuil minimal apparaît dans « À faire ».",
           ],
         },
       ],
@@ -346,7 +334,7 @@ const fr: GuideDict = {
         {
           heading: "Analyses",
           items: [
-            "Analyses : évolution du chiffre d'affaires, taux de livraison, créances par ancienneté, ventes par produit, dépenses par catégorie, valeur du stock, activité des clients.",
+            "Analyses : évolution du chiffre d'affaires, taux de livraison, créances par ancienneté, ventes par produit, dépenses par catégorie, valeur du stock, activité des clients. Tous les exports CSV (ventes, paiements, dépenses, stock, clients, rapports) sont en bas de cette page.",
             "Les rapports et fiches s'impriment ou s'enregistrent en PDF avec le bouton « Imprimer / PDF ».",
           ],
         },
@@ -354,15 +342,8 @@ const fr: GuideDict = {
     },
     journal: {
       title: "Journée",
-      intro: "Ce qui se passe dans la journée, les tâches de l'équipe, la clôture du soir et les rapports qu'elle crée.",
+      intro: "Les tâches de l'équipe, la clôture du soir et les rapports qu'elle crée.",
       blocks: [
-        {
-          heading: "Journal du jour",
-          items: [
-            "Un bouton par type d'activité : production terminée, rendez-vous client, nouvelle commande, livraison, visite fournisseur, achat, maintenance, tâche administrative, problème / incident, autre.",
-            "Ajoutez une description et, si besoin, une pièce jointe. Un incident déclenche une notification.",
-          ],
-        },
         {
           heading: "Tâches",
           items: [
@@ -378,7 +359,7 @@ const fr: GuideDict = {
             "Journée → Clôture : le résumé financier et opérationnel est calculé automatiquement.",
             "Vérifiez qu'aucune vente, aucun paiement ni aucune dépense du jour ne manque.",
             "Remplissez les observations, problèmes rencontrés, décisions importantes et priorités pour demain.",
-            "Cliquez « Clôturer la journée ». Le rapport est figé et la journée verrouillée : plus rien ne peut être daté de ce jour, sauf correction par un administrateur.",
+            "Cliquez « Clôturer la journée ». Le rapport est figé et la journée verrouillée. Un oubli le jour même ? « Rouvrir la journée », enregistrez, puis clôturez à nouveau.",
           ],
         },
         {
@@ -411,7 +392,7 @@ const fr: GuideDict = {
         {
           items: [
             "Membres : la liste de l'équipe et le rôle de chacun. C'est ici qu'un administrateur rattache un nouveau compte et attribue un rôle.",
-            "Historique des modifications : chaque création, modification ou suppression — qui, quoi et quand. Lecture seule, réservé aux administrateurs. Ce n'est pas le Journal du jour.",
+            "Historique des modifications : chaque création, modification ou suppression — qui, quoi et quand. Lecture seule, réservé aux administrateurs.",
           ],
         },
       ],
@@ -439,7 +420,7 @@ const fr: GuideDict = {
             "Annuler une vente : le stock déduit est remis en stock. Une vente qui a encore des paiements valides ne peut pas être annulée : annulez d'abord les paiements.",
             "Erreur sur une dépense : un administrateur l'annule avec un motif. Les articles achetés ressortent du stock (refusé s'ils ont déjà été utilisés).",
             "Erreur de stock : enregistrez un mouvement « Ajustement d'inventaire » avec la raison, plutôt que de chercher à modifier la quantité.",
-            "Oubli sur une journée clôturée : demandez à un administrateur. Il enregistre l'opération, puis corrige le rapport en recalculant les chiffres ; les anciens chiffres restent dans l'historique des corrections.",
+            "Oubli sur une journée clôturée : le jour même, Journée → Clôture → « Rouvrir la journée », enregistrez, puis clôturez à nouveau. Après minuit, demandez à un administrateur : il enregistre l'opération puis corrige le rapport.",
           ],
         },
       ],
@@ -477,7 +458,6 @@ const en: GuideDict = {
     confuseTitle: "Don't mix up",
     confuse: [
       "\"Items\" (Stock) = what you sell and count. \"Website products\" (Website) = the online showcase. Changing one does not change the other.",
-      "\"Daily journal\" (Day) = what happens in the workshop. \"Change history\" (Team) = who changed what in the back office.",
       "\"Website categories\" = the showcase sections. \"Stock & expense categories\" (Settings) = the internal classification.",
       "A stock purchase is also an expense: the same line appears in Stock → Purchases and in Cash → Expenses. It is not a duplicate.",
     ],
@@ -502,7 +482,6 @@ const en: GuideDict = {
       moneyOut: { label: "Money out", caption: "Expenses and purchases" },
       summary: { label: "Summary", caption: "What is still owed" },
       analytics: { label: "Analytics", caption: "Trends" },
-      journal: { label: "Daily journal", caption: "What happened" },
       tasks: { label: "Tasks", caption: "Who does what" },
       closing: { label: "Closing", caption: "In the evening" },
       reports: { label: "Report", caption: "Read by associates" },
@@ -528,9 +507,9 @@ const en: GuideDict = {
           items: [
             "The left menu holds the six daily entries: Today, Sales, Customers, Stock, Cash and Day. Website, Team and Settings are folded under \"More\".",
             "Each entry groups several pages as tabs at the top of the screen (for example Sales → All sales, Payments, Production).",
-            "The \"New\" button in the top bar quickly creates a sale, an expense, a customer, a journal activity or a task.",
+            "The \"New\" button in the top bar: sell, receive a delivery, an expense, a customer or a task.",
             "The search bar finds a customer, a sale number, a request, a message or an item.",
-            "The bell opens your notifications: new sale, payment, low stock, task assigned, incident…",
+            "The bell opens your notifications: new sale, payment, low stock, task assigned, incident… A notification leaves the list as soon as you open it, or open the record it is about.",
             "Your name, at the bottom of the menu (on a phone: your initials, top corner), opens your account: interface language (French, English, Arabic), this guide, the public website and sign out.",
             "On a phone, a bar at the bottom of the screen gives access to the main entries; \"More\" opens the full menu.",
           ],
@@ -548,7 +527,7 @@ const en: GuideDict = {
         {
           heading: "Manager (Gérant)",
           items: [
-            "Runs the business day to day: sales, payments, customers, stock, expenses, journal, tasks.",
+            "Runs the business day to day: sales, payments, customers, stock, expenses, tasks, closing.",
             "Closes the day. Cannot void a payment or an expense or correct a day already closed: asks an administrator.",
           ],
         },
@@ -556,7 +535,7 @@ const en: GuideDict = {
           heading: "Associate",
           items: [
             "Follows the business remotely: sees every business screen and figure, without recording sales or expenses.",
-            "Can comment on the journal and on reports, and create or assign tasks (follow-up requests).",
+            "Can comment on sales and reports, and create or assign tasks (follow-up requests).",
           ],
         },
         {
@@ -579,10 +558,9 @@ const en: GuideDict = {
           items: [
             "Open \"Today\": the \"To do\" list shows what is waiting (orders to confirm or deliver, new requests, messages, low stock, overdue tasks).",
             "Record each sale when it happens: Today → \"Sell\", scan, then \"Take payment\".",
-            "Record each expense or purchase as soon as it is paid (New → Expense or purchase), with the receipt if possible.",
+            "Record each expense as soon as it is paid (New → Expense); a delivery of goods: \"Receive a delivery\".",
             "Handle the requests and messages received through the website (Customers → Quote requests / Website messages).",
             "Move orders forward in production (Sales → Production).",
-            "Log what matters in the journal: delivery, customer meeting, supplier visit, incident…",
             "At the end of the day, open Day → Closing, check the summary, add your notes, then close the day.",
           ],
         },
@@ -603,46 +581,30 @@ const en: GuideDict = {
     },
     sales: {
       title: "Sales",
-      intro: "Every sale and order, their payments and their progress in production.",
+      intro: "Sell by scanning, take payment, follow orders.",
       blocks: [
         {
-          heading: "Recording a sale",
+          heading: "Selling",
           ordered: true,
           items: [
-            "New → Sale (or Sales → New sale).",
-            "Choose the customer, or leave \"Walk-in customer\" for a counter sale.",
-            "Add the lines: \"+ Product\" (stock item, deducted automatically), \"+ Service\", or \"+ Custom line\" for custom production.",
-            "Add a discount if needed. Totals are recomputed by the server.",
-            "Save. The sale number is assigned automatically.",
-          ],
-        },
-        {
-          heading: "Scanning items with the phone",
-          ordered: true,
-          items: [
-            "Today → \"Sell\" (or New → Scan a sale): the camera opens. The first time, allow camera access.",
-            "Aim at the barcode: the item is added to the sale with its price, with a beep. Scanning the same item again adds 1.",
-            "For a bulk order, scan the item once then type the quantity on its line.",
-            "Tap \"Done\", then \"Take payment\": the sale, the cash payment and the stock exit are recorded automatically, and the screen clears for the next customer. Change the payment method or pick a customer in one tap if needed. For an order delivered later or not yet paid, untick \"Handed to the customer\" or \"Paid now\".",
-            "The scanner reads the manufacturer barcode (EAN, ISBN…) if it is saved on the item, or the MSLAB label (item reference).",
-            "A USB or Bluetooth barcode reader also works: click in the \"Barcode or reference\" field and scan.",
-            "Unknown code? Tap \"Create an item with this code\" (new tab), save the item, come back to the sale and scan again: the sale in progress is kept.",
+            "Today → \"Sell\": the camera opens (the first time, allow it).",
+            "Scan each item. Scanning again adds 1; for a bulk order, type the quantity. Every barcode type is read (EAN, UPC, QR, DataMatrix, GS1, PDF417…); in a dark place, tap \"Torch\".",
+            "Tap \"Take payment\": the sale, the cash payment and the stock exit are recorded. Change the payment method or pick a customer if needed.",
+            "Order delivered later or not paid yet: untick \"Handed to the customer\" or \"Paid now\".",
+            "Discount, custom line or another date: \"Detailed form\" at the top of the screen.",
           ],
         },
         {
           heading: "Payments",
           items: [
-            "On a sale's page, \"Record a payment\": amount, method (cash, bank transfer, cheque, card, other) and reference.",
-            "A sale can be paid in several instalments; it goes from \"Unpaid\" to \"Partially paid\" then \"Paid\".",
+            "On an unpaid sale's page: \"Record a payment\". A sale can be paid in several instalments.",
             "The Payments tab lists every payment by date.",
           ],
         },
         {
-          heading: "Following the order",
+          heading: "Production",
           items: [
-            "Stages: New → Confirmed → In production → Ready for delivery → Delivered.",
-            "Sales → Production shows orders by stage. Open an order to move it forward, assign someone, set the promised delivery date and note the production details (sizes, colours, finishes…).",
-            "An order past its delivery date is flagged \"Late\".",
+            "Sales → Production: orders by stage (New → Confirmed → In production → Ready → Delivered). Open one to move it forward, assign someone and set the promised date.",
           ],
         },
       ],
@@ -663,7 +625,7 @@ const en: GuideDict = {
           ordered: true,
           items: [
             "The number next to \"Customers\" in the menu shows new requests and new messages.",
-            "Open the request, read it, then change its status as you handle it.",
+            "Open the request: it moves to \"Under review\" by itself and its notification disappears. Then change its status as you handle it. An opened website message likewise becomes \"Read\".",
             "Link it to a customer: if a customer exists with the same email or phone it is suggested; otherwise, \"Create customer\".",
             "When the customer confirms, click \"New sale\" from the request: the sale is attached to them.",
           ],
@@ -672,20 +634,28 @@ const en: GuideDict = {
     },
     stock: {
       title: "Stock",
-      intro: "Items (products, materials, services) and every stock entry or exit.",
+      intro: "Items, what comes in and what goes out.",
       blocks: [
         {
+          heading: "Receiving a delivery",
+          ordered: true,
           items: [
-            "Items: create an item with its unit, purchase cost, selling price and minimum level. The reference (SKU) is assigned automatically.",
-            "Adding items: Stock → Add. Scan a product (if it exists, enter the quantity; otherwise its name and prices), or import an Excel file with the columns Name, Purchase price, Selling price, Barcode, Quantity (template provided). Every row is checked before importing; choose whether the quantities are stock you already own or a delivery you bought.",
-            "The quantity on hand is never edited by hand: it only changes through recorded movements (initial stock, entry, exit, loss, damaged, stock-count adjustment). Sales and purchases create their movements automatically.",
-            "Movements: complete, unchangeable ledger — who did what, when and why.",
-            "Purchases: a purchase of goods or materials adds the quantity to stock, updates the purchase cost and is recorded as a \"stock purchase\" expense.",
-            "Receiving a delivery: Today → \"Receive a delivery\" (or New → Scan a delivery). Scan each received item (scanning again adds 1). Unknown code? Tap \"Create the item\", give its name: it is created with that barcode. Then \"Save the delivery\": stock, purchase cost and the expense are updated automatically. For items without a barcode, \"Print the labels\" is offered with the right quantities.",
-            "Suppliers: the list used in purchases and expenses.",
-            "Manufacturer barcode: on an item's page, type it or tap the scan icon to read it with the camera. The sale scanner will recognise it.",
-            "Labels: Stock → Labels. Enter how many labels per item, then print (50 × 30 mm, on a label printer or adhesive A4 paper). Stick them on products without a barcode: the sale scanner recognises them.",
-            "When an item falls below its minimum level, it appears in \"To do\" and a notification is sent.",
+            "Today → \"Receive a delivery\", then scan each received item.",
+            "Unknown code: \"Create the item\", give its name and prices.",
+            "\"Save the delivery\": stock, purchase cost and the expense are updated. Labels are offered for items without a barcode.",
+          ],
+        },
+        {
+          heading: "Adding items",
+          items: [
+            "Stock → Items → \"Add items\": scan a product, or import an Excel file (Name, Purchase price, Selling price, Barcode, Quantity). For stock you already own.",
+          ],
+        },
+        {
+          heading: "Good to know",
+          items: [
+            "Stock is never edited by hand: sales, deliveries and movements (loss, adjustment…) change it. Everything is logged in Movements.",
+            "An item below its minimum level appears in \"To do\".",
           ],
         },
       ],
@@ -713,7 +683,7 @@ const en: GuideDict = {
         {
           heading: "Analytics",
           items: [
-            "Analytics: revenue trend, delivery rate, receivables by age, sales by product, expenses by category, stock value, customer activity.",
+            "Analytics: revenue trend, delivery rate, receivables by age, sales by product, expenses by category, stock value, customer activity. Every CSV export (sales, payments, expenses, stock, customers, reports) is at the bottom of that page.",
             "Reports and records can be printed or saved as PDF with the \"Print / PDF\" button.",
           ],
         },
@@ -721,15 +691,8 @@ const en: GuideDict = {
     },
     journal: {
       title: "Day",
-      intro: "What happens during the day, the team's tasks, the evening closing and the reports it creates.",
+      intro: "The team's tasks, the evening closing and the reports it creates.",
       blocks: [
-        {
-          heading: "Daily journal",
-          items: [
-            "One button per activity type: production completed, customer meeting, new order, delivery, supplier visit, purchase, maintenance, administrative task, problem / incident, other.",
-            "Add a description and, if needed, an attachment. An incident triggers a notification.",
-          ],
-        },
         {
           heading: "Tasks",
           items: [
@@ -745,7 +708,7 @@ const en: GuideDict = {
             "Day → Closing: the financial and operational summary is computed automatically.",
             "Check that no sale, payment or expense of the day is missing.",
             "Fill in the general notes, problems encountered, important decisions and priorities for tomorrow.",
-            "Click \"Close the day\". The report is frozen and the day locked: nothing more can be dated on that day, except a correction by an administrator.",
+            "Click \"Close the day\". The report is frozen and the day locked. Forgot something the same day? \"Reopen the day\", record it, then close again.",
           ],
         },
         {
@@ -778,7 +741,7 @@ const en: GuideDict = {
         {
           items: [
             "Members: the team list and each person's role. This is where an administrator attaches a new account and assigns a role.",
-            "Change history: every creation, change or deletion — who, what and when. Read-only, administrators only. It is not the Daily journal.",
+            "Change history: every creation, change or deletion — who, what and when. Read-only, administrators only.",
           ],
         },
       ],
@@ -806,7 +769,7 @@ const en: GuideDict = {
             "Cancelling a sale: the deducted stock is put back. A sale that still has valid payments cannot be cancelled: void the payments first.",
             "Wrong expense: an administrator voids it with a reason. Purchased items leave stock again (refused if they have already been used).",
             "Stock mistake: record a \"Stock-count adjustment\" movement with the reason, rather than trying to edit the quantity.",
-            "Something forgotten on a closed day: ask an administrator. They record the operation, then correct the report with recomputed figures; the old figures stay in the correction history.",
+            "Something forgotten on a closed day: the same day, Day → Closing → \"Reopen the day\", record it, then close again. After midnight, ask an administrator: they record the operation, then correct the report.",
           ],
         },
       ],
@@ -844,7 +807,6 @@ const ar: GuideDict = {
     confuseTitle: "لا تخلط بين",
     confuse: [
       "«الأصناف» (المخزون) = ما تبيعه وتحصيه. «منتجات الموقع» (الموقع) = الواجهة على الإنترنت. تعديل أحدهما لا يغيّر الآخر.",
-      "«سجل اليوم» (يوم العمل) = ما يجري في الورشة. «سجل التعديلات» (الفريق) = من عدّل ماذا في الإدارة.",
       "«فئات الموقع» = أقسام الواجهة. «فئات المخزون والمصاريف» (الإعدادات) = التصنيف الداخلي.",
       "شراء المخزون هو أيضًا مصروف: يظهر السطر نفسه في المخزون ← المشتريات وفي الصندوق ← المصاريف. ليس تكرارًا.",
     ],
@@ -869,7 +831,6 @@ const ar: GuideDict = {
       moneyOut: { label: "المخارج", caption: "المصاريف والمشتريات" },
       summary: { label: "الملخص", caption: "ما بقي للتحصيل" },
       analytics: { label: "التحليلات", caption: "الاتجاهات" },
-      journal: { label: "سجل اليوم", caption: "ما حدث" },
       tasks: { label: "المهام", caption: "من يفعل ماذا" },
       closing: { label: "الإقفال", caption: "في المساء" },
       reports: { label: "التقرير", caption: "يقرؤه الشركاء" },
@@ -895,9 +856,9 @@ const ar: GuideDict = {
           items: [
             "تضم القائمة الجانبية المداخل الستة اليومية: اليوم، المبيعات، العملاء، المخزون، الصندوق، ويوم العمل. أما الموقع والفريق والإعدادات فهي ضمن «المزيد».",
             "يجمع كل مدخل عدة صفحات على شكل تبويبات أعلى الشاشة (مثلًا المبيعات ← كل المبيعات، المدفوعات، الإنتاج).",
-            "زر «جديد» في الشريط العلوي ينشئ بسرعة بيعًا أو مصروفًا أو عميلًا أو نشاطًا في السجل أو مهمة.",
+            "زر «جديد» في الشريط العلوي: البيع، استلام شحنة، مصروف، عميل أو مهمة.",
             "شريط البحث يجد عميلًا أو رقم بيع أو طلبًا أو رسالة أو صنفًا.",
-            "الجرس يفتح إشعاراتك: بيع جديد، دفعة، مخزون منخفض، مهمة مسندة، حادث…",
+            "الجرس يفتح إشعاراتك: بيع جديد، دفعة، مخزون منخفض، مهمة مسندة، حادث… يختفي الإشعار من القائمة بمجرد فتحه، أو فتح البطاقة التي يخصها.",
             "اسمك أسفل القائمة (على الهاتف: الأحرف الأولى من اسمك أعلى الشاشة) يفتح حسابك: لغة الواجهة (الفرنسية، الإنجليزية، العربية)، هذا الدليل، الموقع العمومي، وتسجيل الخروج.",
             "على الهاتف، يتيح شريط أسفل الشاشة الوصول إلى المداخل الرئيسية؛ و«المزيد» يفتح القائمة الكاملة.",
           ],
@@ -915,7 +876,7 @@ const ar: GuideDict = {
         {
           heading: "المسيّر",
           items: [
-            "يدير النشاط اليومي: المبيعات، المدفوعات، العملاء، المخزون، المصاريف، السجل، المهام.",
+            "يدير النشاط اليومي: المبيعات، المدفوعات، العملاء، المخزون، المصاريف، المهام، الإقفال.",
             "يُقفل اليوم. لا يمكنه إلغاء دفعة أو مصروف ولا تصحيح يوم مُقفل: يطلب ذلك من المسؤول.",
           ],
         },
@@ -923,7 +884,7 @@ const ar: GuideDict = {
           heading: "الشريك",
           items: [
             "يتابع النشاط عن بُعد: يرى كل شاشات وأرقام التسيير، دون تسجيل مبيعات أو مصاريف.",
-            "يمكنه التعليق على السجل والتقارير، وإنشاء المهام أو إسنادها (طلبات المتابعة).",
+            "يمكنه التعليق على المبيعات والتقارير، وإنشاء المهام أو إسنادها (طلبات المتابعة).",
           ],
         },
         {
@@ -946,10 +907,9 @@ const ar: GuideDict = {
           items: [
             "افتح «اليوم»: تعرض قائمة «للإنجاز» ما ينتظر (طلبيات للتأكيد أو التسليم، طلبات جديدة، رسائل، مخزون منخفض، مهام متأخرة).",
             "سجّل كل بيع لحظة حدوثه: اليوم ← «البيع»، امسح ثم «تحصيل».",
-            "سجّل كل مصروف أو شراء فور أدائه (جديد ← مصروف أو شراء)، مع الإثبات إن أمكن.",
+            "سجّل كل مصروف فور أدائه (جديد ← مصروف)؛ وشحنة البضائع: «استلام شحنة».",
             "عالج الطلبات والرسائل الواردة من الموقع (العملاء ← طلبات عروض الأسعار / رسائل الموقع).",
             "قدّم الطلبيات في الإنتاج (المبيعات ← الإنتاج).",
-            "دوّن في السجل ما يهم: تسليم، موعد مع عميل، زيارة مورد، حادث…",
             "في نهاية اليوم، افتح يوم العمل ← الإقفال، راجع الملخص، أضف ملاحظاتك، ثم أقفل اليوم.",
           ],
         },
@@ -970,46 +930,30 @@ const ar: GuideDict = {
     },
     sales: {
       title: "المبيعات",
-      intro: "كل المبيعات والطلبيات ومدفوعاتها وتقدمها في الإنتاج.",
+      intro: "البيع بالمسح، والتحصيل، وتتبع الطلبيات.",
       blocks: [
         {
-          heading: "تسجيل بيع",
+          heading: "البيع",
           ordered: true,
           items: [
-            "جديد ← بيع (أو المبيعات ← بيع جديد).",
-            "اختر العميل، أو اترك «عميل عابر» للبيع في المحل.",
-            "أضف السطور: «+ منتج» (صنف من المخزون يُخصم تلقائيًا)، «+ خدمة»، أو «+ سطر حر» لإنتاج حسب الطلب.",
-            "أضف تخفيضًا عند الحاجة. يعيد الخادم حساب المجاميع.",
-            "احفظ. يُسند رقم البيع تلقائيًا.",
-          ],
-        },
-        {
-          heading: "مسح الأصناف بالهاتف",
-          ordered: true,
-          items: [
-            "اليوم ← «البيع» (أو جديد ← مسح بيع): تُفتح الكاميرا. في المرة الأولى، اسمح بالوصول إلى الكاميرا.",
-            "وجّه الكاميرا نحو الرمز الشريطي: يُضاف الصنف إلى البيع بثمنه مع صوت تنبيه. مسح الصنف نفسه مرة أخرى يضيف 1.",
-            "للطلبيات بالجملة، امسح الصنف مرة واحدة ثم اكتب الكمية في سطره.",
-            "انقر «إنهاء» ثم «تحصيل»: يُسجَّل البيع والدفعة نقدًا وخروج المخزون تلقائيًا، وتُفرَغ الشاشة للعميل التالي. غيّر طريقة الأداء أو اختر عميلًا بلمسة عند الحاجة. لطلبية تُسلَّم لاحقًا أو غير مؤداة، أزل علامة «سُلِّم للعميل» أو «مؤدى الآن».",
-            "يقرأ الماسح الرمز الشريطي للمصنّع (EAN، ISBN…) إن كان محفوظًا في الصنف، أو ملصق MSLAB (مرجع الصنف).",
-            "يعمل أيضًا قارئ رموز شريطية USB أو Bluetooth: انقر في حقل «الرمز الشريطي أو المرجع» ثم امسح.",
-            "رمز غير معروف؟ انقر «إنشاء صنف بهذا الرمز» (تبويب جديد)، احفظ الصنف، ثم عد إلى البيع وامسح من جديد: يبقى البيع الجاري محفوظًا.",
+            "اليوم ← «البيع»: تُفتح الكاميرا (في المرة الأولى اسمح بها).",
+            "امسح كل صنف. المسح مرة أخرى يضيف 1؛ وللطلبيات بالجملة اكتب الكمية. تُقرأ كل أنواع الرموز الشريطية (EAN، UPC، QR، DataMatrix، GS1، PDF417…)؛ وفي مكان مظلم انقر «المصباح».",
+            "انقر «تحصيل»: يُسجَّل البيع والدفعة نقدًا وخروج المخزون. غيّر طريقة الأداء أو اختر عميلًا عند الحاجة.",
+            "طلبية تُسلَّم لاحقًا أو غير مؤداة: أزل علامة «سُلِّم للعميل» أو «مؤدى الآن».",
+            "تخفيض أو سطر حر أو تاريخ آخر: «النموذج المفصل» أعلى الشاشة.",
           ],
         },
         {
           heading: "المدفوعات",
           items: [
-            "في صفحة البيع، «تسجيل دفعة»: المبلغ، الطريقة (نقدًا، تحويل بنكي، شيك، بطاقة، أخرى) والمرجع.",
-            "يمكن أداء البيع على عدة دفعات؛ فينتقل من «غير مؤداة» إلى «مؤداة جزئيًا» ثم «مؤداة».",
+            "في صفحة بيع غير مؤدى بالكامل: «تسجيل دفعة». يمكن أداء البيع على عدة دفعات.",
             "يعرض تبويب المدفوعات كل التحصيلات حسب التاريخ.",
           ],
         },
         {
-          heading: "تتبع الطلبية",
+          heading: "الإنتاج",
           items: [
-            "المراحل: جديدة ← مؤكدة ← قيد الإنتاج ← جاهزة للتسليم ← مُسلَّمة.",
-            "المبيعات ← الإنتاج يعرض الطلبيات حسب المرحلة. افتح طلبية لتقديمها، وتعيين مسؤول، وتحديد تاريخ التسليم الموعود، وتدوين تفاصيل الإنتاج (المقاسات، الألوان، التشطيبات…).",
-            "الطلبية التي تجاوزت تاريخ تسليمها تُعلَّم «متأخرة».",
+            "المبيعات ← الإنتاج: الطلبيات حسب المرحلة (جديدة ← مؤكدة ← قيد الإنتاج ← جاهزة ← مُسلَّمة). افتح واحدة لتقديمها وتعيين مسؤول وتحديد التاريخ الموعود.",
           ],
         },
       ],
@@ -1030,7 +974,7 @@ const ar: GuideDict = {
           ordered: true,
           items: [
             "الرقم بجانب «العملاء» في القائمة يبيّن الطلبات والرسائل الجديدة.",
-            "افتح الطلب واقرأه، ثم غيّر حالته مع تقدم المعالجة.",
+            "افتح الطلب: ينتقل تلقائيًا إلى «قيد الدراسة» ويختفي إشعاره. ثم غيّر حالته مع تقدم المعالجة. وكذلك تصبح رسالة الموقع المفتوحة «مقروءة».",
             "اربطه بعميل: إذا وُجد عميل بنفس البريد أو الهاتف يُقترح؛ وإلا «إنشاء العميل».",
             "عندما يؤكد العميل، انقر «بيع جديد» من الطلب: يُربط البيع به.",
           ],
@@ -1039,20 +983,28 @@ const ar: GuideDict = {
     },
     stock: {
       title: "المخزون",
-      intro: "الأصناف (منتجات، مواد، خدمات) وكل دخول أو خروج من المخزون.",
+      intro: "الأصناف، وما يدخل وما يخرج.",
       blocks: [
         {
+          heading: "استلام شحنة",
+          ordered: true,
           items: [
-            "الأصناف: أنشئ صنفًا بوحدته وتكلفة شرائه وثمن بيعه وحدّه الأدنى. يُسند المرجع (SKU) تلقائيًا.",
-            "إضافة الأصناف: المخزون ← إضافة. امسح منتجًا (إن كان موجودًا أدخل الكمية؛ وإلا اسمه وأثمانه)، أو استورد ملف Excel بالأعمدة: الاسم، ثمن الشراء، ثمن البيع، الرمز الشريطي، الكمية (النموذج قابل للتحميل). يُتحقق من كل سطر قبل الاستيراد؛ اختر هل الكميات مخزون تملكه أم شحنة مشتراة.",
-            "لا تُعدَّل الكمية المتوفرة يدويًا أبدًا: تتغير فقط عبر حركات مسجلة (مخزون أولي، دخول، خروج، ضياع، تلف، تسوية جرد). المبيعات والمشتريات تنشئ حركاتها تلقائيًا.",
-            "الحركات: سجل كامل غير قابل للتعديل — من فعل ماذا ومتى ولماذا.",
-            "المشتريات: شراء بضائع أو مواد يضيف الكمية إلى المخزون، ويحدّث تكلفة الشراء، ويُسجَّل مصروفًا من نوع «شراء مخزون».",
-            "استلام شحنة: اليوم ← «استلام شحنة» (أو جديد ← مسح شحنة). امسح كل صنف مستلم (المسح مرة أخرى يضيف 1). رمز غير معروف؟ انقر «إنشاء الصنف» وأعطه اسمًا: يُنشأ بهذا الرمز الشريطي. ثم «حفظ الاستلام»: يُحدَّث المخزون وتكلفة الشراء والمصروف تلقائيًا. للأصناف بدون رمز شريطي، تُقترح «طباعة الملصقات» بالكميات الصحيحة.",
-            "الموردون: القائمة المستعملة في المشتريات والمصاريف.",
-            "الرمز الشريطي للمصنّع: في بطاقة الصنف، اكتبه أو انقر أيقونة المسح لقراءته بالكاميرا. سيتعرّف عليه ماسح البيع.",
-            "الملصقات: المخزون ← الملصقات. أدخل عدد الملصقات لكل صنف ثم اطبع (50 × 30 مم، على طابعة ملصقات أو ورق A4 لاصق). ألصقها على المنتجات التي لا تحمل رمزًا شريطيًا: يتعرّف عليها ماسح البيع.",
-            "عندما ينزل صنف تحت حدّه الأدنى، يظهر في «للإنجاز» ويُرسل إشعار.",
+            "اليوم ← «استلام شحنة»، ثم امسح كل صنف مستلم.",
+            "رمز غير معروف: «إنشاء الصنف»، وأعطه اسمًا وأثمانًا.",
+            "«حفظ الاستلام»: يُحدَّث المخزون وتكلفة الشراء والمصروف. تُقترح الملصقات للأصناف بدون رمز شريطي.",
+          ],
+        },
+        {
+          heading: "إضافة أصناف",
+          items: [
+            "المخزون ← الأصناف ← «إضافة أصناف»: امسح منتجًا، أو استورد ملف Excel (الاسم، ثمن الشراء، ثمن البيع، الرمز الشريطي، الكمية). للمخزون الذي تملكه مسبقًا.",
+          ],
+        },
+        {
+          heading: "للعلم",
+          items: [
+            "لا يُعدَّل المخزون يدويًا أبدًا: المبيعات والاستلامات والحركات (ضياع، تسوية…) هي التي تغيّره. كل شيء مسجل في الحركات.",
+            "الصنف تحت حدّه الأدنى يظهر في «للإنجاز».",
           ],
         },
       ],
@@ -1080,7 +1032,7 @@ const ar: GuideDict = {
         {
           heading: "التحليلات",
           items: [
-            "التحليلات: تطور رقم المعاملات، نسبة التسليم، الديون حسب الأقدمية، المبيعات حسب المنتج، المصاريف حسب الفئة، قيمة المخزون، نشاط العملاء.",
+            "التحليلات: تطور رقم المعاملات، نسبة التسليم، الديون حسب الأقدمية، المبيعات حسب المنتج، المصاريف حسب الفئة، قيمة المخزون، نشاط العملاء. كل صادرات CSV (المبيعات، المدفوعات، المصاريف، المخزون، العملاء، التقارير) توجد أسفل هذه الصفحة.",
             "تُطبع التقارير والبطاقات أو تُحفظ بصيغة PDF بزر «طباعة / PDF».",
           ],
         },
@@ -1088,15 +1040,8 @@ const ar: GuideDict = {
     },
     journal: {
       title: "يوم العمل",
-      intro: "ما يحدث خلال اليوم، ومهام الفريق، وإقفال المساء والتقارير التي يُنشئها.",
+      intro: "مهام الفريق، وإقفال المساء والتقارير التي يُنشئها.",
       blocks: [
-        {
-          heading: "سجل اليوم",
-          items: [
-            "زر لكل نوع نشاط: إنتاج منتهٍ، موعد مع عميل، طلبية جديدة، تسليم، زيارة مورد، شراء، صيانة، مهمة إدارية، مشكل / حادث، أخرى.",
-            "أضف وصفًا ومرفقًا عند الحاجة. الحادث يُطلق إشعارًا.",
-          ],
-        },
         {
           heading: "المهام",
           items: [
@@ -1112,7 +1057,7 @@ const ar: GuideDict = {
             "يوم العمل ← الإقفال: يُحسب الملخص المالي والتشغيلي تلقائيًا.",
             "تأكد من عدم نسيان أي بيع أو دفعة أو مصروف لليوم.",
             "املأ الملاحظات العامة، والمشاكل المصادفة، والقرارات المهمة، وأولويات الغد.",
-            "انقر «إقفال اليوم». يُجمَّد التقرير ويُقفل اليوم: لا يمكن تسجيل أي شيء بتاريخ ذلك اليوم إلا بتصحيح من المسؤول.",
+            "انقر «إقفال اليوم». يُجمَّد التقرير ويُقفل اليوم. نسيت شيئًا في اليوم نفسه؟ «إعادة فتح اليوم»، سجّله، ثم أقفل من جديد.",
           ],
         },
         {
@@ -1145,7 +1090,7 @@ const ar: GuideDict = {
         {
           items: [
             "الأعضاء: قائمة الفريق ودور كل شخص. هنا يربط المسؤول حسابًا جديدًا ويسند دورًا.",
-            "سجل التعديلات: كل إنشاء أو تعديل أو حذف — من، ماذا، ومتى. للقراءة فقط، ومخصص للمسؤولين. ليس هو سجل اليوم.",
+            "سجل التعديلات: كل إنشاء أو تعديل أو حذف — من، ماذا، ومتى. للقراءة فقط، ومخصص للمسؤولين.",
           ],
         },
       ],
@@ -1173,7 +1118,7 @@ const ar: GuideDict = {
             "إلغاء بيع: يُعاد المخزون المخصوم. لا يمكن إلغاء بيع ما زالت له دفعات صالحة: ألغِ الدفعات أولًا.",
             "خطأ في مصروف: يلغيه المسؤول مع ذكر السبب. تخرج الأصناف المشتراة من المخزون من جديد (يُرفض إن استُعملت).",
             "خطأ في المخزون: سجّل حركة «تسوية جرد» مع السبب، بدل محاولة تعديل الكمية.",
-            "نسيان في يوم مُقفل: اطلب من المسؤول. يسجل العملية ثم يصحح التقرير بإعادة حساب الأرقام؛ وتبقى الأرقام القديمة في سجل التصحيحات.",
+            "نسيان في يوم مُقفل: في اليوم نفسه، يوم العمل ← الإقفال ← «إعادة فتح اليوم»، سجّل ثم أقفل من جديد. بعد منتصف الليل، اطلب من المسؤول: يسجل العملية ثم يصحح التقرير.",
           ],
         },
       ],

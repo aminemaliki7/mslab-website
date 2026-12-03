@@ -66,6 +66,27 @@ export function Advanced({ label, hint, children }: { label: string; hint: strin
   );
 }
 
+/**
+ * A section folded by default: for what is rarely needed on a page (cancel, technical details,
+ * history, reference tables). Keeps the screen short; one tap opens it.
+ */
+export function Fold({ title, hint, children, open = false, danger = false, className }: { title: string; hint?: string; children: ReactNode; open?: boolean; danger?: boolean; className?: string }) {
+  return (
+    <details open={open} className={cn("border-line bg-bg group rounded-[var(--radius-card)] border", className)}>
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <span className={cn("block text-sm font-semibold", danger && "text-danger")}>{title}</span>
+          {hint ? <span className="text-fg-muted block text-xs">{hint}</span> : null}
+        </span>
+        <span aria-hidden="true" className="text-fg-muted text-xl leading-none transition-transform group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <div className="border-line border-t p-4">{children}</div>
+    </details>
+  );
+}
+
 export function StatusBadge({ status }: { status: StatusLabel }) {
   return <Badge tone={status.tone}>{status.label}</Badge>;
 }

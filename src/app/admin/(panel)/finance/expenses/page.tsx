@@ -1,6 +1,7 @@
+import { HashFold } from "@/components/admin/hash-fold";
 import Link from "next/link";
 import { ExpenseForm } from "@/components/admin/business/expense-form";
-import { AdminPageHeader, EmptyState, Notice, Panel, Table, Td } from "@/components/admin/ui";
+import { AdminPageHeader, EmptyState, Notice, Table, Td } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { addDays, businessToday, formatShortDay, isIsoDate } from "@/features/business/dates";
 import { businessTitle, getBusinessT } from "@/features/business/lang";
@@ -36,18 +37,17 @@ export default async function BusinessExpensesPage({ searchParams }: PageProps<"
 
   return (
     <>
-      <AdminPageHeader title={e.title} description={e.description} actions={<a href={`/admin/export/expenses?from=${from}&to=${to}`} download className="text-accent inline-flex min-h-11 items-center text-sm font-medium">↓ {b.analytics.export}</a>} />
+      <AdminPageHeader title={e.title} description={e.description} />
 
       {canRecord ? (
-        <Panel id="new" title={e.quickTitle} className="mb-6">
+        <HashFold id="new" title={e.quickTitle}>
           <ExpenseForm
             today={today}
             categories={categories.filter((c) => c.is_active).map((c) => ({ value: c.id, label: c.name }))}
             suppliers={suppliers.filter((s) => !s.is_archived).map((s) => ({ value: s.id, label: s.name }))}
-            stockItems={products.filter((p) => p.track_stock).map((p) => ({ id: p.id, name: p.name, unit: p.unit, purchase_cost: p.purchase_cost, sku: p.sku, barcode: p.barcode }))}
-            canCreateItem={can("business.products.manage")}
+            stockItems={products.filter((p) => p.track_stock).map((p) => ({ id: p.id, name: p.name, unit: p.unit, purchase_cost: p.purchase_cost }))}
           />
-        </Panel>
+        </HashFold>
       ) : null}
 
       <form method="get" action="/admin/finance/expenses" className="mb-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end">

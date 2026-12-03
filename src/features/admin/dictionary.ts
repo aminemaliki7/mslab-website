@@ -155,7 +155,7 @@ const fr = {
   },
   products: {
     title: "Produits du site",
-    description: "La vitrine du site public : ce que les visiteurs voient. Seuls les produits « Publié » apparaissent. Ne change pas le stock : pour vendre et compter, utilisez Stock → Articles.",
+    description: "La vitrine du site public. Ne change pas le stock.",
     count: "{count} produit(s)",
     add: "Ajouter un produit",
     newTitle: "Nouveau produit",
@@ -218,7 +218,7 @@ const fr = {
   },
   categories: {
     title: "Catégories du site",
-    description: "Les rayons de la vitrine du site (ex. Papeterie, Livres). Sans lien avec les catégories du stock (Paramètres).",
+    description: "Les rayons de la vitrine du site.",
     editTitle: "Modifier la catégorie",
     deleted: "Catégorie supprimée.",
     created: "Catégorie créée.",
@@ -271,7 +271,7 @@ const fr = {
   },
   quotations: {
     title: "Demandes de devis",
-    description: "Les demandes envoyées depuis le site. Ouvrez une demande, liez-la à un client, puis créez la vente quand il confirme.",
+    description: "Les demandes envoyées depuis le site.",
     searchPlaceholder: "Référence, nom, entreprise, e-mail…",
     colReference: "Référence",
     colCustomer: "Client",
@@ -708,7 +708,7 @@ const en: AdminDict = {
   },
   products: {
     title: "Website products",
-    description: "The public website showcase: what visitors see. Only \"Published\" products appear. Does not change stock: to sell and count, use Stock → Items.",
+    description: "The public website showcase. Does not change stock.",
     count: "{count} product(s)",
     add: "Add a product",
     newTitle: "New product",
@@ -771,7 +771,7 @@ const en: AdminDict = {
   },
   categories: {
     title: "Website categories",
-    description: "The sections of the website showcase (e.g. Stationery, Books). Unrelated to stock categories (Settings).",
+    description: "The sections of the website showcase.",
     editTitle: "Edit category",
     deleted: "Category deleted.",
     created: "Category created.",
@@ -824,7 +824,7 @@ const en: AdminDict = {
   },
   quotations: {
     title: "Quote requests",
-    description: "Requests sent from the website. Open one, link it to a customer, then create the sale when they confirm.",
+    description: "Requests sent from the website.",
     searchPlaceholder: "Reference, name, company, email…",
     colReference: "Reference",
     colCustomer: "Customer",
@@ -1259,7 +1259,7 @@ const ar: AdminDict = {
   },
   products: {
     title: "منتجات الموقع",
-    description: "واجهة الموقع العمومي: ما يراه الزوار. لا تظهر إلا المنتجات «المنشورة». لا تغيّر المخزون: للبيع والإحصاء استعمل المخزون ← الأصناف.",
+    description: "واجهة الموقع العمومي. لا تغيّر المخزون.",
     count: "{count} منتج",
     add: "إضافة منتج",
     newTitle: "منتج جديد",
@@ -1322,7 +1322,7 @@ const ar: AdminDict = {
   },
   categories: {
     title: "فئات الموقع",
-    description: "أقسام واجهة الموقع (مثل القرطاسية، الكتب). لا علاقة لها بفئات المخزون (الإعدادات).",
+    description: "أقسام واجهة الموقع.",
     editTitle: "تعديل الفئة",
     deleted: "تم حذف الفئة.",
     created: "تم إنشاء الفئة.",
@@ -1375,7 +1375,7 @@ const ar: AdminDict = {
   },
   quotations: {
     title: "طلبات عروض الأسعار",
-    description: "الطلبات المرسلة من الموقع. افتح الطلب، اربطه بعميل، ثم أنشئ البيع عندما يؤكد.",
+    description: "الطلبات المرسلة من الموقع.",
     searchPlaceholder: "المرجع، الاسم، الشركة، البريد…",
     colReference: "المرجع",
     colCustomer: "العميل",

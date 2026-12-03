@@ -31,6 +31,8 @@ const CODES: Record<string, string> = {
   not_found: "Demande introuvable.",
   day_closed: "Cette journée est clôturée : seule une correction autorisée peut encore l'enregistrer.",
   already_closed: "Cette journée est déjà clôturée.",
+  day_ended: "La journée est terminée : elle ne peut plus être rouverte. Demandez une correction à un administrateur.",
+  not_closed: "Cette journée n'est pas clôturée.",
   invalid_period: "Période invalide (400 jours maximum).",
   report_not_found: "Requête invalide.",
   comment_required: "Écrivez un commentaire (2 caractères minimum).",

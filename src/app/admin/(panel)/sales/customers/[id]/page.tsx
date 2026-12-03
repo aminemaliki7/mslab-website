@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/admin-form";
 import { CustomerForm, CustomerNoteForm, LinkRequestForm } from "@/components/admin/business/forms";
-import { AdminPageHeader, Dl, EmptyState, Panel, StatusBadge, Table, Td } from "@/components/admin/ui";
+import { AdminPageHeader, Dl, EmptyState, Fold, Panel, StatusBadge, Table, Td } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/admin/button";
 import { Badge } from "@/components/ui/layout";
 import { formatAdminDate, formatAdminDateTime } from "@/features/admin/dictionary";
@@ -125,20 +125,22 @@ export default async function BusinessCustomerPage({ params }: PageProps<"/admin
         </div>
 
         <div className="space-y-6">
+          {/* Contact details always in sight (phone and e-mail open the dialer / mail app); editing folded. */}
           <Panel title={c.editTitle}>
+            <Dl
+              items={[
+                { label: b.common.phone, value: customer.phone ? <a href={`tel:${customer.phone}`} className="text-accent" dir="ltr">{customer.phone}</a> : "—" },
+                { label: b.common.email, value: customer.email ? <a href={`mailto:${customer.email}`} className="text-accent break-all">{customer.email}</a> : "—" },
+                ...(customer.contact_name ? [{ label: c.contactName, value: customer.contact_name }] : []),
+                ...(customer.address || customer.city ? [{ label: b.common.address, value: [customer.address, customer.city].filter(Boolean).join(", ") }] : []),
+                ...(customer.notes ? [{ label: b.common.notes, value: <span className="whitespace-pre-line">{customer.notes}</span> }] : []),
+              ]}
+            />
             {canManage ? (
-              <CustomerForm values={customer} />
-            ) : (
-              <Dl
-                items={[
-                  { label: b.common.phone, value: customer.phone ?? "—" },
-                  { label: b.common.email, value: customer.email ?? "—" },
-                  { label: c.contactName, value: customer.contact_name ?? "—" },
-                  { label: b.common.address, value: [customer.address, customer.city].filter(Boolean).join(", ") || "—" },
-                  { label: b.common.notes, value: customer.notes ?? "—" },
-                ]}
-              />
-            )}
+              <Fold title={c.edit} className="mt-4">
+                <CustomerForm values={customer} />
+              </Fold>
+            ) : null}
           </Panel>
 
           {can("requests.read") ? (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionButton } from "@/components/admin/admin-form";
+import { NotificationLink } from "@/components/admin/notification-link";
 import { AdminPageHeader, EmptyState, Notice } from "@/components/admin/ui";
 import { requireAdmin } from "@/features/admin/auth";
 import { formatAdminDateTime } from "@/features/admin/dictionary";
@@ -18,7 +19,8 @@ const HREF: Record<string, (id: string) => string> = {
   task: (id) => `/admin/operations/tasks/${id}`,
   product: (id) => `/admin/inventory/items/${id}`,
   sale: (id) => `/admin/sales/orders/${id}`,
-  activity: () => `/admin/operations`,
+  // Journal removed (2026-12-03): older activity notices open the day closing.
+  activity: () => `/admin/operations/closing`,
 };
 
 const TONE: Record<string, string> = {
@@ -28,13 +30,19 @@ const TONE: Record<string, string> = {
   "task.assigned": "bg-accent",
 };
 
-/** Personal notification inbox (RLS: recipients read their own rows only). */
-export default async function NotificationsPage() {
+/**
+ * Personal notification inbox (RLS: recipients read their own rows only). Only unread ones are
+ * listed (owner request): a notification that was opened — here or by opening its record —
+ * leaves the list. `?all=1` shows the read ones too.
+ */
+export default async function NotificationsPage({ searchParams }: PageProps<"/admin/notifications">) {
   await requireAdmin();
   const { lang, b } = await getBusinessT();
   const n = b.notifications;
+  const showAll = (await searchParams).all === "1";
   const unread = await unreadNotifications();
-  const { data, error } = await listNotifications();
+  const { data: all, error } = await listNotifications();
+  const data = showAll ? all : all.filter((item) => !item.read_at);
 
   return (
     <>
@@ -43,10 +51,15 @@ export default async function NotificationsPage() {
         description={n.description}
         actions={unread > 0 ? <ActionButton action={markAllNotificationsRead} label={n.markAll} /> : null}
       />
-      {unread > 0 ? <p className="text-fg-muted -mt-4 mb-6 text-sm">{format(n.unread, { count: unread })}</p> : null}
+      <p className="text-fg-muted -mt-4 mb-6 flex flex-wrap gap-x-4 text-sm">
+        {unread > 0 ? <span>{format(n.unread, { count: unread })}</span> : null}
+        <Link href={showAll ? "/admin/notifications" : "/admin/notifications?all=1"} className="text-accent font-medium underline-offset-4 hover:underline">
+          {showAll ? n.hideRead : n.showRead}
+        </Link>
+      </p>
       {error ? <Notice tone="danger">{b.common.loadError}</Notice> : null}
       {data.length === 0 ? (
-        <EmptyState>{n.empty}</EmptyState>
+        <EmptyState>{showAll ? n.empty : n.emptyUnread}</EmptyState>
       ) : (
         <ul className="border-line bg-bg divide-line divide-y rounded-[var(--radius-card)] border">
           {data.map((item) => {
@@ -54,14 +67,14 @@ export default async function NotificationsPage() {
             const reference = item.type === "report.closed" && item.reference && isIsoDate(item.reference) ? formatShortDay(item.reference, lang) : item.reference;
             return (
               <li key={item.id}>
-                <Link href={href} className={`hover:bg-surface flex items-start gap-3 px-4 py-3 ${item.read_at ? "" : "bg-accent-soft/30"}`}>
+                <NotificationLink id={item.id} href={href} unread={!item.read_at} className={`hover:bg-surface flex items-start gap-3 px-4 py-3 ${item.read_at ? "" : "bg-accent-soft/30"}`}>
                   <span aria-hidden="true" className={`mt-2 size-2.5 shrink-0 rounded-full ${item.read_at ? "bg-line-strong" : (TONE[item.type] ?? "bg-primary")}`} />
                   <span className="min-w-0 flex-1">
                     <span className={`block ${item.read_at ? "" : "font-semibold"}`}>{n.types[item.type] ?? item.type}</span>
                     {reference ? <span dir="auto" className="text-fg-muted block truncate text-sm">{reference}</span> : null}
                   </span>
                   <time dateTime={item.created_at} className="text-fg-muted shrink-0 text-xs">{formatAdminDateTime(item.created_at, lang)}</time>
-                </Link>
+                </NotificationLink>
               </li>
             );
           })}

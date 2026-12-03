@@ -73,19 +73,6 @@ export default async function FinancePage({ searchParams }: PageProps<"/admin/fi
           </>
         )}
       </section>
-
-      <nav aria-label={f.shortcuts} className="mt-6 flex flex-wrap gap-2 text-[0.8125rem]">
-        {[
-          { href: "/admin/finance/analytics", label: s.items.analytics },
-          { href: "/admin/finance/reports", label: s.items.reports },
-          { href: "/admin/finance/expenses", label: s.items.expenses },
-          { href: "/admin/sales/payments", label: s.items.payments },
-        ].map((l) => (
-          <Link key={l.href} href={l.href} className="border-line-strong bg-bg hover:bg-surface inline-flex h-9 items-center rounded-[var(--radius-control)] border px-3 font-medium pointer-coarse:h-11">
-            {l.label}
-          </Link>
-        ))}
-      </nav>
     </>
   );
 }

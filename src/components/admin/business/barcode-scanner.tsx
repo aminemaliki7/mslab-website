@@ -2,49 +2,42 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon } from "@/components/admin/icons";
+import { isStorableCode, normalizeScannedCode } from "@/features/business/barcode";
 import { useBusinessT } from "./use-business-t";
 
 /**
- * Phone camera barcode reader (ADR-030). Uses the browser's own BarcodeDetector when it reads the
- * retail and Code 128 formats (Chrome on Android); otherwise (iPhone, desktop Firefox…) the
- * `barcode-detector` ponyfill, whose WebAssembly decoder is served from /vendor/zxing (copied by
- * scripts/copy-scanner-wasm.mjs; allowed for /admin only by the CSP in next.config.ts).
+ * Phone camera barcode reader (ADR-030). Reads every symbology in use — EAN/UPC (incl. UPC-E,
+ * ISBN), Code 128/39/93, ITF/ITF-14, Codabar, GS1 DataBar (all variants), PDF417, QR (incl. Micro
+ * and rMQR), DataMatrix, Aztec, MaxiCode, pharmacy codes… — with the same decoder on every phone:
+ * the `barcode-detector` ponyfill (zxing-cpp, WebAssembly served from /vendor/zxing, copied by
+ * scripts/copy-scanner-wasm.mjs; allowed for /admin only by the CSP in next.config.ts). Phones'
+ * built-in readers are not used: Android's does not read GS1 DataBar (fresh food, pharmacy).
  *
- * The parent decides what a code means: `onScan` returns the feedback shown over the camera.
- * In continuous mode the camera stays open for the next item; the same code is ignored for
- * 1.5 s so holding the phone still does not add it twice.
+ * Each code is normalised (features/business/barcode.ts: GS1 → product number…) before the parent
+ * sees it. The parent decides what it means: `onScan` returns the feedback shown over the camera.
+ * In continuous mode the camera stays open for the next item; the same code is ignored for 1.5 s
+ * so holding the phone still does not add it twice. A torch button appears when the phone has one.
  */
 
 export type ScanFeedback = { tone: "success" | "danger"; text: string; action?: ReactNode };
-type Detector = { detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>> };
-type NativeDetectorClass = {
-  new (options: { formats: string[] }): Detector;
-  getSupportedFormats(): Promise<string[]>;
-};
+type Detector = { detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string; format: string }>> };
 
-const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "code_93", "itf", "codabar", "qr_code", "data_matrix"] as const;
 const SAME_CODE_PAUSE_MS = 1500;
 const SCAN_INTERVAL_MS = 120;
 
 async function createDetector(): Promise<Detector> {
-  const Native = (globalThis as { BarcodeDetector?: NativeDetectorClass }).BarcodeDetector;
-  if (Native) {
-    try {
-      const supported = await Native.getSupportedFormats();
-      const formats = FORMATS.filter((f) => supported.includes(f));
-      if (formats.includes("ean_13") && formats.includes("code_128")) return new Native({ formats });
-    } catch {
-      // fall back to the WebAssembly reader
-    }
-  }
   const { BarcodeDetector, prepareZXingModule, ZXING_WASM_VERSION } = await import("barcode-detector/ponyfill");
   prepareZXingModule({
     overrides: {
       locateFile: (path: string, prefix: string) => (path.endsWith(".wasm") ? `/vendor/zxing/zxing_reader-${ZXING_WASM_VERSION}.wasm` : prefix + path),
     },
   });
-  return new BarcodeDetector({ formats: [...FORMATS] });
+  // No format list = every format the decoder knows.
+  return new BarcodeDetector();
 }
+
+/** Camera track settings beyond the standard typings (focus and torch, where the phone supports them). */
+type TrackExtras = { torch?: boolean; focusMode?: string[] | string };
 
 /** Short confirmation sound and vibration (both optional: some phones allow neither). */
 function signal(ok: boolean, audio: { current: AudioContext | null }) {
@@ -96,6 +89,20 @@ export function BarcodeScanner({
   const onScanRef = useRef(onScan);
   const [status, setStatus] = useState<Status>("starting");
   const [feedback, setFeedback] = useState<ScanFeedback | null>(null);
+  const trackRef = useRef<MediaStreamTrack | null>(null);
+  const [torch, setTorch] = useState<"none" | "off" | "on">("none");
+
+  async function toggleTorch() {
+    const track = trackRef.current;
+    if (!track) return;
+    const next = torch !== "on";
+    try {
+      await track.applyConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] });
+      setTorch(next ? "on" : "off");
+    } catch {
+      setTorch("none");
+    }
+  }
 
   useEffect(() => {
     onScanRef.current = onScan;
@@ -119,15 +126,18 @@ export function BarcodeScanner({
       cancelled = true;
       if (timer) clearTimeout(timer);
       stream?.getTracks().forEach((track) => track.stop());
+      trackRef.current = null;
     };
 
     (async () => {
       setStatus("starting");
       setFeedback(null);
+      setTorch("none");
       if (!window.isSecureContext) return setStatus("insecure");
       if (!navigator.mediaDevices?.getUserMedia) return setStatus("noCamera");
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        // Full HD when available: small codes (DataMatrix on medicines, tiny EAN-8) need the pixels.
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
       } catch (error) {
         const name = error instanceof DOMException ? error.name : "";
         return setStatus(name === "NotAllowedError" || name === "SecurityError" ? "denied" : name === "NotFoundError" || name === "OverconstrainedError" ? "noCamera" : "failed");
@@ -135,6 +145,16 @@ export function BarcodeScanner({
       if (cancelled) return stop();
       const video = videoRef.current;
       if (!video) return stop();
+      const track = stream.getVideoTracks()[0] ?? null;
+      trackRef.current = track;
+      if (track) {
+        const caps = (track.getCapabilities?.() ?? {}) as TrackExtras;
+        // Continuous autofocus keeps close-up codes sharp (Chrome on Android; ignored elsewhere).
+        if (Array.isArray(caps.focusMode) && caps.focusMode.includes("continuous")) {
+          track.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => undefined);
+        }
+        if (caps.torch) setTorch("off");
+      }
       video.srcObject = stream;
       try {
         await video.play();
@@ -157,11 +177,13 @@ export function BarcodeScanner({
         if (video.readyState >= 2) {
           try {
             const results = await detector.detect(video);
-            const code = results.find((r) => r.rawValue.trim())?.rawValue.trim();
+            const hit = results.find((r) => r.rawValue.trim());
+            const code = hit ? normalizeScannedCode(hit.rawValue, hit.format) : "";
             const now = Date.now();
             if (code && !cancelled && (code !== last.code || now - last.at > SAME_CODE_PAUSE_MS)) {
               last = { code, at: now };
-              const result = onScanRef.current(code) ?? null;
+              // Read, but cannot identify an item (very long text, spaces, accents…): say so.
+              const result = isStorableCode(code) ? (onScanRef.current(code) ?? null) : { tone: "danger" as const, text: t.unsupported };
               signal(result?.tone !== "danger", audioRef);
               setFeedback(result);
               if (!continuous) {
@@ -181,7 +203,7 @@ export function BarcodeScanner({
     })();
 
     return stop;
-  }, [open, continuous, onClose]);
+  }, [open, continuous, onClose, t.unsupported]);
 
   const problem = status === "noCamera" ? t.noCamera : status === "denied" ? t.denied : status === "insecure" ? t.insecure : status === "failed" ? t.failed : null;
 
@@ -197,7 +219,17 @@ export function BarcodeScanner({
     >
       <div className="flex h-full flex-col">
         <div className="flex h-14 shrink-0 items-center justify-between gap-3 px-4">
-          <h2 className="text-base font-semibold">{title}</h2>
+          <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h2>
+          {torch !== "none" ? (
+            <button
+              type="button"
+              onClick={toggleTorch}
+              aria-pressed={torch === "on"}
+              className={`inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-sm font-semibold ${torch === "on" ? "bg-white text-black" : "hover:bg-white/10"}`}
+            >
+              {t.torch}
+            </button>
+          ) : null}
           <button type="button" onClick={onClose} aria-label={t.close} className="inline-flex size-11 items-center justify-center rounded-[var(--radius-control)] hover:bg-white/10">
             <CloseIcon />
           </button>

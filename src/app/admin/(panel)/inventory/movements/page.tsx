@@ -26,7 +26,7 @@ export default async function StockLedgerPage({ searchParams }: PageProps<"/admi
 
   return (
     <>
-      <AdminPageHeader title={s.title} description={s.description} actions={<a href={`/admin/export/movements?from=${from}&to=${to}`} download className="text-accent inline-flex min-h-11 items-center text-sm font-medium">↓ {b.analytics.export}</a>} />
+      <AdminPageHeader title={s.title} description={s.description} />
       <form method="get" action="/admin/inventory/movements" className="mb-6 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
         {product ? <input type="hidden" name="product" value={product} /> : null}
         <label className="grid gap-1 text-sm">

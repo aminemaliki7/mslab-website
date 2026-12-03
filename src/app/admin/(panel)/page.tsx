@@ -31,7 +31,6 @@ const ACTIONS: Action[] = [
   { key: "receive", href: "/admin/inventory/receive?scan=1", permission: "business.expenses.manage", icon: "box" },
   { key: "expense", href: "/admin/finance/expenses#new", permission: "business.expenses.manage", icon: "wallet" },
   { key: "customer", href: "/admin/sales/customers/new", permission: "business.customers.manage", icon: "users" },
-  { key: "journal", href: "/admin/operations#new", permission: "business.journal.write", icon: "journal" },
   { key: "task", href: "/admin/operations/tasks#new", permission: "business.tasks.assign", icon: "check" },
 ];
 
@@ -94,7 +93,8 @@ export default async function TodayPage() {
   ]
     .filter((x): x is { label: string; value: number; href: string; danger?: boolean } => x !== null && x.value > 0)
     .slice(0, 5);
-  const closeDay = can("business.day.close") && !todayReport;
+  // A reopened day must be closed again.
+  const closeDay = can("business.day.close") && (!todayReport || todayReport.status === "reopened");
 
   return (
     <div className="mx-auto max-w-4xl">

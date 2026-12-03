@@ -37,12 +37,7 @@ export default async function PurchasesPage({ searchParams }: PageProps<"/admin/
         description={p.description}
         actions={
           can("business.expenses.manage") ? (
-            <>
-              <ButtonLink href="/admin/inventory/receive?scan=1">{b.scan.scanDelivery}</ButtonLink>
-              <ButtonLink href="/admin/inventory/purchases/new" variant="secondary">
-                {p.record}
-              </ButtonLink>
-            </>
+            <ButtonLink href="/admin/inventory/receive?scan=1">{b.quick.receiveTitle}</ButtonLink>
           ) : null
         }
       />

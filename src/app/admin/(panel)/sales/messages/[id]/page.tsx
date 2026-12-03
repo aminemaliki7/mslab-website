@@ -1,10 +1,11 @@
+import { MarkSeen } from "@/components/admin/mark-seen";
 import { CustomerLinkPanel } from "@/components/admin/business/customer-link-panel";
 import { shellDict } from "@/features/admin/shell-dictionary";
 import { getPermissions } from "@/features/business/permissions";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/admin-form";
 import { InquiryStatusForm } from "@/components/admin/inbox-forms";
-import { AdminPageHeader, Dl, Panel, StatusBadge } from "@/components/admin/ui";
+import { AdminPageHeader, Dl, Fold, Panel, StatusBadge } from "@/components/admin/ui";
 import { requireAdmin } from "@/features/admin/auth";
 import { formatAdminDateTime } from "@/features/admin/dictionary";
 import { updateInquiry } from "@/features/admin/inbox-actions";
@@ -33,6 +34,8 @@ export default async function InquiryDetailPage({ params }: PageProps<"/admin/sa
 
   return (
     <>
+      {/* Opening this page clears its notifications and moves a new item forward (owner request). */}
+      <MarkSeen kind="inquiry" id={id} />
       <AdminPageHeader
         title={inquiry.subject}
         description={format(ti.received, { ref: inquiry.reference, date: formatAdminDateTime(inquiry.created_at, lang) })}
@@ -86,14 +89,14 @@ export default async function InquiryDetailPage({ params }: PageProps<"/admin/sa
               can={(perm) => permissions.has(perm)}
             />
           ) : null}
-          <Panel title={q.technical}>
+          <Fold title={q.technical}>
             <Dl
               items={[
                 { label: q.sourcePage, value: <span dir="ltr">{inquiry.source_path ?? "—"}</span> },
                 { label: q.notification, value: notification },
               ]}
             />
-          </Panel>
+          </Fold>
         </div>
       </div>
     </>

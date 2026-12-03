@@ -4,6 +4,7 @@
  * barcode, quantity. Columns are recognised by their header in French, English or Arabic, in any
  * order; without a recognisable header the fixed order is name, cost, price, barcode, quantity.
  */
+import { normalizeScannedCode } from "./barcode.ts";
 import { parseCents, parseMilli } from "./money.ts";
 import { matchScannedItem } from "./scan.ts";
 import type { SheetRows } from "./spreadsheet.ts";
@@ -91,7 +92,8 @@ export function parseImport(sheet: SheetRows): { rows: ImportRow[]; hasHeader: b
   const rows = data.slice(0, MAX_IMPORT_ROWS).map(({ line, cells }): ImportRow => {
     const issues: ImportIssue[] = [];
     const name = cell(cells, "name").replace(/\s+/g, " ").slice(0, 160);
-    const rawBarcode = cell(cells, "barcode").replace(/\s+/g, "");
+    // Same normalisation as the scanner (GS1 → product number, separators and spaces removed).
+    const rawBarcode = normalizeScannedCode(cell(cells, "barcode"));
     const barcode = rawBarcode ? rawBarcode : null;
     if (barcode && !BARCODE.test(barcode)) issues.push("barcode");
     // The same barcode twice, or the same name twice without a barcode, would add one item twice.

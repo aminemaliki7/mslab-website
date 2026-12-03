@@ -1,10 +1,11 @@
+import { MarkSeen } from "@/components/admin/mark-seen";
 import { CustomerLinkPanel } from "@/components/admin/business/customer-link-panel";
 import { shellDict } from "@/features/admin/shell-dictionary";
 import { getPermissions } from "@/features/business/permissions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { QuotationUpdateForm } from "@/components/admin/inbox-forms";
-import { AdminPageHeader, Dl, Panel, StatusBadge, Table, Td } from "@/components/admin/ui";
+import { AdminPageHeader, Dl, Fold, Panel, StatusBadge, Table, Td } from "@/components/admin/ui";
 import { requireAdmin } from "@/features/admin/auth";
 import { formatAdminDate, formatAdminDateTime, formatAdminNumber } from "@/features/admin/dictionary";
 import { quotationStatuses } from "@/features/admin/labels";
@@ -72,6 +73,8 @@ export default async function QuotationDetailPage({ params }: PageProps<"/admin/
 
   return (
     <>
+      {/* Opening this page clears its notifications and moves a new item forward (owner request). */}
+      <MarkSeen kind="quotation_request" id={id} />
       <AdminPageHeader
         title={format(request.kind === "custom" ? q.titleCustom : request.kind === "digital" ? q.titleDigital : q.titleQuote, { ref: request.reference })}
         description={format(q.received, { date: formatAdminDateTime(request.created_at, lang) })}
@@ -261,7 +264,7 @@ export default async function QuotationDetailPage({ params }: PageProps<"/admin/
             </Panel>
           ) : null}
 
-          <Panel title={q.technical}>
+          <Fold title={q.technical}>
             <Dl
               items={[
                 { label: q.statusChanged, value: formatAdminDateTime(request.status_changed_at, lang) },
@@ -269,7 +272,7 @@ export default async function QuotationDetailPage({ params }: PageProps<"/admin/
                 { label: q.notification, value: notification },
               ]}
             />
-          </Panel>
+          </Fold>
         </div>
       </div>
     </>

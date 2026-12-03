@@ -5,6 +5,7 @@ import { z } from "zod";
 import { failure, fromZod, type AdminActionState } from "@/features/admin/action-state";
 import { createSessionClient } from "@/lib/supabase/server";
 import { businessToday } from "./dates";
+import { isStorableCode, normalizeScannedCode } from "./barcode";
 import { fromRpc, notAllowed } from "./errors";
 import { automaticSku, BARCODE_TAKEN, isBarcodeConflict, isSkuConflict } from "./item-refs";
 import { PAYMENT_METHODS } from "./labels";
@@ -147,7 +148,10 @@ export async function quickReceive(_prev: QuickState, formData: FormData): Promi
 
 const itemSchema = z.object({
   name: z.string().trim().min(2, { error: "Valeur trop courte ou manquante." }).max(160),
-  barcode: z.string().trim().regex(/^[!-~]{3,64}$/, { error: "Code-barres invalide (3 à 64 caractères, sans espace)." }),
+  barcode: z
+    .string()
+    .transform((v) => normalizeScannedCode(v))
+    .refine(isStorableCode, { error: "Code-barres invalide (3 à 64 caractères, sans espace)." }),
   purchase_cost: z.string().max(20).optional(),
   selling_price: z.string().max(20).optional(),
 });

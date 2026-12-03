@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { ActionButton } from "@/components/admin/admin-form";
 import { CloseDayForm } from "@/components/admin/business/report-task-forms";
 import { Counters, FinancialKpis, OperationalDetails } from "@/components/admin/business/summary-view";
 import { AdminPageHeader, Notice, Panel } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/admin/button";
-import { Badge } from "@/components/ui/layout";
-import { addDays, businessToday, formatDay, formatTime, isIsoDate } from "@/features/business/dates";
+import { addDays, businessToday, formatDay, isIsoDate } from "@/features/business/dates";
 import { businessTitle, getBusinessT } from "@/features/business/lang";
 import { requirePermission } from "@/features/business/permissions";
-import { listActivities, periodSummary, reportForDay, staffNames } from "@/features/business/queries";
+import { reopenDay } from "@/features/business/report-actions";
+import { periodSummary, reportForDay } from "@/features/business/queries";
 import { parseSummary } from "@/features/business/summary";
 
 export const generateMetadata = businessTitle((b) => b.closing.title);
@@ -23,8 +24,12 @@ export default async function ClosingPage({ searchParams }: PageProps<"/admin/op
   const params = await searchParams;
   const today = businessToday();
   const day = isIsoDate(params.day) && params.day <= today ? params.day : today;
-  const [report, { data: raw, error }, { data: activities }, names] = await Promise.all([reportForDay(day), periodSummary(day, day), listActivities(day), staffNames()]);
+  const [report, { data: raw, error }] = await Promise.all([reportForDay(day), periodSummary(day, day)]);
   const s = parseSummary(raw);
+  // A reopened day counts as open again (same report, closed again later).
+  const reopened = report?.status === "reopened";
+  const closed = !!report && !reopened;
+  const canClose = can("business.day.close");
 
   return (
     <>
@@ -41,12 +46,19 @@ export default async function ClosingPage({ searchParams }: PageProps<"/admin/op
         {day < today ? <Link href="/admin/operations/closing" className="text-accent inline-flex min-h-11 items-center text-sm font-medium">{b.journal.today}</Link> : null}
       </nav>
 
-      {report ? (
-        <Notice tone="success">
-          {c.alreadyClosed}{" "}
-          <Link href={`/admin/finance/reports/${report.id}`} className="underline">{c.openReport}</Link>
-        </Notice>
+      {closed ? (
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <Notice tone="success">
+              {c.alreadyClosed}{" "}
+              <Link href={`/admin/finance/reports/${report.id}`} className="underline">{c.openReport}</Link>
+            </Notice>
+          </div>
+          {/* Same day only: once the day is over, a correction by an administrator is needed. */}
+          {canClose && day === today ? <ActionButton action={reopenDay} label={c.reopen} confirm={c.reopenConfirm} variant="secondary" hidden={{ day }} /> : null}
+        </div>
       ) : null}
+      {reopened ? <Notice tone="warning">{c.reopenedNotice}</Notice> : null}
       {error ? <Notice tone="danger">{b.common.loadError}</Notice> : null}
 
       <Panel title={`${c.summaryTitle} · ${c.financial}`}>
@@ -59,8 +71,6 @@ export default async function ClosingPage({ searchParams }: PageProps<"/admin/op
             { label: c.ordersReceived, value: s.salesCount },
             { label: c.ordersCompleted, value: s.ordersCompleted },
             { label: c.ordersCancelled, value: s.ordersCancelled, tone: "warning" },
-            { label: c.productionCompleted, value: s.productionCompleted },
-            { label: c.incidents, value: s.incidents, tone: "danger" },
             { label: b.overview.newCustomers, value: s.newCustomers },
             { label: b.overview.tasks, value: s.tasksOpen, href: "/admin/operations/tasks" },
             { label: b.overview.lowStock, value: s.lowStock, href: "/admin/inventory?view=low", tone: "warning" },
@@ -71,26 +81,9 @@ export default async function ClosingPage({ searchParams }: PageProps<"/admin/op
         </div>
       </Panel>
 
-      <Panel title={c.importantActivities} className="mt-6" actions={<Link href={`/admin/operations?day=${day}`} className="text-accent text-sm font-medium">{b.nav.journal}</Link>}>
-        {activities.length === 0 ? (
-          <p className="text-fg-muted text-sm">{b.journal.empty}</p>
-        ) : (
-          <ol className="space-y-2 text-sm">
-            {activities.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-baseline gap-2">
-                <time className="text-fg-muted tabular-nums" dateTime={a.occurred_at}>{formatTime(a.occurred_at, lang)}</time>
-                <Badge tone={a.activity_type === "incident" ? "danger" : "neutral"}>{b.activityType[a.activity_type]}</Badge>
-                <span dir="auto" className="font-medium">{a.title}</span>
-                <span className="text-fg-muted text-xs">{names.get(a.responsible_id ?? "") ?? ""}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Panel>
-
-      {!report && can("business.day.close") ? (
+      {!closed && canClose ? (
         <Panel title={c.close} className="mt-6">
-          <CloseDayForm day={day} />
+          <CloseDayForm day={day} values={reopened ? report : undefined} />
         </Panel>
       ) : null}
     </>

@@ -16,7 +16,8 @@ export function AdminMap({ lang, permissions }: { lang: AdminLang; permissions: 
   const s = shellDict(lang);
   const where = (href: string) => {
     for (const entry of NAV) {
-      const tab = entry.tabs.find((t) => t.href === href);
+      // A page that is not a tab itself (Vendre, Recevoir, Étiquettes) sits under the tab that lists it.
+      const tab = entry.tabs.find((t) => t.href === href) ?? entry.tabs.find((t) => (t.also ?? []).includes(href));
       if (tab) return { path: `${s.entries[entry.key]} › ${s.tabs[tab.key]}`, open: allowed(tab, permissions) };
     }
     return { path: "", open: false };
@@ -36,7 +37,10 @@ export function AdminMap({ lang, permissions }: { lang: AdminLang; permissions: 
             <ol className="flex flex-col gap-1.5 md:flex-row md:flex-wrap md:items-stretch md:gap-y-2">
               {lane.steps.map((step, i) => {
                 const text = g.steps[step.id];
-                const { path, open } = where(step.href);
+                const located = where(step.href);
+                // Action screens (Vendre, Recevoir) need more than reading the list they belong to.
+                const open = "permission" in step ? allowed({ permission: step.permission }, permissions) : located.open;
+                const path = located.path;
                 const box = (
                   <>
                     <span className="block text-sm font-semibold">{text.label}</span>

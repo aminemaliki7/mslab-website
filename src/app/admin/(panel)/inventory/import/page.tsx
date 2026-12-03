@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { AddItems } from "@/components/admin/business/add-items";
 import { AdminPageHeader } from "@/components/admin/ui";
 import { businessTitle, getBusinessT } from "@/features/business/lang";
 import { requirePermission } from "@/features/business/permissions";
-import { listSuppliers, productOptions } from "@/features/business/queries";
+import { productOptions } from "@/features/business/queries";
 
 export const generateMetadata = businessTitle((b) => b.addItems.title);
 
@@ -14,17 +15,24 @@ export default async function AddItemsPage({ searchParams }: PageProps<"/admin/i
   const { can } = await requirePermission("business.products.manage");
   const { b } = await getBusinessT();
   const params = await searchParams;
-  const [products, { data: suppliers }] = await Promise.all([productOptions(), listSuppliers()]);
+  const products = await productOptions();
 
   return (
     <>
-      <AdminPageHeader title={b.addItems.title} description={b.addItems.description} />
+      <AdminPageHeader
+        title={b.addItems.title}
+        description={b.addItems.description}
+        actions={
+          // Services, materials, category, unit, photo: the detailed item form.
+          <Link href="/admin/inventory/items/new" className="text-accent inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">
+            {b.quick.moreOptions}
+          </Link>
+        }
+      />
       <AddItems
         key={params.scan === "1" ? "scan" : "manual"}
         items={products.filter((p) => p.item_type !== "service")}
-        suppliers={suppliers.filter((s) => !s.is_archived).map((s) => ({ value: s.id, label: s.name }))}
         canStock={can("business.stock.manage")}
-        canPurchase={can("business.expenses.manage")}
         autoScan={params.scan === "1"}
       />
     </>

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { CustomerForm } from "@/components/admin/business/forms";
-import { AdminPageHeader, EmptyState, Notice, Panel, Table, Td } from "@/components/admin/ui";
+import { AdminPageHeader, EmptyState, Notice, Table, Td } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/admin/button";
 import { Badge } from "@/components/ui/layout";
 import { formatAdminDate } from "@/features/admin/dictionary";
@@ -27,21 +26,8 @@ export default async function BusinessCustomersPage({ searchParams }: PageProps<
       <AdminPageHeader
         title={c.title}
         description={c.description}
-        actions={
-          <>
-            <a href={"/admin/export/customers"} download className="text-accent inline-flex min-h-11 items-center text-sm font-medium">↓ {b.analytics.export}</a>
-            {can("business.customers.manage") ? <ButtonLink href="/admin/sales/customers/new" variant="secondary">{c.new}</ButtonLink> : null}
-          </>
-        }
+        actions={can("business.customers.manage") ? <ButtonLink href="/admin/sales/customers/new">{c.new}</ButtonLink> : null}
       />
-
-      {can("business.customers.manage") ? (
-        <Panel title={c.quickTitle} className="mb-6" >
-          <div id="quick" className="scroll-mt-24">
-            <CustomerForm values={{}} quick />
-          </div>
-        </Panel>
-      ) : null}
 
       <form action="/admin/sales/customers" method="get" className="mb-4 grid gap-2 sm:flex sm:flex-wrap sm:items-center">
         <label htmlFor="q" className="sr-only">{b.common.search}</label>

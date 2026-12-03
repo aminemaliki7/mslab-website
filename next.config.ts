@@ -98,6 +98,10 @@ const nextConfig: NextConfig = {
     ];
     return [
       { source: "/admin/business", destination: "/admin", permanent: true },
+      // One way to receive a delivery: the Recevoir scan screen (detailed purchase form removed).
+      { source: "/admin/inventory/purchases/new", destination: "/admin/inventory/receive", permanent: true },
+      // The daily journal page was removed (2026-12-03): its address opens the day closing.
+      { source: "/admin/operations", destination: "/admin/operations/closing", permanent: true },
       // Internal stock items now live under /admin/inventory/items/… (the list is /admin/inventory).
       { source: "/admin/business/products/:path+", destination: "/admin/inventory/items/:path+", permanent: true },
       ...moved.flatMap(([from, to]) => [

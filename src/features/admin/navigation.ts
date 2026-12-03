@@ -46,7 +46,8 @@ export const NAV: NavEntry[] = [
     key: "sales",
     icon: "receipt",
     tabs: [
-      { href: "/admin/sales/orders", key: "orders", permission: BUSINESS },
+      // "Vendre" (scan screen) belongs to the sales list.
+      { href: "/admin/sales/orders", key: "orders", permission: BUSINESS, also: ["/admin/sales/quick"] },
       { href: "/admin/sales/payments", key: "payments", permission: BUSINESS },
       { href: "/admin/production", key: "tracking", permission: BUSINESS },
     ],
@@ -65,13 +66,11 @@ export const NAV: NavEntry[] = [
     key: "stock",
     icon: "stack",
     tabs: [
-      { href: "/admin/inventory", key: "items", permission: BUSINESS, exact: true, also: ["/admin/inventory/items"] },
-      // One product by scan or many from an Excel file (ADR-030).
-      { href: "/admin/inventory/import", key: "addItems", permission: "business.products.manage" },
+      // Adding items (scan / Excel) and printing labels are actions of the items list, not tabs.
+      { href: "/admin/inventory", key: "items", permission: BUSINESS, exact: true, also: ["/admin/inventory/items", "/admin/inventory/import", "/admin/inventory/labels"] },
       { href: "/admin/inventory/movements", key: "movements", permission: BUSINESS },
-      { href: "/admin/inventory/purchases", key: "purchases", permission: BUSINESS },
+      { href: "/admin/inventory/purchases", key: "purchases", permission: BUSINESS, also: ["/admin/inventory/receive"] },
       { href: "/admin/inventory/suppliers", key: "suppliers", permission: BUSINESS },
-      { href: "/admin/inventory/labels", key: "labels", permission: BUSINESS },
     ],
   },
   {
@@ -87,7 +86,6 @@ export const NAV: NavEntry[] = [
     key: "journal",
     icon: "journal",
     tabs: [
-      { href: "/admin/operations", key: "journal", permission: BUSINESS, exact: true },
       { href: "/admin/operations/tasks", key: "tasks", permission: BUSINESS },
       { href: "/admin/operations/closing", key: "closing", permission: BUSINESS },
       // Closing a day creates its report: both live in the same entry (URL kept for bookmarks).
@@ -156,12 +154,10 @@ export function locate(pathname: string, entries: NavEntry[] = NAV): { entry: Na
 
 /** Quick-create menu (top bar): the few things recorded at the counter. */
 export const QUICK_CREATE: Array<{ href: string; key: keyof AdminShellDict["quick"]; permission: string }> = [
-  { href: "/admin/sales/orders/new", key: "sale", permission: "business.sales.manage" },
   { href: "/admin/sales/quick?scan=1", key: "scanSale", permission: "business.sales.manage" },
   { href: "/admin/finance/expenses#new", key: "expense", permission: "business.expenses.manage" },
   { href: "/admin/inventory/receive?scan=1", key: "scanDelivery", permission: "business.expenses.manage" },
   { href: "/admin/sales/customers/new", key: "customer", permission: "business.customers.manage" },
-  { href: "/admin/operations#new", key: "journal", permission: "business.journal.write" },
   { href: "/admin/operations/tasks#new", key: "task", permission: "business.tasks.assign" },
 ];
 

@@ -120,6 +120,9 @@ describe("item import rows", () => {
     assert.deepEqual(rows[1].issues, ["name"]);
     assert.deepEqual(rows[2].issues, ["duplicate", "cost", "qty"]);
     assert.deepEqual(rows[3].issues, ["empty"]);
+    // A GS1 code in the barcode cell becomes the product number, like a scan.
+    const gs1 = parseImport(readCsv("Nom;Code-barres\nDoliprane;(01)06111234567895(17)271231(10)LOT42")).rows;
+    assert.equal(gs1[0].barcode, "6111234567895");
     const twice = parseImport(readCsv("Nom;Prix\nStylo;2\nstylo ;3")).rows;
     assert.deepEqual(twice.map((r) => r.issues), [[], ["duplicate"]]);
   });

@@ -39,8 +39,10 @@ export default async function BusinessProductsPage({ searchParams }: PageProps<"
         description={p.description}
         actions={
           <>
-            <a href={"/admin/export/products"} download className="text-accent inline-flex min-h-11 items-center text-sm font-medium">↓ {b.analytics.export}</a>
-            {can("business.products.manage") ? <ButtonLink href="/admin/inventory/items/new">{p.new}</ButtonLink> : null}
+            <ButtonLink href="/admin/inventory/labels" variant="secondary">
+              {b.scan.labels}
+            </ButtonLink>
+            {can("business.products.manage") ? <ButtonLink href="/admin/inventory/import?scan=1">{b.addItems.title}</ButtonLink> : null}
           </>
         }
       />
@@ -81,7 +83,7 @@ export default async function BusinessProductsPage({ searchParams }: PageProps<"
 
       {error ? <Notice tone="danger">{b.common.loadError}</Notice> : null}
       {data.length === 0 ? (
-        <EmptyState action={can("business.products.manage") && view === "active" && !q ? <ButtonLink href="/admin/inventory/items/new">{p.new}</ButtonLink> : undefined}>
+        <EmptyState action={can("business.products.manage") && view === "active" && !q ? <ButtonLink href="/admin/inventory/import?scan=1">{b.addItems.title}</ButtonLink> : undefined}>
           {q || category || view !== "active" ? b.common.noResult : p.empty}
         </EmptyState>
       ) : (

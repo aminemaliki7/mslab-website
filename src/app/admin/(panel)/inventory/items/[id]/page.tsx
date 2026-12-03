@@ -1,3 +1,4 @@
+import { MarkSeen } from "@/components/admin/mark-seen";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/admin-form";
@@ -32,6 +33,8 @@ export default async function BusinessProductPage({ params, searchParams }: Page
 
   return (
     <>
+      {/* Opening this page clears its notifications (owner request). */}
+      <MarkSeen kind="product" id={id} />
       <AdminPageHeader
         title={product.name}
         description={[product.sku, product.barcode, product.business_categories?.name, b.itemType[product.item_type]].filter(Boolean).join(" · ")}

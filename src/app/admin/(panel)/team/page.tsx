@@ -1,6 +1,6 @@
 import { ActionButton } from "@/components/admin/admin-form";
 import { AssignRoleForm, AttachStaffForm } from "@/components/admin/business/forms";
-import { AdminPageHeader, Notice, Panel, Table, Td } from "@/components/admin/ui";
+import { AdminPageHeader, Fold, Notice, Panel, Table, Td } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { format } from "@/i18n/format";
 import { businessTitle, getBusinessT } from "@/features/business/lang";
@@ -67,7 +67,8 @@ export default async function TeamPage() {
         </Panel>
       ) : null}
 
-      <Panel title={t.matrixTitle} description={t.roleHint} className="mt-6">
+      {/* Reference for the owner: what each role may do. Folded. */}
+      <Fold title={t.matrixTitle} hint={t.roleHint} className="mt-6">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm">
             <thead>
@@ -100,7 +101,7 @@ export default async function TeamPage() {
             </tbody>
           </table>
         </div>
-      </Panel>
+      </Fold>
     </>
   );
 }
