@@ -4,7 +4,7 @@ import type { LegalDocument } from "./types";
  * Inventory taken from the code (2026-11-18): src/proxy.ts (NEXT_LOCALE),
  * components/consent (mslab_consent), components/quote/quote-list-store.ts (localStorage),
  * app/[lang]/layout.tsx + components/print-on-demand/proof-text.ts (sessionStorage),
- * GTM-NZGP5ZDF (consent-gated). Admin-only cookies are omitted from this public inventory.
+ * Google tag GTM-MDTX63Q6 → GA4 G-4TKB8Q1P4C (consent-gated). Admin-only cookies are omitted from this public inventory.
  * Update this document whenever a visitor-facing storage key or tag is added.
  */
 export const cookies: LegalDocument = {

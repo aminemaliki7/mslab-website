@@ -48,7 +48,7 @@ Address, phone, email and legal name come from `/admin/settings` (`{fact:…}`).
   - files are deleted on request;
   - acknowledgement of quote acceptance;
   - production errors are reprinted, replaced or refunded.
-- Cookie inventory (`cookies.ts`) matches the code as of 2026-11-18. **The tags configured inside GTM container `GTM-NZGP5ZDF` must be checked.** If it contains anything besides Google Analytics, update the Cookie Policy (and bump `CONSENT_VERSION` if a new category is needed).
+- Cookie inventory (`cookies.ts`) matches the code as of 2026-11-18. **Checked 2026-12-04: the site now loads Google tag `GTM-MDTX63Q6`, which contains only GA4 (`G-4TKB8Q1P4C`, enhanced measurement; the old `GTM-NZGP5ZDF` container was empty).** If it contains anything besides Google Analytics, update the Cookie Policy (and bump `CONSENT_VERSION` if a new category is needed).
 
 ## 3. Points for the lawyer to verify
 - Law 31-08: the article references for the 7-day withdrawal (art. 36), refund (art. 37), the exceptions (art. 38), consumer court jurisdiction, and the delivery-delay rights.

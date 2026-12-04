@@ -48,7 +48,7 @@ export function AdminShell({ permissions, counts, user, initialCollapsed, childr
         <div className={cn("border-line flex h-14 shrink-0 items-center border-b", collapsed ? "justify-center px-2" : "justify-between px-4")}>
           {collapsed ? null : (
             <Link href="/admin" aria-label={s.entries.today} className="flex items-center">
-              <Wordmark className="h-7" />
+              <Wordmark className="h-8" />
             </Link>
           )}
           <button
@@ -62,7 +62,7 @@ export function AdminShell({ permissions, counts, user, initialCollapsed, childr
             {collapsed ? <LogoMark className="h-5" /> : <PanelIcon />}
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+        <div className={cn("min-h-0 flex-1 overflow-y-auto py-4", collapsed ? "px-2" : "px-3")}>
           <SidebarNav permissions={set} counts={counts} collapsed={collapsed} />
         </div>
         <div className="border-line shrink-0 border-t p-2">
@@ -85,7 +85,7 @@ export function AdminShell({ permissions, counts, user, initialCollapsed, childr
 
 // ─── Sidebar navigation ─────────────────────────────────────────────────────
 
-function SidebarNav({ permissions, counts, collapsed, onNavigate }: { permissions: ReadonlySet<string>; counts: Props["counts"]; collapsed?: boolean; onNavigate?: () => void }) {
+function SidebarNav({ permissions, counts, collapsed, flat, onNavigate }: { permissions: ReadonlySet<string>; counts: Props["counts"]; collapsed?: boolean; flat?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { s } = useShellT();
   const entries = visibleEntries(permissions);
@@ -99,17 +99,21 @@ function SidebarNav({ permissions, counts, collapsed, onNavigate }: { permission
   );
   return (
     <nav aria-label={s.ui.menu}>
-      <ul className="space-y-0.5">{main.map(link)}</ul>
+      <ul className="space-y-1">{main.map(link)}</ul>
       {more.length > 0 ? (
-        collapsed ? (
-          <ul className="border-line mt-3 space-y-0.5 border-t pt-3">{more.map(link)}</ul>
+        // Icon-only sidebar and the phone menu (already "More") list them openly after a divider.
+        collapsed || flat ? (
+          <ul className="border-line mt-3 space-y-1 border-t pt-3">{more.map(link)}</ul>
         ) : (
-          <details open={inMore} className="group mt-4">
-            <summary className="text-fg-subtle hover:text-fg flex min-h-8 cursor-pointer list-none items-center gap-1.5 px-2.5 text-xs font-semibold [&::-webkit-details-marker]:hidden">
-              <ChevronIcon size={14} className="transition-transform group-open:rotate-90 rtl:-scale-x-100 rtl:group-open:rotate-90" />
-              {s.ui.more}
+          <details open={inMore} className="group border-line mt-3 border-t pt-3">
+            <summary className="text-fg-muted hover:bg-surface hover:text-fg flex min-h-10 cursor-pointer list-none items-center gap-3 rounded-[var(--radius-control)] px-3 text-sm font-medium transition-colors pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
+              <span className="shrink-0">
+                <MenuIcon size={20} />
+              </span>
+              <span className="min-w-0 flex-1 truncate">{s.ui.more}</span>
+              <ChevronIcon size={16} className="text-fg-subtle shrink-0 transition-transform group-open:rotate-90 rtl:-scale-x-100 rtl:group-open:rotate-90" />
             </summary>
-            <ul className="mt-1 space-y-0.5">{more.map(link)}</ul>
+            <ul className="mt-1 space-y-1">{more.map(link)}</ul>
           </details>
         )
       ) : null}
@@ -189,9 +193,9 @@ function TopBar({ permissions, counts, user }: { permissions: ReadonlySet<string
         <Wordmark className="h-6" />
       </Link>
       <Breadcrumbs />
-      <div className="ms-auto flex items-center gap-1.5">
-        {/* Interface language, always in sight from tablet width (phones: account menu). */}
-        <AdminLangSwitcher current={lang} label={s.ui.language} className="me-1 hidden sm:block" />
+      <div className="ms-auto flex items-center gap-2">
+        {/* Interface language in sight on desktop; phones and tablets have it in the account menu. */}
+        <AdminLangSwitcher current={lang} label={s.ui.language} className="hidden lg:block" />
         <form action="/admin/search" method="get" role="search" className="relative hidden md:block">
           <label htmlFor="admin-search" className="sr-only">
             {s.ui.search}
@@ -215,7 +219,7 @@ function TopBar({ permissions, counts, user }: { permissions: ReadonlySet<string
           <Popover
             label={s.ui.quickCreateLabel}
             summary={
-              <span className="bg-primary text-on-primary hover:bg-primary-hover inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-[0.8125rem] font-medium sm:px-3 pointer-coarse:h-11">
+              <span className="bg-primary text-on-primary hover:bg-primary-hover inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--radius-control)] text-[0.8125rem] font-medium max-sm:w-9 sm:px-3 pointer-coarse:h-11 max-sm:pointer-coarse:w-11">
                 <PlusIcon size={16} />
                 <span className="max-sm:sr-only">{s.ui.quickCreate}</span>
               </span>
@@ -370,7 +374,8 @@ function MobileBar({ permissions, counts, user }: { permissions: ReadonlySet<str
   useEffect(() => {
     dialog.current?.close();
   }, [pathname]);
-  const tab = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium";
+  const tab = "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors";
+  const label = (text: string) => <span className="max-w-full truncate px-1">{text}</span>;
   return (
     <>
       <nav aria-label={s.ui.menu} className="border-line bg-bg fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
@@ -379,17 +384,22 @@ function MobileBar({ permissions, counts, user }: { permissions: ReadonlySet<str
             const active = e.tabs.some((t) => tabActive(t, pathname));
             return (
               <li key={e.key} className="flex flex-1">
-                <Link href={e.tabs[0].href} aria-current={active ? "page" : undefined} className={cn(tab, active ? "text-primary" : "text-fg-muted")}>
-                  <NavIconGlyph name={e.icon} size={22} />
-                  {s.entries[e.key]}
+                <Link href={e.tabs[0].href} aria-current={active ? "page" : undefined} className={cn(tab, active ? "text-primary" : "text-fg-muted hover:text-fg")}>
+                  {active ? <span aria-hidden="true" className="bg-primary absolute inset-x-1/4 top-0 h-0.5 rounded-b-full" /> : null}
+                  <span className={cn("grid h-7 w-12 place-items-center rounded-full", active && "bg-accent-soft")}>
+                    <NavIconGlyph name={e.icon} size={22} />
+                  </span>
+                  {label(s.entries[e.key])}
                 </Link>
               </li>
             );
           })}
           <li className="flex flex-1">
-            <button type="button" onClick={() => dialog.current?.showModal()} className={cn(tab, "text-fg-muted")} aria-haspopup="dialog">
-              <MenuIcon size={22} />
-              {s.ui.more}
+            <button type="button" onClick={() => dialog.current?.showModal()} className={cn(tab, "text-fg-muted hover:text-fg")} aria-haspopup="dialog">
+              <span className="grid h-7 w-12 place-items-center rounded-full">
+                <MenuIcon size={22} />
+              </span>
+              {label(s.ui.more)}
             </button>
           </li>
         </ul>
@@ -400,25 +410,51 @@ function MobileBar({ permissions, counts, user }: { permissions: ReadonlySet<str
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        className="bg-bg text-fg m-0 ms-auto h-dvh max-h-dvh w-[min(22rem,100vw)] max-w-none p-0 backdrop:bg-black/30 lg:hidden"
+        // Full width on phones (no sliver of page), a side sheet from tablet width.
+        className="bg-bg text-fg m-0 ms-auto h-dvh max-h-dvh w-full max-w-none p-0 backdrop:bg-black/40 sm:w-[22rem] sm:border-s sm:border-line lg:hidden"
       >
         <div className="flex h-full flex-col">
-          <div className="border-line flex h-14 shrink-0 items-center justify-between border-b px-4">
-            <span className="min-w-0">
-              <span dir="auto" className="block truncate text-sm font-medium">{user.name}</span>
-              <span className="text-fg-muted block text-xs">{user.role}</span>
-            </span>
+          <div className="border-line flex h-14 shrink-0 items-center justify-between gap-3 border-b ps-4 pe-2">
+            <Wordmark className="h-7" />
             <button type="button" onClick={close} aria-label={s.ui.close} className="hover:bg-surface-strong inline-flex size-11 items-center justify-center rounded-[var(--radius-control)]">
               <CloseIcon />
             </button>
           </div>
-          <div className="border-line flex items-center justify-between gap-3 border-b px-4 py-2.5">
-            <span className="text-fg-muted text-xs">{s.ui.language}</span>
+          <div className="border-line flex items-center gap-3 border-b px-4 py-3">
+            <span aria-hidden="true" className="bg-surface-strong text-fg grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold">
+              {user.initials}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span dir="auto" className="block truncate text-sm font-medium">{user.name}</span>
+              <span className="text-fg-muted block truncate text-xs">{user.role}</span>
+            </span>
             <AdminLangSwitcher current={lang} label={s.ui.language} />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
-            <SidebarNav permissions={permissions} counts={counts} onNavigate={close} />
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+            <SidebarNav permissions={permissions} counts={counts} flat onNavigate={close} />
           </div>
+          <ul className="border-line shrink-0 border-t px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            <li>
+              <Link href="/admin/guide" onClick={close} className="text-fg-muted hover:bg-surface hover:text-fg flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 text-sm font-medium">
+                <GuideIcon size={20} />
+                {s.ui.guide}
+              </Link>
+            </li>
+            <li>
+              <a href="/fr" target="_blank" rel="noopener" className="text-fg-muted hover:bg-surface hover:text-fg flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 text-sm font-medium">
+                <ExternalIcon size={20} />
+                {s.ui.viewSite}
+              </a>
+            </li>
+            <li>
+              <form action={signOut}>
+                <button type="submit" className="text-danger hover:bg-surface flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-control)] px-3 text-start text-sm font-medium">
+                  <LogoutIcon size={20} />
+                  {s.ui.signOut}
+                </button>
+              </form>
+            </li>
+          </ul>
         </div>
       </dialog>
     </>

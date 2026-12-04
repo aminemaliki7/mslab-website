@@ -82,7 +82,7 @@ export function loadGoogleTagManager(id: string) {
   // gtag() must push the `arguments` object itself, not an array (Consent Mode requirement).
   // Declared parameters document the call shape; only `arguments` is pushed.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  function gtag(command: string, action: string, params: Record<string, string>) {
+  function gtag(command: string, action: string | Date, params?: Record<string, string>) {
     // eslint-disable-next-line prefer-rest-params
     dataLayer.push(arguments);
   }
@@ -92,6 +92,9 @@ export function loadGoogleTagManager(id: string) {
     ad_user_data: "denied",
     ad_personalization: "denied",
   });
+  // The id may be a Google tag (GA4 inside, e.g. GTM-MDTX63Q6) or a full GTM container: Google's
+  // own snippet for a Google tag sends gtag("js"); a GTM container needs the gtm.js start event.
+  gtag("js", new Date());
   dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
   const script = document.createElement("script");
   script.async = true;

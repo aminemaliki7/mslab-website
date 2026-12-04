@@ -70,7 +70,7 @@ The **application is technically ready** (features complete, 233 automated tests
 | Runbook: setup, release, rollback, key rotation | ✅ `DEPLOYMENT_RUNBOOK.md` |
 | Error monitoring beyond Vercel logs | ⏭ optional (e.g. Sentry) — not added to avoid an unrequested dependency/vendor |
 | Data retention / purge job (Loi 09-08) | ⏭ blocked on MSLAB's retention decision |
-| Analytics (consent-aware) | ✅ GTM `GTM-NZGP5ZDF` loads only after opt-in (ADR-024) |
+| Analytics (consent-aware) | ✅ Google tag `GTM-MDTX63Q6` (GA4 `G-4TKB8Q1P4C`) loads only after opt-in (ADR-024) |
 | Password-reset page for admins | ⏭ reset via Supabase dashboard for now |
 
 ## 6. Supabase Free plan (ADR-020)

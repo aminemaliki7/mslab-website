@@ -28,7 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const LOGO_INTRO_SCRIPT =
   "try{if(!sessionStorage.getItem('mslab-intro')){sessionStorage.setItem('mslab-intro','1');document.documentElement.classList.add('logo-intro')}}catch(e){}";
-const GTM_ID = "GTM-NZGP5ZDF";
+// Google tag for GA4 property G-4TKB8Q1P4C (replaces the empty GTM-NZGP5ZDF container, 2026-12-04).
+const GTM_ID = "GTM-MDTX63Q6";
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",

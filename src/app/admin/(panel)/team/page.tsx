@@ -1,6 +1,6 @@
 import { ActionButton } from "@/components/admin/admin-form";
 import { AssignRoleForm, AttachStaffForm } from "@/components/admin/business/forms";
-import { AdminPageHeader, Fold, Notice, Panel, Table, Td } from "@/components/admin/ui";
+import { AdminPageHeader, Fold, Notice, Panel } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { format } from "@/i18n/format";
 import { businessTitle, getBusinessT } from "@/features/business/lang";
@@ -30,19 +30,24 @@ export default async function TeamPage() {
       <AdminPageHeader title={t.title} description={t.description} />
       {error ? <Notice tone="danger">{b.common.loadError}</Notice> : null}
 
-      <Table head={[t.colMember, t.colRoles, t.colStatus]}>
+      {/* One card per member, side by side on one line (scrolls sideways if the team outgrows it). */}
+      <ul className="grid gap-4 md:auto-cols-[minmax(15rem,1fr)] md:grid-flow-col md:overflow-x-auto md:pb-1">
         {staff.map((m) => {
           const mine = assignments.filter((a) => a.staff_id === m.id).map((a) => roleById.get(a.role_id)).filter((r) => r !== undefined);
           const available = roles.filter((r) => !mine.some((x) => x.id === r.id)).map((r) => ({ value: r.id, label: r.name }));
           return (
-            <tr key={m.id}>
-              <Td>
-                <span className="font-semibold" dir="auto">{m.full_name ?? m.email}</span>
-                {m.id === admin.id ? <span className="text-fg-muted text-xs"> ({t.you})</span> : null}
-                <p className="text-fg-muted text-xs" dir="ltr">{m.email}</p>
-                <p className="text-fg-muted text-xs">{m.kind === "associate" ? t.kindAssociate : t.kindEmployee}</p>
-              </Td>
-              <Td label={t.colRoles}>
+            <li key={m.id} className="border-line bg-bg flex min-w-0 flex-col gap-3 rounded-[var(--radius-card)] border p-4 text-[0.8125rem]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="font-semibold" dir="auto">{m.full_name ?? m.email}</span>
+                  {m.id === admin.id ? <span className="text-fg-muted text-xs"> ({t.you})</span> : null}
+                  <p className="text-fg-muted truncate text-xs" dir="ltr" title={m.email ?? undefined}>{m.email}</p>
+                  <p className="text-fg-muted text-xs">{m.kind === "associate" ? t.kindAssociate : t.kindEmployee}</p>
+                </div>
+                <Badge tone={m.is_active ? "success" : "neutral"}>{m.is_active ? t.active : t.inactive}</Badge>
+              </div>
+              <div className="border-line border-t pt-3">
+                <p className="text-fg-muted mb-2 text-xs">{t.colRoles}</p>
                 <ul className="flex flex-wrap gap-2">
                   {mine.map((r) => (
                     <li key={r.id} className="inline-flex items-center gap-1">
@@ -51,15 +56,12 @@ export default async function TeamPage() {
                     </li>
                   ))}
                 </ul>
-                {canRoles ? <div className="mt-2"><AssignRoleForm staffId={m.id} roles={available} /></div> : null}
-              </Td>
-              <Td label={t.colStatus}>
-                <Badge tone={m.is_active ? "success" : "neutral"}>{m.is_active ? t.active : t.inactive}</Badge>
-              </Td>
-            </tr>
+                {canRoles ? <div className="mt-3"><AssignRoleForm staffId={m.id} roles={available} /></div> : null}
+              </div>
+            </li>
           );
         })}
-      </Table>
+      </ul>
 
       {can("staff.manage") ? (
         <Panel title={t.attachTitle} description={t.attachHint} className="mt-6">

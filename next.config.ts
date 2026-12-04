@@ -9,8 +9,9 @@ const isDev = process.env.NODE_ENV === "development";
 const isProduction = process.env.VERCEL_ENV === "production";
 const supabaseOrigin = supabaseHost ? `https://${supabaseHost}` : "";
 const gtmScriptOrigin = isProduction ? " https://www.googletagmanager.com" : "";
+// Google's documented CSP hosts for GA4 via the Google tag (collection can use any regional host).
 const analyticsOrigins = isProduction
-  ? " https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net"
+  ? " https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net"
   : "";
 
 /**
