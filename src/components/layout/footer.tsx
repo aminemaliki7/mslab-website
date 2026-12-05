@@ -29,8 +29,6 @@ export async function Footer() {
     { href: localizedPath(locale, { route: "contact" }), label: dict.nav.contact },
     { href: quoteFormHref(locale), label: dict.common.requestQuote },
     { href: localizedPath(locale, { route: "track" }), label: dict.footer.tracking },
-    // D11: the shop is reached from the footer only — never from the B2B header.
-    ...(CREATORS_ENABLED ? [{ href: localizedPath(locale, { route: "creators" }), label: dict.creatorShop.nav.label }] : []),
   ];
 
   const legalLinks = orderedLegalDocuments.map((doc) => ({
@@ -138,6 +136,37 @@ export async function Footer() {
           </div>
         ) : null}
       </Container>
+
+      {/* MSLAB Creators (D11): reached from the footer only — never from the B2B header. Its own
+          band so it is easy to find without mixing with the bulk-and-quote links. */}
+      {CREATORS_ENABLED ? (
+        <section aria-labelledby="footer-creators" className="border-t border-white/10">
+          <Container className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <div className="max-w-xl">
+              <h2 id="footer-creators" className="text-base font-semibold text-white">
+                <Link href={localizedPath(locale, { route: "creators" })} className="underline-offset-4 hover:underline">
+                  {dict.creatorShop.nav.label}
+                </Link>
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-white/75">{dict.footer.creators}</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={localizedPath(locale, { route: "shop" })}
+                className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#0E1A2B] hover:bg-white/90"
+              >
+                {dict.creatorShop.cart.emptyCta}
+              </Link>
+              <Link
+                href={localizedPath(locale, { route: "creator-apply" })}
+                className="inline-flex min-h-11 items-center rounded-full border border-white/40 px-5 text-sm font-semibold text-white hover:border-white"
+              >
+                {dict.creatorShop.nav.apply}
+              </Link>
+            </div>
+          </Container>
+        </section>
+      ) : null}
 
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-1 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
