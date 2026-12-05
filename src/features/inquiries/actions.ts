@@ -1,6 +1,6 @@
 "use server";
 
-import { after } from "next/server";
+import { runAfterResponse } from "@/lib/after-response";
 import { getProductsByIds } from "@/features/catalog/queries";
 import { notifyContact, notifyQuote } from "./notifications";
 import { contactSchema, quoteSchema, readQuoteItems, toFieldErrors, type FieldErrors } from "./schema";
@@ -9,7 +9,7 @@ import { insertContactInquiry, insertQuotationRequest } from "./submit";
 
 /**
  * Public form actions (contact + quotation). Pipeline:
- * anti-spam → Zod validation → SECURITY DEFINER RPC (rate limit, idempotency) → after(): emails.
+ * anti-spam → Zod validation → SECURITY DEFINER RPC (rate limit, idempotency) → runAfterResponse(): emails (after() by default, inline with NOTIFY_INLINE=1).
  * Never trusts client-provided names/prices; the database snapshots product names itself.
  */
 
@@ -57,7 +57,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   }
 
   const reference = result.reference;
-  after(() => notifyContact(input, reference));
+  await runAfterResponse(() => notifyContact(input, reference));
   return { status: "success", reference };
 }
 
@@ -124,7 +124,7 @@ export async function submitQuote(_prev: FormState, formData: FormData): Promise
   }
 
   const reference = result.reference;
-  after(async () => {
+  await runAfterResponse(async () => {
     await notifyQuote(input, reference, new Map(products.map((p) => [p.id, p.sku ? `${p.name} (${p.sku})` : p.name])));
   });
   return { status: "success", reference };

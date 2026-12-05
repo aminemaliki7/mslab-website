@@ -59,7 +59,7 @@ function toDetail(row: ServiceRow, locale: Locale): ServiceDetail {
 /** Published services (RLS hides drafts/archived). */
 export async function listServices(locale: Locale, options: { featuredOnly?: boolean } = {}): Promise<ServiceSummary[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(SERVICES_TAG);
 
   let request = createPublicClient().from("services").select(COLUMNS).eq("status", "published");
@@ -71,7 +71,7 @@ export async function listServices(locale: Locale, options: { featuredOnly?: boo
 
 export async function getServiceBySlug(locale: Locale, slug: string): Promise<ServiceDetail | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(SERVICES_TAG);
 
   const column = locale === "fr" ? "slug_fr" : locale === "ar" ? "slug_ar" : "slug_en";

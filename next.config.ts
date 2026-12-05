@@ -48,6 +48,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
+  // Independent hosting (docs/SELF_HOSTING.md): the Docker build sets NEXT_OUTPUT=standalone.
+  // Vercel builds leave it unset and are unchanged.
+  ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

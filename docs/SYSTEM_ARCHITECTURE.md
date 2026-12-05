@@ -96,12 +96,20 @@ WhatsApp: `wa.me` deep links with localized prefilled text; hidden until a verif
 | Data | Mechanism | Invalidation |
 |---|---|---|
 | Dictionaries | static import, server-only | deploy |
-| Catalog lists/details | `'use cache'` + `cacheLife('hours')` + `cacheTag('catalog', 'product:<id>', 'category:<id>')` using cookie-less client | `updateTag` from admin actions |
+| Catalog, services, studio/print-on-demand, site settings | `'use cache'` + `cacheLife('days')` + `cacheTag('catalog', 'product:<id>', 'category:<id>', …)` using cookie-less client | `updateTag` from admin actions (immediate); time-based refresh is only a daily safety net |
 | Search results | `'use cache'` keyed by validated params, short `cacheLife` | `catalog` tag |
 | Admin data | uncached, session-bound client, behind `<Suspense>` | n/a |
 | Inquiry submit | Server Action (no cache) | n/a |
 
 Rule: anything reading `cookies()`/`headers()` stays out of `'use cache'` and inside `<Suspense>`.
+
+Why `days`, not `hours` (2026-11-28, Vercel Hobby suspended for Fluid Active CPU): the shortest
+`cacheLife` in a page sets its static-shell revalidation, and on serverless the in-memory `'use cache'`
+entries do not survive between instances, so every hourly revalidation re-ran the queries and re-rendered
+each of the ~250 localized pages. Every admin action that changes public content already calls
+`updateTag`, so a longer lifetime does not delay admin edits. Changes made directly in the database
+(SQL editor, migrations) appear within a day or on the next deploy. Do not shorten it back without a reason
+the admin invalidation cannot cover.
 
 ## 4. Error handling & loading
 - Expected errors → typed action results rendered in UI.

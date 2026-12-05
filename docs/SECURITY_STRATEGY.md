@@ -83,7 +83,7 @@ Every arrow into Supabase is subject to RLS or a hardened definer function; noth
 
 ## 5. Anti-spam for public forms
 
-_Implemented in M5_ (`features/inquiries/actions.ts`): honeypot field `website` and min fill time (3 s, set client-side as `startedAt`; absent without JS) → **silent drop** with a generic success; Zod validation (`schema.ts`, unit-tested); per-IP-hash rate limit + idempotent `submissionId` inside the RPCs; RPCs callable only with the server key. The client IP is read from `x-forwarded-for` / `x-real-ip`, which is trustworthy on Vercel (set by the platform) but spoofable when self-hosted without a proxy — revisit if hosting changes. Notification outcomes are written back through `record_submission_notification` (same key guard).
+_Implemented in M5_ (`features/inquiries/actions.ts`): honeypot field `website` and min fill time (3 s, set client-side as `startedAt`; absent without JS) → **silent drop** with a generic success; Zod validation (`schema.ts`, unit-tested); per-IP-hash rate limit + idempotent `submissionId` inside the RPCs; RPCs callable only with the server key. The client IP is read from `x-forwarded-for` / `x-real-ip`, which is trustworthy on Vercel (set by the platform) but spoofable when self-hosted. Since 2026-11-28 the choice lives in `features/inquiries/client-ip.ts`: unset `TRUSTED_PROXY_HOPS` keeps the Vercel behaviour (first entry); behind your own proxy, set it to the number of trusted appending proxies (`docs/SELF_HOSTING.md` §3). Notification outcomes are written back through `record_submission_notification` (same key guard).
 
 1. Honeypot field (visually hidden, `tabindex=-1`, `autocomplete=off`).
 2. Signed render timestamp (HMAC with server secret) — reject submissions faster than 3 s or older than 24 h.

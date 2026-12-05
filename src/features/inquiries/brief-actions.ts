@@ -1,6 +1,6 @@
 "use server";
 
-import { after } from "next/server";
+import { runAfterResponse } from "@/lib/after-response";
 import { getServerEnv } from "@/lib/server-env";
 import { createPublicClient } from "@/lib/supabase/public";
 import { briefSchema } from "./brief";
@@ -20,7 +20,7 @@ const TEXT_FIELDS = ["message", "fullName", "email", "phone", "companyName", "pr
 /**
  * Quote request sent as a requirements file: anti-spam → Zod → submit_brief_request RPC (which
  * attaches only the requirements files uploaded with this ticket and refuses a request without
- * one) → after(): e-mails. Same guards as the other request actions.
+ * one) → runAfterResponse(): e-mails. Same guards as the other request actions.
  */
 export async function submitBriefRequest(_prev: BriefRequestState, formData: FormData): Promise<BriefRequestState> {
   if (looksLikeSpam(formData)) return { status: "success", reference: null };
@@ -71,6 +71,6 @@ export async function submitBriefRequest(_prev: BriefRequestState, formData: For
     return { status: "error", fieldErrors: {}, formError, values };
   }
 
-  after(() => notifyBriefRequest({ ...input, fileCount: input.files.length }, reference));
+  await runAfterResponse(() => notifyBriefRequest({ ...input, fileCount: input.files.length }, reference));
   return { status: "success", reference };
 }

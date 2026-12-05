@@ -1,0 +1,21 @@
+# Never send secrets or local state into the image build context.
+.env
+.env.*
+!.env.example
+.git
+.github
+.next
+.vercel
+.claude
+node_modules
+playwright-report
+test-results
+tests
+design
+docs
+supabase
+scripts
+*.log
+*.tsbuildinfo
+Dockerfile
+.dockerignore

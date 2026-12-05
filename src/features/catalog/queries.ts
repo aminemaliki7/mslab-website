@@ -139,7 +139,7 @@ function parseSpecs(value: unknown, locale: Locale): ProductSpec[] {
 /** Published categories (RLS hides unpublished), ordered for navigation. */
 export async function listCategories(locale: Locale): Promise<CategorySummary[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CATALOG_TAG);
 
   const { data, error } = await createPublicClient()
@@ -153,7 +153,7 @@ export async function listCategories(locale: Locale): Promise<CategorySummary[]>
 
 export async function getCategoryBySlug(locale: Locale, slug: string): Promise<CategorySummary | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CATALOG_TAG);
 
   const column = locale === "fr" ? "slug_fr" : locale === "ar" ? "slug_ar" : "slug_en";
@@ -183,7 +183,7 @@ export type ProductListResult = { items: ProductSummary[]; total: number; page: 
 /** Published products with optional category filter, text search and pagination. */
 export async function listProducts({ locale, categoryIds, query, offerType, sort, page = 1 }: ProductListParams): Promise<ProductListResult> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CATALOG_TAG);
 
   const safePage = Math.max(1, Math.floor(page));
@@ -227,7 +227,7 @@ export async function listProducts({ locale, categoryIds, query, offerType, sort
 
 export async function listFeaturedProducts(locale: Locale, limit = 8): Promise<ProductSummary[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CATALOG_TAG);
 
   const { data, error } = await createPublicClient()
@@ -243,7 +243,7 @@ export async function listFeaturedProducts(locale: Locale, limit = 8): Promise<P
 
 export async function getProductBySlug(locale: Locale, slug: string): Promise<ProductDetail | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CATALOG_TAG);
 
   const columns =
@@ -280,7 +280,7 @@ export async function getProductBySlug(locale: Locale, slug: string): Promise<Pr
 /** Other published products from the same category. */
 export async function listRelatedProducts(locale: Locale, productId: string, categoryId: string | null, limit = 4) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CATALOG_TAG);
 
   if (!categoryId) return [];
@@ -299,7 +299,7 @@ export async function listRelatedProducts(locale: Locale, productId: string, cat
 /** Published products by id (quote page prefill, quote list validation, notification emails). */
 export async function getProductsByIds(locale: Locale, ids: string[]): Promise<ProductSummary[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CATALOG_TAG);
 
   const unique = [...new Set(ids)].slice(0, 50);
@@ -322,7 +322,7 @@ export type SitemapEntity = {
 /** Every published category/product/service with its per-locale slugs (sitemap.xml). */
 export async function listSitemapEntities(): Promise<SitemapEntity[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(CATALOG_TAG, "services");
 
   const db = createPublicClient();

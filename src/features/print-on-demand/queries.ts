@@ -34,7 +34,7 @@ function localized<T extends Record<string, unknown>>(row: T, base: string, loca
 /** Active materials and finishes offered in the request form (managed in /admin/print-on-demand). */
 export async function listProductionOptions(locale: Locale): Promise<ProductionOption[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(PRODUCTION_OPTIONS_TAG);
   const { data, error } = await createPublicClient()
     .from("production_options")
@@ -49,7 +49,7 @@ export async function listProductionOptions(locale: Locale): Promise<ProductionO
 /** Published portfolio items (gallery of products MSLAB has made). */
 export async function listPortfolio(locale: Locale): Promise<PortfolioItem[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(PORTFOLIO_TAG);
   const { data, error } = await createPublicClient()
     .from("portfolio_items")
@@ -70,7 +70,7 @@ export async function listPortfolio(locale: Locale): Promise<PortfolioItem[]> {
 /** Products shown in the mockup studio, in admin order (all off → the studio is hidden). */
 export async function listMockupProducts(): Promise<MockupKey[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(MOCKUPS_TAG);
   const { data, error } = await createPublicClient()
     .from("mockup_products")
@@ -116,9 +116,9 @@ export async function getStudioConfig(locale: Locale): Promise<Partial<Record<St
     db.from("studio_views").select("*").eq("is_active", true).order("sort_order"),
     db.from("studio_options").select("id, product_key, kind, name_fr, name_ar, name_en, hex").eq("is_active", true).order("sort_order").order("name_fr"),
   ]);
-  // Hours in both cases: a short cache would make the page dynamic. Saving the configuration in
+  // Days in both cases: a short cache would make the page dynamic. Saving the configuration in
   // the admin calls updateTag(STUDIO_TAG), so new data shows immediately anyway.
-  cacheLife("hours");
+  cacheLife("days");
   if (products.error || views.error || options.error) {
     // PGRST205 = tables missing: migration 20261118150000 not applied yet → placeholders.
     console.warn("[studio] configuration unavailable", products.error?.code ?? views.error?.code ?? options.error?.code);

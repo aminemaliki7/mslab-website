@@ -8,7 +8,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import type { ContactInput, QuoteInput } from "./schema";
 
 /**
- * Notification emails, run with after() once the submission is stored.
+ * Notification emails, run through runAfterResponse() (lib/after-response.ts) once the submission is stored.
  * Internal email (French, for MSLAB staff) + acknowledgment to the customer in their locale.
  * The outcome is written back to the row so admins can see unsent notifications.
  */

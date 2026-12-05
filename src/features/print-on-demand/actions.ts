@@ -1,6 +1,6 @@
 "use server";
 
-import { after } from "next/server";
+import { runAfterResponse } from "@/lib/after-response";
 import { clientIpHash, echo, field, looksLikeSpam, submissionId } from "@/features/inquiries/form-guards";
 import { notifyCustomRequest } from "@/features/inquiries/notifications";
 import { toFieldErrors, type FieldErrors } from "@/features/inquiries/schema";
@@ -15,7 +15,7 @@ import { customRequestSchema, trackingSchema } from "./schema";
  * 1. requestUploadTicket: rate-limited ticket; the browser then uploads files straight to the
  *    private `custom-uploads` bucket under "<ticket>/…" (Storage policy checks the ticket).
  * 2. submitCustomRequest: anti-spam → Zod → submit_custom_request RPC (attaches the ticket's
- *    files, snapshots option names) → after(): e-mails.
+ *    files, snapshots option names) → runAfterResponse(): e-mails.
  * 3. trackRequest: reference + e-mail → status timeline (rate-limited RPC).
  */
 
@@ -124,7 +124,7 @@ export async function submitCustomRequest(_prev: CustomRequestState, formData: F
   }
 
   const dims = [input.width, input.height, input.depth].filter((v) => v !== null);
-  after(() =>
+  await runAfterResponse(() =>
     notifyCustomRequest(
       {
         ...input,

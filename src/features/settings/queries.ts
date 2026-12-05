@@ -112,7 +112,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     return EMPTY_SETTINGS;
   }
 
-  cacheLife("hours");
+  cacheLife("days");
   const row = data as unknown as Record<string, unknown>;
   return {
     companyName: data.company_name,

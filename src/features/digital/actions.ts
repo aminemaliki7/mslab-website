@@ -1,6 +1,6 @@
 "use server";
 
-import { after } from "next/server";
+import { runAfterResponse } from "@/lib/after-response";
 import { clientIpHash, echo, field, looksLikeSpam, submissionId } from "@/features/inquiries/form-guards";
 import { notifyDigitalRequest } from "@/features/inquiries/notifications";
 import { toFieldErrors, type FieldErrors } from "@/features/inquiries/schema";
@@ -10,7 +10,7 @@ import { digitalRequestSchema } from "./schema";
 
 /**
  * Digital Solutions quote request: anti-spam → Zod → submit_digital_request RPC (stores a
- * quotation_request of kind 'digital' + its details) → after(): e-mails. Same reference format
+ * quotation_request of kind 'digital' + its details) → runAfterResponse(): e-mails. Same reference format
  * (MSQ-…), admin inbox and order tracking as the other requests.
  */
 
@@ -69,6 +69,6 @@ export async function submitDigitalRequest(_prev: DigitalRequestState, formData:
     return { status: "error", fieldErrors: {}, formError: error?.message.includes("rate_limited") ? "rate_limited" : "server_error", values };
   }
 
-  after(() => notifyDigitalRequest(input, reference));
+  await runAfterResponse(() => notifyDigitalRequest(input, reference));
   return { status: "success", reference };
 }

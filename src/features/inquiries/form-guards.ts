@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { hashIp } from "./submit";
+import { pickClientIp } from "./client-ip";
 
 /** Shared anti-spam and FormData helpers for public form actions. */
 
@@ -25,7 +26,7 @@ export function looksLikeSpam(formData: FormData): boolean {
 
 export async function clientIpHash(): Promise<string | null> {
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip")?.trim() || null;
+  const ip = pickClientIp(h.get("x-forwarded-for"), h.get("x-real-ip"), process.env.TRUSTED_PROXY_HOPS);
   return hashIp(ip);
 }
 
