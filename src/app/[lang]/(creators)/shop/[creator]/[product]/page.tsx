@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/content/json-ld";
 import { AddToCart } from "@/components/creators/shop/add-to-cart";
 import { ShopProductVisual } from "@/components/creators/shop/product-visual";
 import { TextLink } from "@/components/creators/shop/edition";
-import { SHOP_DEMO, ShopFrame } from "@/components/creators/shop/shop-frame";
+import { ShopFrame } from "@/components/creators/shop/shop-frame";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Container, Section } from "@/components/ui/layout";
 import { CREATORS_ENABLED } from "@/config/features";
@@ -71,10 +72,12 @@ export default async function CreatorProductPage({ params }: Params) {
   const url = `${siteUrl}${localizedPath(locale, { route: "creator-product", creator: product.creator.slug, product: product.slug })}`;
   const prices = product.variants.flatMap((v) => (v.price !== null ? [v.price] : []));
   const image = mainImage(product.mockups);
+  // The design alone (a public preview MSLAB adds when publishing; never the print file).
+  const designAlone = product.mockups.find((m) => m.view === "design");
 
   return (
     <ShopFrame locale={locale} t={t}>
-      {/* Offers only with a real published price — never in the local demo (fictional prices). */}
+      {/* Offers only with a real published price. */}
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -84,7 +87,7 @@ export default async function CreatorProductPage({ params }: Params) {
           brand: { "@type": "Brand", name: product.creator.name },
           url,
           ...(image ? { image: image.url } : {}),
-          ...(!SHOP_DEMO && prices.length > 0
+          ...(prices.length > 0
             ? {
                 offers: {
                   "@type": "AggregateOffer",
@@ -122,23 +125,33 @@ export default async function CreatorProductPage({ params }: Params) {
                 priority
               />
               {/* No approved mockup yet: the main picture is an illustrative photo of the product type
-                  (config/creator-photos.ts); the creator's own design is drawn below it. */}
-              {product.mockups.length === 0 ? (
-                <>
-                  <p className="text-ink-900/60 mt-2 text-xs">{p.photoNote}</p>
-                  <figure className="mt-4 grid grid-cols-[7rem_1fr] items-center gap-4 sm:grid-cols-[9rem_1fr]">
-                    <ShopProductVisual
-                      productKey={product.productKey}
-                      mockups={product.mockups}
-                      preview={product.preview}
-                      label=""
-                      source="preview"
-                      frame="portrait"
-                      sizes="144px"
-                    />
-                    <figcaption className="text-ink-900/70 text-sm">{p.previewNote}</figcaption>
-                  </figure>
-                </>
+                  (config/creator-photos.ts); the creator's own design is drawn below it when it has
+                  text layers to draw (image-only designs wait for their mockup). */}
+              {product.mockups.length === 0 ? <p className="text-ink-900/60 mt-2 text-xs">{p.photoNote}</p> : null}
+              {product.mockups.length === 0 && product.preview.length > 0 ? (
+                <figure className="mt-4 grid grid-cols-[7rem_1fr] items-center gap-4 sm:grid-cols-[9rem_1fr]">
+                  <ShopProductVisual
+                    productKey={product.productKey}
+                    mockups={product.mockups}
+                    preview={product.preview}
+                    label=""
+                    source="preview"
+                    frame="portrait"
+                    sizes="144px"
+                  />
+                  <figcaption className="text-ink-900/70 text-sm">{p.previewNote}</figcaption>
+                </figure>
+              ) : null}
+              {designAlone ? (
+                <figure className="mt-4 grid grid-cols-[9rem_1fr] items-center gap-4 sm:grid-cols-[12rem_1fr]">
+                  <div className="border-ink-900/15 relative aspect-square overflow-hidden border bg-white">
+                    <Image src={catalogImageUrl(designAlone.path)} alt={format(p.designAlt, { title })} fill sizes="192px" className="object-contain p-3" />
+                  </div>
+                  <figcaption>
+                    <span className="text-ink-900 block text-sm">{p.designTitle}</span>
+                    <span className="text-ink-900/70 mt-1 block text-sm">{p.designNote}</span>
+                  </figcaption>
+                </figure>
               ) : null}
             </div>
 

@@ -1500,7 +1500,7 @@
       "signInTitle": "Creator sign-in",
       "workspaceTitle": "Creator workspace",
       "termsTitle": "Creator programme terms",
-      "studioTitle": "Creator studio"
+      "studioTitle": "My designs"
     },
     "apply": {
       "processTitle": "From file to product",
@@ -1679,7 +1679,7 @@
       "signOut": "Sign out",
       "nav": {
         "home": "Home",
-        "studio": "Studio",
+        "studio": "My designs",
         "terms": "Terms"
       },
       "states": {
@@ -1702,7 +1702,7 @@
       },
       "reason": "Reason: {reason}",
       "nextTitle": "What comes next",
-      "nextBody": "Product creation, sales and commission tracking arrive in the next versions of your workspace.",
+      "nextBody": "Send your designs from “My designs”: MSLAB puts them on the products you chose and publishes them in your shop. Sales and commission tracking come next.",
       "profileTitle": "Your profile",
       "profileLead": "This information will appear on your future MSLAB store.",
       "displayName": "Display name",
@@ -1717,8 +1717,52 @@
       }
     },
     "studio": {
-      "title": "Creator studio",
-      "lead": "The product creation studio opens in the next version of your workspace."
+      "title": "My designs",
+      "lead": "Send your designs: MSLAB puts them on the products you choose, takes the photos and publishes them in your shop. Each design gets its own share link.",
+      "newTitle": "Send a design",
+      "titleLabel": "Design name",
+      "titleHint": "It is also used for the address of the design page.",
+      "description": "Description",
+      "file": "Design file",
+      "fileHint": "Ideally a PNG with a transparent background, at least 3000 px wide. JPEG, WebP, SVG and PDF accepted, 15 MB maximum.",
+      "products": "On which products?",
+      "productsHint": "Choose one or more products. MSLAB takes care of placement, sizes and photos.",
+      "colors": "Colours you want",
+      "colorsHint": "Leave empty to let MSLAB choose.",
+      "colorsNone": "MSLAB will suggest the colours.",
+      "rights": "I confirm I created this design or have the right to use it, and that it uses no third-party trademark or protected work.",
+      "submit": "Send the design",
+      "sending": "Sending…",
+      "sent": "“{title}” has been sent. MSLAB reviews it and answers here.",
+      "sentLink": "This design's share link:",
+      "listTitle": "Your designs",
+      "empty": "You have not sent a design yet.",
+      "sentOn": "Sent on {date}",
+      "link": "Design link",
+      "linkHint": "It opens the design page as soon as a product is published, and your shop until then.",
+      "waiting": "Being prepared by MSLAB",
+      "viewProduct": "View product",
+      "viewDesign": "View the design page",
+      "reason": "Reason: {reason}",
+      "statuses": {
+        "submitted": "Sent",
+        "under_review": "Under review",
+        "approved": "Accepted",
+        "rejected": "Declined"
+      },
+      "errors": {
+        "file_required": "Choose the design file.",
+        "file_too_large": "File too large (15 MB maximum).",
+        "file_type": "Unsupported format: PNG, JPEG, WebP, SVG or PDF.",
+        "products_required": "Choose at least one product.",
+        "invalid_color": "A colour is no longer offered. Reload the page.",
+        "rights_required": "Confirm you have the right to use this design.",
+        "too_short": "At least 2 characters.",
+        "too_long": "Text too long.",
+        "not_allowed": "Your account cannot do this.",
+        "server_error": "Sending failed. Please try again.",
+        "rate_limited": "Too many designs sent today. Try again tomorrow."
+      }
     },
     "errors": {
       "no_work": "Add at least one link to your social accounts or your work.",
@@ -1755,6 +1799,7 @@
       "shopDescription": "Buy the creations of MSLAB creators: T-shirts, hoodies, tote bags and mugs, made and delivered by MSLAB. Cash on delivery.",
       "creatorDescription": "Designs by {name}, made and delivered by MSLAB.",
       "productDescription": "{title} by {creator}, made and delivered by MSLAB.",
+      "designDescription": "{title}, a design by {creator}, printed and delivered by MSLAB.",
       "cartTitle": "Cart",
       "checkoutTitle": "Checkout"
     },
@@ -1766,7 +1811,6 @@
       "cartCount": "Cart, items: {count}",
       "apply": "Become a creator"
     },
-    "demo": "Local demo: fictional creators, products and prices. No order is recorded.",
     "currency": "MAD",
     "price": "MAD {amount}",
     "landing": {
@@ -1825,6 +1869,11 @@
       "empty": "This creator has not published a design yet.",
       "linksTitle": "Find {name}"
     },
+    "design": {
+      "eyebrow": "Design",
+      "by": "by {name}",
+      "productsTitle": "Available on"
+    },
     "card": {
       "by": "by {name}",
       "from": "From {price}",
@@ -1848,6 +1897,9 @@
       "deliveryBody": "Cash on delivery. Delivery fees and times are shown before you confirm the order.",
       "photoNote": "Illustrative photo of the product.",
       "previewNote": "Preview of the design on the product.",
+      "designTitle": "The design",
+      "designNote": "The design alone, as it is printed on the product.",
+      "designAlt": "“{title}” design alone",
       "creatorTitle": "The creator",
       "creatorLink": "See {name}'s shop"
     },
@@ -1889,8 +1941,9 @@
       "consent": "I agree that MSLAB uses this information to process and deliver my order.",
       "privacyLink": "Privacy policy",
       "submit": "Confirm the order",
-      "notOpenTitle": "Order not sent",
-      "notOpen": "Online ordering is not open yet. Your details are valid but were not recorded.",
+      "sentTitle": "Order received",
+      "sent": "Thank you! Your order {number} has been received.",
+      "sentNext": "MSLAB will call the number you gave to confirm it before production. You pay cash on delivery.",
       "emptyCart": "Your cart is empty.",
       "backToCart": "Edit the cart",
       "errors": {
@@ -1900,7 +1953,8 @@
         "consent": "Your consent is needed to process the order.",
         "cart": "Your cart has changed: check it before confirming.",
         "form": "Check the highlighted fields.",
-        "server": "The order could not be checked. Try again."
+        "server": "The order could not be checked. Try again.",
+        "rateLimited": "Too many orders sent from this connection. Try again in an hour."
       }
     },
     "workspace": {
@@ -1914,7 +1968,7 @@
       "copied": "Link copied.",
       "clicks": "Visits in 30 days: {recent} · total: {total}",
       "productsTitle": "Your products",
-      "productsEmpty": "Product creation comes with the creator Studio.",
+      "productsEmpty": "Your products will appear here as soon as MSLAB publishes one of your designs.",
       "view": "View page",
       "statuses": {
         "draft": "Draft",

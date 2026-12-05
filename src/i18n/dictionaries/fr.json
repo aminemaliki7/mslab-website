@@ -1500,7 +1500,7 @@
       "signInTitle": "Connexion créateur",
       "workspaceTitle": "Espace créateur",
       "termsTitle": "Conditions du programme créateurs",
-      "studioTitle": "Studio créateur"
+      "studioTitle": "Mes designs"
     },
     "apply": {
       "processTitle": "Du fichier au produit",
@@ -1679,7 +1679,7 @@
       "signOut": "Se déconnecter",
       "nav": {
         "home": "Accueil",
-        "studio": "Studio",
+        "studio": "Mes designs",
         "terms": "Conditions"
       },
       "states": {
@@ -1702,7 +1702,7 @@
       },
       "reason": "Motif : {reason}",
       "nextTitle": "Prochaines étapes",
-      "nextBody": "La création de produits, le suivi des ventes et des commissions arrivent dans les prochaines versions de votre espace.",
+      "nextBody": "Envoyez vos designs depuis « Mes designs » : MSLAB les place sur les produits choisis et les publie dans votre boutique. Le suivi des ventes et des commissions arrivera ensuite.",
       "profileTitle": "Votre profil",
       "profileLead": "Ces informations apparaîtront sur votre future boutique MSLAB.",
       "displayName": "Nom affiché",
@@ -1717,8 +1717,52 @@
       }
     },
     "studio": {
-      "title": "Studio créateur",
-      "lead": "Le studio de création de produits ouvrira dans la prochaine version de votre espace."
+      "title": "Mes designs",
+      "lead": "Envoyez vos designs : MSLAB les place sur les produits que vous choisissez, réalise les photos et les publie dans votre boutique. Chaque design a son propre lien de partage.",
+      "newTitle": "Envoyer un design",
+      "titleLabel": "Nom du design",
+      "titleHint": "Il sert aussi d'adresse à la page du design.",
+      "description": "Description",
+      "file": "Fichier du design",
+      "fileHint": "De préférence un PNG à fond transparent d'au moins 3000 px de large. JPEG, WebP, SVG et PDF acceptés, 15 Mo maximum.",
+      "products": "Sur quels produits ?",
+      "productsHint": "Choisissez un ou plusieurs produits. MSLAB s'occupe du placement, des tailles et des photos.",
+      "colors": "Couleurs souhaitées",
+      "colorsHint": "Laissez vide pour laisser MSLAB choisir.",
+      "colorsNone": "MSLAB proposera les couleurs.",
+      "rights": "Je confirme être l'auteur de ce design ou avoir le droit de l'utiliser, et qu'il ne reprend ni marque ni œuvre protégée d'un tiers.",
+      "submit": "Envoyer le design",
+      "sending": "Envoi…",
+      "sent": "« {title} » est envoyé. MSLAB l'examine et vous répond ici.",
+      "sentLink": "Le lien de partage de ce design :",
+      "listTitle": "Vos designs",
+      "empty": "Vous n'avez pas encore envoyé de design.",
+      "sentOn": "Envoyé le {date}",
+      "link": "Lien du design",
+      "linkHint": "Il ouvre la page du design dès qu'un produit est publié, et votre boutique en attendant.",
+      "waiting": "En préparation chez MSLAB",
+      "viewProduct": "Voir le produit",
+      "viewDesign": "Voir la page du design",
+      "reason": "Motif : {reason}",
+      "statuses": {
+        "submitted": "Envoyé",
+        "under_review": "En examen",
+        "approved": "Accepté",
+        "rejected": "Refusé"
+      },
+      "errors": {
+        "file_required": "Choisissez le fichier du design.",
+        "file_too_large": "Fichier trop lourd (15 Mo maximum).",
+        "file_type": "Format non pris en charge : PNG, JPEG, WebP, SVG ou PDF.",
+        "products_required": "Choisissez au moins un produit.",
+        "invalid_color": "Une couleur n'est plus proposée. Rechargez la page.",
+        "rights_required": "Confirmez que vous avez le droit d'utiliser ce design.",
+        "too_short": "2 caractères minimum.",
+        "too_long": "Texte trop long.",
+        "not_allowed": "Votre compte n'a pas accès à cette action.",
+        "server_error": "L'envoi a échoué. Réessayez.",
+        "rate_limited": "Trop d'envois aujourd'hui. Réessayez demain."
+      }
     },
     "errors": {
       "no_work": "Ajoutez au moins un lien vers vos réseaux ou votre travail.",
@@ -1755,6 +1799,7 @@
       "shopDescription": "Achetez les créations des créateurs MSLAB : t-shirts, sweats à capuche, tote bags et mugs, fabriqués et livrés par MSLAB. Paiement à la livraison.",
       "creatorDescription": "Les créations de {name}, fabriquées et livrées par MSLAB.",
       "productDescription": "{title} par {creator}, fabriqué et livré par MSLAB.",
+      "designDescription": "{title}, un design de {creator}, imprimé et livré par MSLAB.",
       "cartTitle": "Panier",
       "checkoutTitle": "Commande"
     },
@@ -1766,7 +1811,6 @@
       "cartCount": "Panier, articles : {count}",
       "apply": "Devenir créateur"
     },
-    "demo": "Démonstration locale : créateurs, produits et prix fictifs. Aucune commande n'est enregistrée.",
     "currency": "DH",
     "price": "{amount} DH",
     "landing": {
@@ -1825,6 +1869,11 @@
       "empty": "Ce créateur n'a pas encore publié de création.",
       "linksTitle": "Retrouvez {name}"
     },
+    "design": {
+      "eyebrow": "Design",
+      "by": "par {name}",
+      "productsTitle": "Disponible sur"
+    },
     "card": {
       "by": "par {name}",
       "from": "À partir de {price}",
@@ -1848,6 +1897,9 @@
       "deliveryBody": "Paiement à la livraison. Les frais et délais de livraison sont indiqués avant la confirmation de la commande.",
       "photoNote": "Photo d’illustration du produit.",
       "previewNote": "Aperçu du design sur le produit.",
+      "designTitle": "Le design",
+      "designNote": "Le design seul, tel qu’il est imprimé sur le produit.",
+      "designAlt": "Design « {title} » seul",
       "creatorTitle": "Le créateur",
       "creatorLink": "Voir la boutique de {name}"
     },
@@ -1889,8 +1941,9 @@
       "consent": "J'accepte que MSLAB utilise ces informations pour traiter et livrer ma commande.",
       "privacyLink": "Politique de confidentialité",
       "submit": "Confirmer la commande",
-      "notOpenTitle": "Commande non envoyée",
-      "notOpen": "La prise de commande en ligne n'est pas encore ouverte. Vos informations sont valides mais n'ont pas été enregistrées.",
+      "sentTitle": "Commande enregistrée",
+      "sent": "Merci ! Votre commande {number} est enregistrée.",
+      "sentNext": "MSLAB vous appelle au numéro indiqué pour la confirmer avant la fabrication. Vous payez à la livraison, en espèces.",
       "emptyCart": "Votre panier est vide.",
       "backToCart": "Modifier le panier",
       "errors": {
@@ -1900,7 +1953,8 @@
         "consent": "Votre accord est nécessaire pour traiter la commande.",
         "cart": "Votre panier a changé : vérifiez-le avant de confirmer.",
         "form": "Vérifiez les champs signalés.",
-        "server": "La commande n'a pas pu être vérifiée. Réessayez."
+        "server": "La commande n'a pas pu être vérifiée. Réessayez.",
+        "rateLimited": "Trop de commandes envoyées depuis cette connexion. Réessayez dans une heure."
       }
     },
     "workspace": {
@@ -1914,7 +1968,7 @@
       "copied": "Lien copié.",
       "clicks": "Visites sur 30 jours : {recent} · au total : {total}",
       "productsTitle": "Vos produits",
-      "productsEmpty": "La création de produits arrive avec le Studio créateur.",
+      "productsEmpty": "Vos produits apparaîtront ici dès que MSLAB aura publié un de vos designs.",
       "view": "Voir la page",
       "statuses": {
         "draft": "Brouillon",

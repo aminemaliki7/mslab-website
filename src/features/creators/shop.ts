@@ -5,11 +5,13 @@ import { asCreatorsClient } from "./db-types";
 import {
   creatorCardSchema,
   creatorPageSchema,
+  designPageSchema,
   productCardSchema,
   productPageSchema,
   slugsSchema,
   type ShopCreatorCard,
   type ShopCreatorPage,
+  type ShopDesignPage,
   type ShopProductCard,
   type ShopProductPage,
 } from "./shop-schema";
@@ -82,19 +84,34 @@ export async function getShopProduct(creator: string, product: string): Promise<
   return data ? parsed("shop_product", productPageSchema, data) : null;
 }
 
-/** Every public creator and product address (sitemap, static params). */
-export async function listShopSlugs(): Promise<{ creators: string[]; products: Array<{ creator: string; product: string }> }> {
+export async function getShopDesign(creator: string, design: string): Promise<ShopDesignPage | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(SHOP_TAG);
+  const { data, error } = await shopDb().rpc("shop_design", { p_creator_slug: creator, p_design_slug: design });
+  if (error) {
+    console.error("[creators-shop] shop_design failed", error.code);
+    return null;
+  }
+  return data ? parsed("shop_design", designPageSchema, data) : null;
+}
+
+type Pair<K extends string> = Array<{ creator: string } & Record<K, string>>;
+
+function pairs<K extends string>(values: string[], key: K): Pair<K> {
+  return values.flatMap((pair) => {
+    const [creator, second] = pair.split("/");
+    return creator && second ? [{ creator, [key]: second } as { creator: string } & Record<K, string>] : [];
+  });
+}
+
+/** Every public creator, product and design address (sitemap, static params). */
+export async function listShopSlugs(): Promise<{ creators: string[]; products: Pair<"product">; designs: Pair<"design"> }> {
   "use cache";
   cacheLife("minutes");
   cacheTag(SHOP_TAG);
   const { data, error } = await shopDb().rpc("shop_slugs");
   const value = error ? null : parsed("shop_slugs", slugsSchema, data);
-  if (!value) return { creators: [], products: [] };
-  return {
-    creators: value.creators,
-    products: value.products.flatMap((pair) => {
-      const [creator, product] = pair.split("/");
-      return creator && product ? [{ creator, product }] : [];
-    }),
-  };
+  if (!value) return { creators: [], products: [], designs: [] };
+  return { creators: value.creators, products: pairs(value.products, "product"), designs: pairs(value.designs, "design") };
 }

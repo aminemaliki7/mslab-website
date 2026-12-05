@@ -114,6 +114,8 @@ export const NAV: NavEntry[] = [
           tabs: [
             { href: "/admin/creators/applications", key: "creatorApplications", permission: "creators.applications.review" },
             { href: "/admin/creators/accounts", key: "creatorAccounts", permission: "creators.manage" },
+            { href: "/admin/creators/designs", key: "creatorDesigns", permission: "creators.products.review" },
+            { href: "/admin/creators/products", key: "creatorProducts", permission: "creators.products.review" },
           ],
         } satisfies NavEntry,
       ]

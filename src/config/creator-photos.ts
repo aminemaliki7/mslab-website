@@ -1,15 +1,11 @@
 import type { StaticImageData } from "next/image";
 import foldedApparel from "@/assets/creators/folded-printed-apparel-05.webp";
 import mensGraphicTee01 from "@/assets/creators/mens-graphic-tee-01.webp";
-import mensGraphicTee02 from "@/assets/creators/mens-graphic-tee-02.webp";
-import mensGraphicTee04 from "@/assets/creators/mens-graphic-tee-04.webp";
 import mensHoodie from "@/assets/creators/mens-hoodie-03.webp";
 import printedCushion from "@/assets/creators/printed-cushion-03.webp";
 import printedMug from "@/assets/creators/printed-mug-02.webp";
 import printedTote from "@/assets/creators/printed-tote-bag-01.webp";
 import womensGraphicTee01 from "@/assets/creators/womens-graphic-tee-01.webp";
-import womensGraphicTee02 from "@/assets/creators/womens-graphic-tee-02.webp";
-import womensGraphicTee04 from "@/assets/creators/womens-graphic-tee-04.webp";
 import womensHoodie from "@/assets/creators/womens-hoodie-03.webp";
 import womensSweatshirt from "@/assets/creators/womens-sweatshirt-05.webp";
 
@@ -43,17 +39,13 @@ export const CREATOR_PRODUCT_PHOTOS = [
 ] as const;
 
 /**
- * Photos shown for a creator product that has no approved mockup yet (owner decision 2026-12-05:
- * product tiles, creator rows, cart and the product page use these instead of the live preview).
- * Several per type so a grid of T-shirts does not repeat one picture; products without a photo
- * of their type keep the live preview.
+ * Photos shown for a creator product that has no approved mockup yet. Empty since 2026-12-05:
+ * the T-shirt, hoodie, mug and tote photos are now real products of the house store
+ * (MSLAB Originals, migration 20261208100000), so showing them on another product would
+ * misrepresent it. Products without a mockup keep the live preview; MSLAB publishes every
+ * creator product with its own photo (admin "Designs").
  */
-const PRODUCT_POOLS: Partial<Record<string, readonly StaticImageData[]>> = {
-  tshirt: [mensGraphicTee01, womensGraphicTee01, mensGraphicTee02, womensGraphicTee02, mensGraphicTee04, womensGraphicTee04],
-  hoodie: [mensHoodie, womensHoodie],
-  mug: [printedMug],
-  tote: [printedTote],
-};
+const PRODUCT_POOLS: Partial<Record<string, readonly StaticImageData[]>> = {};
 
 /** The photo for one product: stable for the same product (`seed`: its slug) on every page. */
 export function productPhoto(productKey: string, seed: string): StaticImageData | null {

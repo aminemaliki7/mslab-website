@@ -34,7 +34,10 @@ export default async function CreatorAccountPage({ params }: PageProps<"/admin/c
     db.from("creator_terms_acceptances").select("version, locale, accepted_at").eq("creator_id", id).order("accepted_at", { ascending: false }),
   ]);
   if (!creator) notFound();
-  const application = await db.from("creator_applications").select("id, reference, email").eq("id", creator.application_id).maybeSingle();
+  // The house store (MSLAB Originals) has no application.
+  const application = creator.application_id
+    ? await db.from("creator_applications").select("id, reference, email").eq("id", creator.application_id).maybeSingle()
+    : { data: null };
 
   return (
     <>

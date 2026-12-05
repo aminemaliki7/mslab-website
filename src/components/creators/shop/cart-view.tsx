@@ -107,16 +107,7 @@ export function CartView({ locale, t }: { locale: Locale; t: Dictionary["creator
         <h2 id="cart-summary" className="text-fg font-semibold">
           {c.summary}
         </h2>
-        <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-fg-muted">{c.subtotal}</dt>
-            <dd className="text-fg font-semibold tabular-nums">{money(quote.subtotal)}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-fg-muted">{c.shipping}</dt>
-            <dd className="text-fg-muted text-end">{c.shippingLater}</dd>
-          </div>
-        </dl>
+        <CartTotals quote={quote} c={c} money={money} className="mt-4" />
         <ButtonLink href={localizedPath(locale, { route: "checkout" })} size="lg" className="mt-6 w-full">
           {c.checkout}
         </ButtonLink>
@@ -125,5 +116,41 @@ export function CartView({ locale, t }: { locale: Locale; t: Dictionary["creator
         </Link>
       </aside>
     </div>
+  );
+}
+
+/** Subtotal, delivery (flat fee, or "given at checkout" when none is set) and total. */
+export function CartTotals({
+  quote,
+  c,
+  money,
+  className,
+}: {
+  quote: CartQuote;
+  c: Dictionary["creatorShop"]["cart"];
+  money: (value: number) => string;
+  className?: string;
+}) {
+  return (
+    <dl className={`space-y-2 text-sm ${className ?? ""}`}>
+      <div className="flex justify-between gap-4">
+        <dt className="text-fg-muted">{c.subtotal}</dt>
+        <dd className="text-fg tabular-nums">{money(quote.subtotal)}</dd>
+      </div>
+      <div className="flex justify-between gap-4">
+        <dt className="text-fg-muted">{c.shipping}</dt>
+        {quote.shipping !== null ? (
+          <dd className="text-fg tabular-nums">{money(quote.shipping)}</dd>
+        ) : (
+          <dd className="text-fg-muted text-end">{c.shippingLater}</dd>
+        )}
+      </div>
+      {quote.shipping !== null && quote.total !== null ? (
+        <div className="border-line flex justify-between gap-4 border-t pt-2">
+          <dt className="text-fg font-semibold">{c.total}</dt>
+          <dd className="text-fg font-semibold tabular-nums">{money(quote.total)}</dd>
+        </div>
+      ) : null}
+    </dl>
   );
 }

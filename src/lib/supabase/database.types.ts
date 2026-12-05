@@ -3,6 +3,9 @@
 // `npx supabase gen types typescript --project-id <ref>`).
 // Then re-apply the nullable RPC args: admin_auth_guard / create_upload_ticket / track_quotation
 // ip_hash and record_submission_notification error_message accept null (the generator cannot express it).
+// Hand-added until the next full regeneration (it conflicts with src/features/creators/db-types.ts):
+// business_sales.channel / delivery_city / delivery_address / creator_click_id and
+// business_sale_items.creator_variant_id (migration 20261208100000_shop_house_store_orders.sql).
 
 export type Json =
   | string
@@ -894,6 +897,7 @@ export type Database = {
       business_sale_items: {
         Row: {
           created_at: string
+          creator_variant_id: string | null
           deducts_stock: boolean
           description: string
           discount_amount: number
@@ -910,6 +914,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          creator_variant_id?: string | null
           deducts_stock?: boolean
           description: string
           discount_amount?: number
@@ -926,6 +931,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          creator_variant_id?: string | null
           deducts_stock?: boolean
           description?: string
           discount_amount?: number
@@ -964,10 +970,14 @@ export type Database = {
           balance: number | null
           cancel_reason: string | null
           cancelled_at: string | null
+          channel: string
           client_key: string
           created_at: string
           created_by: string | null
+          creator_click_id: string | null
           customer_id: string | null
+          delivery_address: string | null
+          delivery_city: string | null
           delivery_due: string | null
           discount_amount: number
           due_date: string | null
@@ -990,10 +1000,14 @@ export type Database = {
           balance?: number | null
           cancel_reason?: string | null
           cancelled_at?: string | null
+          channel?: string
           client_key: string
           created_at?: string
           created_by?: string | null
+          creator_click_id?: string | null
           customer_id?: string | null
+          delivery_address?: string | null
+          delivery_city?: string | null
           delivery_due?: string | null
           discount_amount?: number
           due_date?: string | null
@@ -1016,10 +1030,14 @@ export type Database = {
           balance?: number | null
           cancel_reason?: string | null
           cancelled_at?: string | null
+          channel?: string
           client_key?: string
           created_at?: string
           created_by?: string | null
+          creator_click_id?: string | null
           customer_id?: string | null
+          delivery_address?: string | null
+          delivery_city?: string | null
           delivery_due?: string | null
           discount_amount?: number
           due_date?: string | null

@@ -79,7 +79,7 @@ export async function proxy(request: NextRequest) {
 
   // Shop pages (creator / creator product): real 404 for an unknown or unpublished address.
   const shopEntity = CREATORS_ENABLED ? shopEntityFromPath(locale, rest) : null;
-  if (shopEntity && (await shopAddressExists(shopEntity.creator, shopEntity.product)) === false) {
+  if (shopEntity && (await shopAddressExists(shopEntity)) === false) {
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/${NOT_FOUND_SEGMENT}`;
     url.search = "";

@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [settings, entities, shop] = await Promise.all([
     getSiteSettings(),
     listSitemapEntities(),
-    CREATORS_ENABLED ? listShopSlugs() : Promise.resolve({ creators: [], products: [] }),
+    CREATORS_ENABLED ? listShopSlugs() : Promise.resolve({ creators: [], products: [], designs: [] }),
   ]);
   const enabled = settings.enabledLocales;
 
@@ -58,9 +58,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticKeys.flatMap((key) => entry(same(key))),
-    // Creator and product slugs are the same in every language.
+    // Creator, product and design slugs are the same in every language.
     ...shop.creators.flatMap((slug) => entry(same({ route: "creator", slug }))),
     ...shop.products.flatMap(({ creator, product }) => entry(same({ route: "creator-product", creator, product }))),
+    ...shop.designs.flatMap(({ creator, design }) => entry(same({ route: "creator-design", creator, design }))),
     ...entities.flatMap((entity) =>
       entry(
         Object.fromEntries(

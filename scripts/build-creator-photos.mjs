@@ -8,8 +8,11 @@
  * Owner request 2026-12-05: no faces in the shop, and sharper pictures. Each photo of a person is
  * cut from just below the chin to the bottom, in the 4:5 shape of the product tiles, centred on the
  * print. The originals are tiny, so the result is enlarged:
- *  - if design/creators-photos/upscaled/<name>.png exists (the crop enlarged with an AI upscaler,
- *    e.g. Affinity's generative upscale), that file is used;
+ *  - if design/creators-photos/upscaled/<name>.png exists (the crop enlarged 4× with an AI
+ *    upscaler), that file is used. The current files come from Real-ESRGAN (model
+ *    realesrgan-x4plus, run locally on 2026-12-05 with the owner's OK):
+ *      realesrgan-ncnn-vulkan -i <crops dir> -o design/creators-photos/upscaled -n realesrgan-x4plus -s 4 -f png
+ *    where <crops dir> is what `--crops` writes;
  *  - otherwise the crop is cleaned and enlarged with ffmpeg (see `enlarge`): much better than the
  *    browser stretching a 174-px image, but it cannot invent detail the original does not have.
  */

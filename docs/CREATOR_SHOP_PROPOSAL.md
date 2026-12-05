@@ -191,7 +191,7 @@ Built and checked **on the local Supabase stack only** (nothing applied to the l
 
 **Database:** migration `20261206100000_creators_shop.sql` — creator products, frozen revisions, variants, MSLAB price table (`marketplace_prices`, per size or per product), tracking links and clicks, public read RPCs (`shop_creators`, `shop_products`, `shop_creator`, `shop_product`, `shop_slugs`, `shop_cart_quote`), `record_creator_link_click`, `creator_shop_overview`. RLS on every table, audit triggers. `tests/sql/creators_shop.sql`: 61 checks pass; `tests/sql/creators_flow.sql` still 75/75.
 
-**Demo data:** `tests/sql/creators_shop_demo.sql` — three fictional creators, six products, **fictional prices** (local only; the script refuses to run on a database that has sales or quotation requests). The demo build sets `NEXT_PUBLIC_SHOP_DEMO=true`, which shows a "local demo, fictional prices" banner on every shop page and removes prices from the product JSON-LD.
+**Demo data:** `tests/sql/creators_shop_demo.sql` — three fictional creators, six products, **fictional prices** (local only; the script refuses to run on a database that has sales or quotation requests). Never load it into the live project. (The `NEXT_PUBLIC_SHOP_DEMO` banner was removed on 2026-12-05: the site has no demo mode.)
 
 **Pages:** `/fr/createurs`, `/fr/createurs/<creator>`, `/fr/boutique`, `/fr/boutique/<creator>/<product>`, `/fr/panier`, `/fr/commande` (+ ar, en). Cart in the browser (variant ids and quantities only); every price comes from `shop_cart_quote`. Checkout validates the form and re-quotes the cart on the server, then answers **"orders not open yet"** — nothing is stored (Phase 4 waits for D7). `/c/<code>` records the click, sets the httpOnly `mslab_ref` cookie (30 days) and redirects. Creator workspace: "Ma boutique" (store address, share link with copy button, clicks, products and status). Footer entry "MSLAB Creators" (D11). Sitemap: creators home, shop index, creator and product pages; cart and checkout are noindex.
 
@@ -209,4 +209,66 @@ Built and checked **on the local Supabase stack only** (nothing applied to the l
 3. Lawyer review of the creator terms (D4), then publish them in `/admin/creators` — until then approved creators see "terms not available yet".
 4. Privacy policy: add creator applications and shop data.
 
-**Still to do:** D6/D7, Phase 2 (creator product creation and staff review), real prices in `marketplace_prices`, Phase 4 order intake. Until then the live shop pages are empty ("the first creations are coming soon") and checkout cannot be reached with real products.
+**Still to do:** D7, real prices in `marketplace_prices`, Phase 4 order intake. Until then the live shop pages are empty ("the first creations are coming soon") and checkout cannot be reached with real products.
+
+---
+
+## 10. Phase 2 as built: creators send designs, MSLAB makes the products (2026-12-05)
+
+**Owner decision (2026-12-05), replacing §2.1's "Studio editor in creator mode":** an approved creator uploads **only a design** (artwork file). The creator chooses which products it should go on — **T-shirt, hoodie, mug, tote bag** — and, per product, the colours they want among MSLAB's configured options. **MSLAB decides placement and sizes**, makes the photos and publishes the products. Each design gets its **own share link** (`/c/<code>`); it opens the public **design page** (`/<lang>/createurs/<creator>/<design>`, every product made from that design) once something is published, and the creator's store before that.
+
+**Database:** migration `20261207100000_creators_designs.sql`, applied live as `creators_designs` on 2026-12-05 (owner: "Apply to live when built").
+- `creator_designs` (status submitted → under_review → approved / rejected, reason shown to the creator) and `creator_design_requests` (one row per requested product: product key, requested colour ids, the product MSLAB made).
+- `creator_products.design_id`, `creator_links.design_id`: one link per design, the creator's main link stays unique.
+- Private bucket `creator-files` (15 MB; PNG, JPEG, WebP, SVG, PDF). A creator writes and reads only `<creator_id>/…`, at most 30 uploads a day; staff read. MSLAB's product photos go to the public `catalog` bucket under `creators/`.
+- RPCs: `creator_submit_design` (file must exist and belong to the creator, 20 designs a day, colours checked against `studio_options`, unique slug, creates the link), `review_creator_design`, `publish_design_product` (frozen revision with the original file, variants = colours × sizes), `set_creator_product_status`, public `shop_design`; `shop_slugs`, `creator_shop_overview` and `record_creator_link_click` extended. RLS on both new tables (staff read, creator reads own, no direct writes); the security advisor shows only the intended "callable RPC" warnings.
+
+**Screens:**
+- Creator: "Mes designs" (`/fr/studio-createur`): send form (title, file, products, colours, description, rights statement) and the list of designs with status, products, link and clicks. The file's type is checked from its bytes on the server.
+- MSLAB: `/admin/creators/designs` (permission `creators.products.review`; staff e-mail on each new design): file download and preview, accept / decline with reason, then per requested product: up to three photos (front required), titles and descriptions fr/ar/en, colours and sizes sold → publish; pause, resume or remove afterwards.
+
+**Owner-side before it is useful:** colours and sizes for T-shirt, hoodie, mug and tote must be configured in `/admin/catalog/studio` — until then creators see "MSLAB will suggest the colours" and staff publish one variant without colour/size. Retail prices (D7) are still needed before anything can be sold.
+
+---
+
+## 11. House store "MSLAB Originals" and cash-on-delivery orders (2026-12-05)
+
+**Owner decisions (2026-12-05):** sell the house designs from the owner's photo set under MSLAB's own name (never as a creator's work); only T-shirt, hoodie, mug and tote (10 photos; cap, cushion, sweatshirts and the folded-tees photo are left out); a **real checkout, cash on delivery**; prices set by Claude at the owner's request ("give each one a price"), then approved with "Apply with these prices".
+
+**Migration** `20261208100000_shop_house_store_orders.sql`, applied live as `shop_house_store_orders`:
+- `creators.is_house` (one house store; no application, no auth user — the auth link moved to the generated column `user_id`, same cascade for real creators).
+- Studio options: T-shirt colours Blanc, Noir, Crème, Bleu ardoise; hoodie colours Crème, Vert sauge; sizes S–XXL for both. (Also offered to creators and in the Studio; edit in `/admin/catalog/studio`.)
+- **Prices (MAD):** T-shirt 149, hoodie 299, mug 79, tote 99 (`marketplace_prices`); **delivery 35 MAD** flat (`private.app_config` `shop_delivery_fee`). To change a price, close the open row (`effective_to`) and insert a new one; no admin screen yet.
+- Orders go into the existing sales: `business_sales.channel` (`staff` | `shop`), `delivery_city`, `delivery_address`, `creator_click_id`; `business_sale_items.creator_variant_id`. `submit_shop_order` (anon, submission key, idempotent on the form's submission id, 5 orders per IP hash per hour): prices from the database, one customer per phone number, number `VTE-…`, a "Livraison" line, status *new* / *unpaid*; staff get the usual "new order" notification.
+- `shop_cart_quote` also returns `shipping` and `total`.
+- The 10 products, published (each in the colour of its photo; T-shirts and hoodies in S–XXL). Photos: `public/shop/mslab-originals/` (copies of `src/assets/creators`).
+
+**App:** checkout records the order and shows its number (cart emptied); cart and checkout show delivery and total; `/admin/sales/orders/<id>` shows "online shop order", the phone and the delivery address. `productPhoto` no longer lends these photos to other products.
+
+**Checked:** an order run inside a rolled-back transaction on the live database (2 × T-shirt M + mug = 377 + 35 = 412 MAD, VTE number, 4 staff notifications, same submission id → same order, invalid input rejected); nothing was left behind.
+
+**Before shipping the first order (owner):**
+1. **Print files:** the designs exist only as photos (originals about 300 px, enlarged). Production needs print-ready artwork for each design.
+2. Blank stock in the colours and sizes listed above.
+3. Privacy policy: shop orders (name, phone, address) — see §9.
+4. Not built: order tracking for shop customers, confirmation e-mail, creator commissions (no creator products yet).
+
+---
+
+## 12. Print files on every shop order (2026-12-05)
+
+**Owner request:** "the admin should receive the exact design to print".
+
+**Migration** `20261209100000_order_print_files.sql`, applied live as `order_print_files` (owner: "Yes, apply it"):
+- Storage (private bucket `creator-files`): staff with `creators.products.review` upload print files under `<creator_id>/print/` and remove the ones no design uses; staff with `business.read` read the files a design uses (signed links only).
+- `set_product_print_file` (staff): records the file a product prints. A creator product's design gets the new file (the creator's original stays in the bucket; only a replaced staff upload is deleted). A house product without a design gets an approved design row, linked to the product.
+- `sale_print_files` (staff, `business.read`): for each shop line of an order, the product, creator, colour (name + hex), size, quantity, mockups and the design file.
+
+**App:** `/admin/sales/orders/<id>` shows a **"Fichiers à imprimer"** section on shop orders: one block per line with the photo, colour swatch, size, quantity and a **download button** (30-minute signed link; file named `<order number>-<line>-<product>.<ext>`), the file's pixel size and a warning under 2000 px on the longest side. Staff who manage designs attach or replace the file there (PNG, JPEG, WebP, SVG or PDF, 15 MB max; the change applies to every order of that product). Each new shop order also sends an internal e-mail (when e-mail is configured) listing what to make and linking to the order.
+
+**House designs:** the 10 MSLAB Originals designs exist only inside the photos. Print files were extracted from the photos and enlarged with Real-ESRGAN (680–2660 px, background in the fabric colour, not transparent). They are usable for small prints only; replace each with real print-ready artwork when it exists.
+
+**The design alone beside every product** (owner, same day: "for each product the design alone should be aside too", in the admin and on the shop):
+- **Admin:** `/admin/creators/products` (tab "Produits boutique", `creators.products.review`) lists every published or paused product: its photo, the design alone beside it (the print file, on a checkerboard), download, pixel size and low-resolution warning, add/replace.
+- **Shop:** the product page shows "Le design" beside the product photo when the published revision has a mockup with `view: "design"`: a public web preview, never the print file. Staff add it with the new "Le design seul" photo in the publish form (`/admin/creators/designs/<id>`). The 10 house products got theirs (`public/shop/mslab-originals/<slug>-design.webp`, max 900 px).
+- The wave design's extract had the model's hair at its edge: trimmed and painted out in both files.

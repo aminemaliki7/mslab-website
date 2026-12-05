@@ -86,7 +86,21 @@ export const productPageSchema = productCardSchema.extend({
 });
 export type ShopProductPage = z.infer<typeof productPageSchema>;
 
-export const slugsSchema = z.object({ creators: z.array(z.string()), products: z.array(z.string()) });
+export const slugsSchema = z.object({
+  creators: z.array(z.string()),
+  products: z.array(z.string()),
+  designs: z.array(z.string()).catch([]),
+});
+
+/** Public design page: the design and every published product MSLAB made from it. */
+export const designPageSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  creator: z.object({ slug: z.string(), name: z.string(), bio: z.string().nullable(), avatarPath: z.string().nullable() }),
+  products: z.array(productCardSchema),
+});
+export type ShopDesignPage = z.infer<typeof designPageSchema>;
 
 const cartLineAvailable = productCardSchema.extend({
   variantId: z.uuid(),
@@ -101,6 +115,9 @@ const cartLineUnavailable = z.object({ variantId: z.uuid(), quantity: z.number()
 export const cartQuoteSchema = z.object({
   lines: z.array(z.discriminatedUnion("available", [cartLineAvailable, cartLineUnavailable])),
   subtotal: money,
+  /** Flat delivery fee (private.app_config shop_delivery_fee); null when not set or the cart is empty. */
+  shipping: money.nullable().catch(null),
+  total: money.nullable().catch(null),
 });
 export type CartQuote = z.infer<typeof cartQuoteSchema>;
 export type CartLine = CartQuote["lines"][number];
@@ -123,10 +140,34 @@ export const overviewSchema = z.object({
       code: z.string(),
       isActive: z.boolean(),
       productSlug: z.string().nullable(),
+      designSlug: z.string().nullable().catch(null),
       clicks30d: z.number().int(),
       clicksTotal: z.number().int(),
     }),
   ),
+  designs: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        slug: z.string(),
+        title: z.string(),
+        status: z.enum(["submitted", "under_review", "approved", "rejected"]),
+        statusReason: z.string().nullable(),
+        fileName: z.string(),
+        filePath: z.string(),
+        mimeType: z.string(),
+        createdAt: z.string(),
+        products: z.array(
+          z.object({
+            productKey: z.string(),
+            colors: z.array(z.object({ id: z.uuid(), name: localized, hex: z.string().nullable() })),
+            productSlug: z.string().nullable(),
+            productStatus: z.string().nullable(),
+          }),
+        ),
+      }),
+    )
+    .catch([]),
 });
 export type ShopOverview = z.infer<typeof overviewSchema>;
 

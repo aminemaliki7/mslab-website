@@ -29,8 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Creator workspace home (Phase 1): status message when the account cannot be used, otherwise
- * the store profile. Products, sales and commissions come in later phases.
+ * Creator workspace home: status message when the account cannot be used, otherwise the store
+ * profile and "Ma boutique". Designs are sent from "Mes designs" (creator-studio); sales and
+ * commissions come in later phases.
  */
 export default async function CreatorWorkspacePage() {
   if (!CREATORS_ENABLED) notFound();
@@ -98,7 +99,7 @@ async function WorkspaceBody({ locale, dict }: { locale: Locale; dict: Dictionar
 
 /** "Ma boutique": public store address, the main share link with its clicks, products and their status. */
 function MyShop({ locale, t, shop }: { locale: Locale; t: Dictionary["creatorShop"]["workspace"]; shop: Awaited<ReturnType<typeof getMyShopOverview>> }) {
-  const main = shop?.links.find((link) => link.productSlug === null && link.isActive);
+  const main = shop?.links.find((link) => link.productSlug === null && link.designSlug === null && link.isActive);
   return (
     <section aria-labelledby="shop-title" className="border-line mt-6 rounded-[var(--radius-card)] border p-5 sm:p-6">
       <h2 id="shop-title" className="text-fg text-lg font-semibold">

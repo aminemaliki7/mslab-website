@@ -10,15 +10,18 @@ Processing: slivers of the neighbouring contact-sheet cells were trimmed from th
 in `design/creators-photos/originals`. The files here are built from them by
 `scripts/build-creator-photos.mjs` (owner request 2026-12-05: no faces, sharper): photos of
 people are cut from below the chin in the 4:5 tile shape, and every photo is cleaned of
-compression blocks and enlarged to 1000 px wide with ffmpeg (served at next/image quality 90).
-An AI-upscaled crop placed in `design/creators-photos/upscaled/<name>.png` replaces that
-enlargement; until then the pictures are cleaner but cannot hold more detail than the originals.
+enlarged to 1000 px wide (served at next/image quality 90). Since 2026-12-05 the enlargement
+comes from the AI-upscaled crops in `design/creators-photos/upscaled` (Real-ESRGAN, model
+realesrgan-x4plus, 4×, run locally with the owner's OK; command in the script header).
 
 Use: on 2026-12-05 the owner approved these photos for the website even though they are
 AI-generated, and asked for them to replace every earlier picture in the MSLAB Creators section
 (registered in `src/config/creator-photos.ts`). Still:
 
 - Never present a design shown here as a real creator's work.
+- Since 2026-12-05, ten of them (the T-shirts, hoodies, mug and tote) are sold as MSLAB's own
+  products in the house store "MSLAB Originals" (copies in `public/shop/mslab-originals/`,
+  docs/CREATOR_SHOP_PROPOSAL.md §11); they are no longer lent to other products (`productPhoto`).
 - Product photos (owner decision 2026-12-05): a creator product without an approved mockup is
   shown with a photo of its product type (`productPhoto`). The product page must label it as an
   illustrative photo and also show the creator's design on the live preview.

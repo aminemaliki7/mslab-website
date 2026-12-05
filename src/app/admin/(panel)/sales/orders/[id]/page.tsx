@@ -1,5 +1,7 @@
 import { MarkSeen } from "@/components/admin/mark-seen";
 import { RelatedTasksPanel } from "@/components/admin/business/related-tasks";
+import { PrintFilesPanel } from "@/components/admin/print-files-panel";
+import { getSalePrintFiles } from "@/features/creators/print-files";
 import { shellDict } from "@/features/admin/shell-dictionary";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,6 +29,8 @@ export default async function SalePage({ params, searchParams }: PageProps<"/adm
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [{ sale, items, payments, events }, names, staff] = await Promise.all([getSale(id), staffNames(), staffOptions()]);
   if (!sale) notFound();
+  // Shop orders: what to print for each line (product, colour, size, file).
+  const printLines = sale.channel === "shop" ? await getSalePrintFiles(sale.id, sale.number) : [];
   const canManage = can("business.sales.manage");
   const cancelled = sale.order_status === "cancelled";
   const hasValidPayments = payments.some((p) => !p.is_void);
@@ -49,6 +53,7 @@ export default async function SalePage({ params, searchParams }: PageProps<"/adm
           </>
         }
       />
+      {sale.channel === "shop" ? <Notice>{s.shopOrder}</Notice> : null}
       {query.saved ? <Notice>{translateMessage("Vente enregistrée.", lang)}</Notice> : null}
       {cancelled ? (
         <Notice tone="danger">{format(s.cancelled, { date: formatAdminDateTime(sale.cancelled_at, lang), reason: sale.cancel_reason ?? "" })}</Notice>
@@ -67,6 +72,19 @@ export default async function SalePage({ params, searchParams }: PageProps<"/adm
                     b.common.walkIn
                   ),
                 },
+                ...(sale.channel === "shop"
+                  ? [
+                      { label: s.customerPhone, value: sale.business_customers?.phone ? <a href={`tel:${sale.business_customers.phone}`} className="text-accent" dir="ltr">{sale.business_customers.phone}</a> : "—" },
+                      {
+                        label: s.deliveryTo,
+                        value: (
+                          <span className="whitespace-pre-line" dir="auto">
+                            {[sale.delivery_address, sale.delivery_city].filter(Boolean).join("\n") || "—"}
+                          </span>
+                        ),
+                      },
+                    ]
+                  : []),
                 ...(sale.quotation_requests ? [{ label: s.requestRef, value: <Link href={`/admin/sales/requests/${sale.quotation_requests.id}`} className="text-accent" dir="ltr">{sale.quotation_requests.reference}</Link> }] : []),
                 ...(sale.due_date ? [{ label: s.dueDate, value: formatShortDay(sale.due_date, lang) }] : []),
               ]}
@@ -106,6 +124,8 @@ export default async function SalePage({ params, searchParams }: PageProps<"/adm
               <dd className={`text-end font-semibold tabular-nums ${dbCents(sale.balance) > 0 && !cancelled ? "text-warning" : ""}`} dir="ltr">{formatMoney(sale.balance, lang)}</dd>
             </dl>
           </Panel>
+
+          <PrintFilesPanel lines={printLines} saleId={sale.id} lang={lang} canUpload={can("creators.products.review")} />
 
           <Panel title={s.paymentsTitle}>
             {payments.length === 0 ? <p className="text-fg-muted mb-4 text-sm">{s.paymentsEmpty}</p> : null}

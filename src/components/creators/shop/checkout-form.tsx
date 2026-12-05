@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { ConsentField, ErrorSummary, Honeypot } from "@/components/forms/form-parts";
 import { useEnhancedForm, useFocusFirstError } from "@/components/forms/use-enhanced-form";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -12,14 +12,15 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
 import { localizedPath } from "@/i18n/routes";
-import { useCart } from "./cart-store";
-import { useCartQuote } from "./cart-view";
+import { clearCart, useCart } from "./cart-store";
+import { CartTotals, useCartQuote } from "./cart-view";
 
 const initial: CheckoutState = { status: "idle" };
 
 /**
- * Guest checkout (D12: no customer account, cash on delivery). Phase 3 validates and re-quotes
- * the cart on the server, then answers "orders not open yet": nothing is stored until Phase 4 (D7).
+ * Guest checkout (D12: no customer account, cash on delivery). The server re-validates and
+ * re-quotes the cart, then records the order (submit_shop_order); the cart is emptied once the
+ * order number comes back.
  */
 export function CheckoutForm({ locale, t, forms }: { locale: Locale; t: Dictionary["creatorShop"]; forms: Dictionary["forms"] }) {
   const items = useCart();
@@ -31,6 +32,25 @@ export function CheckoutForm({ locale, t, forms }: { locale: Locale; t: Dictiona
   const k = t.checkout;
   const cartHref = localizedPath(locale, { route: "cart" });
   const money = (value: number) => format(t.price, { amount: formatShopAmount(value, locale) });
+  const sent = state.status === "sent";
+  useEffect(() => {
+    if (sent) clearCart();
+  }, [sent]);
+
+  if (state.status === "sent") {
+    return (
+      <div role="status" className="border-success/40 bg-success/5 rounded-[var(--radius-card)] border p-6">
+        <h2 className="text-fg text-lg font-semibold">{k.sentTitle}</h2>
+        <p className="text-fg mt-2">
+          {format(k.sent, { number: state.number })}
+        </p>
+        <p className="text-fg-muted mt-2">{k.sentNext}</p>
+        <ButtonLink href={localizedPath(locale, { route: "shop" })} className="mt-4">
+          {t.cart.continue}
+        </ButtonLink>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -39,18 +59,6 @@ export function CheckoutForm({ locale, t, forms }: { locale: Locale; t: Dictiona
         <ButtonLink href={localizedPath(locale, { route: "shop" })} className="mt-4">
           {t.cart.emptyCta}
         </ButtonLink>
-      </div>
-    );
-  }
-
-  if (state.status === "not_open") {
-    return (
-      <div role="status" className="rounded-[var(--radius-card)] border border-amber-300 bg-amber-50 p-6 text-amber-950">
-        <h2 className="text-lg font-semibold">{k.notOpenTitle}</h2>
-        <p className="mt-2">{k.notOpen}</p>
-        <Link href={cartHref} className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-          {k.backToCart}
-        </Link>
       </div>
     );
   }
@@ -136,16 +144,7 @@ export function CheckoutForm({ locale, t, forms }: { locale: Locale; t: Dictiona
                 ),
               )}
             </ul>
-            <dl className="border-line mt-4 space-y-2 border-t pt-4 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-fg-muted">{t.cart.subtotal}</dt>
-                <dd className="text-fg font-semibold tabular-nums">{money(quote.subtotal)}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-fg-muted">{t.cart.shipping}</dt>
-                <dd className="text-fg-muted text-end">{t.cart.shippingLater}</dd>
-              </div>
-            </dl>
+            <CartTotals quote={quote} c={t.cart} money={money} className="border-line mt-4 border-t pt-4" />
           </>
         ) : null}
         <Link href={cartHref} className="text-accent mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline">

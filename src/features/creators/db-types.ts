@@ -50,7 +50,11 @@ export type CreatorApplicationEventRow = {
 
 export type CreatorRow = {
   id: string;
-  application_id: string;
+  /** Null for the house store (MSLAB Originals, is_house). */
+  application_id: string | null;
+  is_house: boolean;
+  /** Auth user of a real creator (= id); null for the house store. Generated column. */
+  user_id: string | null;
   display_name: string;
   slug: string | null;
   bio: string | null;
@@ -88,7 +92,95 @@ export type CreatorTermsAcceptanceRow = {
   accepted_at: string;
 };
 
+// Designs (migration 20261207100000_creators_designs.sql).
+export type CreatorDesignStatus = "submitted" | "under_review" | "approved" | "rejected";
+
+export type CreatorDesignRow = {
+  id: string;
+  creator_id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  file_path: string;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+  width: number | null;
+  height: number | null;
+  status: CreatorDesignStatus;
+  status_reason: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CreatorDesignRequestRow = {
+  id: string;
+  design_id: string;
+  product_key: string;
+  color_option_ids: string[];
+  product_id: string | null;
+  created_at: string;
+};
+
+export type CreatorProductRow = {
+  id: string;
+  creator_id: string;
+  design_id: string | null;
+  product_key: string;
+  slug: string;
+  title_fr: string;
+  title_ar: string | null;
+  title_en: string | null;
+  description_fr: string | null;
+  description_ar: string | null;
+  description_en: string | null;
+  status: string;
+  published_revision_id: string | null;
+  published_at: string | null;
+  status_reason: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CreatorProductRevisionRow = {
+  id: string;
+  product_id: string;
+  number: number;
+  design: Json;
+  artwork_paths: string[];
+  mockups: Json;
+  submitted_at: string | null;
+  created_at: string;
+};
+
+export type CreatorProductVariantRow = {
+  id: string;
+  revision_id: string;
+  color_option_id: string | null;
+  size_option_id: string | null;
+  is_active: boolean;
+  created_at: string;
+};
+
+export type CreatorLinkRow = {
+  id: string;
+  creator_id: string;
+  product_id: string | null;
+  design_id: string | null;
+  code: string;
+  is_active: boolean;
+  created_at: string;
+};
+
 type CreatorTables = {
+  creator_links: Table<CreatorLinkRow>;
+  creator_designs: Table<CreatorDesignRow>;
+  creator_design_requests: Table<CreatorDesignRequestRow>;
+  creator_products: Table<CreatorProductRow>;
+  creator_product_revisions: Table<CreatorProductRevisionRow>;
+  creator_product_variants: Table<CreatorProductVariantRow>;
   creator_applications: Table<CreatorApplicationRow>;
   creator_application_events: Table<CreatorApplicationEventRow>;
   creators: Table<CreatorRow>;
@@ -132,6 +224,59 @@ type CreatorFunctions = {
   shop_cart_quote: { Args: { p_items: Json }; Returns: Json };
   record_creator_link_click: { Args: { p_code: string; p_ip_hash: string | null; submission_key: string }; Returns: Json };
   creator_shop_overview: { Args: never; Returns: Json };
+  // Designs (migration 20261207100000_creators_designs.sql).
+  creator_submit_design: {
+    Args: {
+      p_title: string;
+      p_description: string | null;
+      p_slug: string;
+      p_file_path: string;
+      p_file_name: string;
+      p_mime_type: string;
+      p_size_bytes: number;
+      p_width: number | null;
+      p_height: number | null;
+      p_products: Json;
+    };
+    Returns: Json;
+  };
+  review_creator_design: {
+    Args: { p_id: string; p_action: "start_review" | "approve" | "reject"; p_reason?: string | null };
+    Returns: CreatorDesignStatus;
+  };
+  publish_design_product: {
+    Args: {
+      p_request_id: string;
+      p_title_fr: string;
+      p_title_ar: string | null;
+      p_title_en: string | null;
+      p_description_fr: string | null;
+      p_description_ar: string | null;
+      p_description_en: string | null;
+      p_mockups: Json;
+      p_color_ids: string[];
+      p_size_ids: string[];
+    };
+    Returns: string;
+  };
+  set_creator_product_status: { Args: { p_product: string; p_status: "published" | "paused" | "removed"; p_reason?: string | null }; Returns: undefined };
+  shop_design: { Args: { p_creator_slug: string; p_design_slug: string }; Returns: Json };
+  // Orders (migration 20261208100000_shop_house_store_orders.sql).
+  submit_shop_order: { Args: { payload: Json; submission_key: string }; Returns: Json };
+  // Print files (migration 20261209100000_order_print_files.sql).
+  set_product_print_file: {
+    Args: {
+      p_product: string;
+      p_file_path: string;
+      p_file_name: string;
+      p_mime_type: string;
+      p_size_bytes: number;
+      p_width: number | null;
+      p_height: number | null;
+    };
+    Returns: Json;
+  };
+  sale_print_files: { Args: { p_sale: string }; Returns: Json };
 };
 
 type PublicSchema = Database["public"];
@@ -143,6 +288,7 @@ export type CreatorsDatabase = Omit<Database, "public"> & {
     Enums: PublicSchema["Enums"] & {
       creator_application_status: CreatorApplicationStatus;
       creator_account_status: CreatorAccountStatus;
+      creator_design_status: CreatorDesignStatus;
     };
   };
 };

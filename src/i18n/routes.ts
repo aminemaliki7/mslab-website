@@ -64,7 +64,8 @@ export type RouteKey =
   | { route: "category"; slug: string }
   | { route: "product"; slug: string }
   | { route: "creator"; slug: string }
-  | { route: "creator-product"; creator: string; product: string };
+  | { route: "creator-product"; creator: string; product: string }
+  | { route: "creator-design"; creator: string; design: string };
 
 const internalSections = Object.keys(sections) as Section[];
 
@@ -122,6 +123,8 @@ export function localizedPath(locale: Locale, key: RouteKey): string {
       return `/${locale}/${sections.creators[locale]}/${encodeURIComponent(key.slug)}`;
     case "creator-product":
       return `/${locale}/${sections.shop[locale]}/${encodeURIComponent(key.creator)}/${encodeURIComponent(key.product)}`;
+    case "creator-design":
+      return `/${locale}/${sections.creators[locale]}/${encodeURIComponent(key.creator)}/${encodeURIComponent(key.design)}`;
     default:
       return `/${locale}/${sections[key.route][locale]}`;
   }
@@ -181,18 +184,21 @@ export function entityFromPath(locale: Locale, rest: string[]): { route: EntityR
   return { route: entitySections[section as keyof typeof entitySections], slug: decoded };
 }
 
+export type ShopEntity = { creator: string; product: string | null; design: string | null };
+
 /**
- * Shop pages whose segments are creator / product slugs (validated in proxy.ts):
- * `/fr/createurs/<creator>` and `/fr/boutique/<creator>/<product>`.
+ * Shop pages whose segments are creator / product / design slugs (validated in proxy.ts):
+ * `/fr/createurs/<creator>`, `/fr/createurs/<creator>/<design>` and `/fr/boutique/<creator>/<product>`.
  */
-export function shopEntityFromPath(locale: Locale, rest: string[]): { creator: string; product: string | null } | null {
+export function shopEntityFromPath(locale: Locale, rest: string[]): ShopEntity | null {
   const [first, ...slugs] = rest;
   const section = first ? sectionFromLocalized(locale, first) : undefined;
-  const expected = section === "creators" ? 1 : section === "shop" ? 2 : 0;
-  if (!expected || slugs.length !== expected) return null;
+  const allowed = section === "creators" ? [1, 2] : section === "shop" ? [2] : [];
+  if (!allowed.includes(slugs.length)) return null;
   try {
-    const [creator, product] = slugs.map((s) => decodeURIComponent(s));
-    return { creator: creator!, product: product ?? null };
+    const [creator, second] = slugs.map((s) => decodeURIComponent(s));
+    const isShop = section === "shop";
+    return { creator: creator!, product: isShop ? second! : null, design: !isShop ? (second ?? null) : null };
   } catch {
     return null;
   }

@@ -47,6 +47,8 @@ const fr = {
     numbering: "Numérotation",
     creatorApplications: "Candidatures créateurs",
     creatorAccounts: "Comptes créateurs",
+    creatorDesigns: "Designs créateurs",
+    creatorProducts: "Produits boutique",
   },
   items: {
     dashboard: "Tableau de bord",
@@ -317,6 +319,8 @@ const en: AdminShellDict = {
     numbering: "Numbering",
     creatorApplications: "Creator applications",
     creatorAccounts: "Creator accounts",
+    creatorDesigns: "Creator designs",
+    creatorProducts: "Shop products",
   },
   items: {
     dashboard: "Dashboard",
@@ -585,6 +589,8 @@ const ar: AdminShellDict = {
     numbering: "الترقيم",
     creatorApplications: "ترشيحات المبدعين",
     creatorAccounts: "حسابات المبدعين",
+    creatorDesigns: "تصاميم المبدعين",
+    creatorProducts: "منتجات المتجر",
   },
   items: {
     dashboard: "لوحة القيادة",

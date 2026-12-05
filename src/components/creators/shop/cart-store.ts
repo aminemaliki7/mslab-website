@@ -82,3 +82,8 @@ export function setCartQuantity(variantId: string, quantity: number) {
 export function removeFromCart(variantId: string) {
   write(read().filter((item) => item.variantId !== variantId));
 }
+
+/** Empty the cart (after an order is recorded). */
+export function clearCart() {
+  write([]);
+}

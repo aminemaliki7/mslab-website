@@ -13,7 +13,7 @@ import { createPublicClient } from "@/lib/supabase/public";
  * MSLAB Creators tracking link: mslab.ma/c/<code> (docs/CREATOR_SHOP_PROPOSAL.md §3.2).
  * Records the click (hashed IP only) through record_creator_link_click, stores the random click
  * id in an httpOnly first-party cookie for the attribution window (last link wins), then sends
- * the visitor to the creator's page or product in their language. The cookie names no creator:
+ * the visitor to the creator's page, product or design page in their language. The cookie names no creator:
  * the server looks the click up again at checkout.
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
@@ -44,9 +44,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const product = typeof result?.productSlug === "string" ? result.productSlug : null;
+  const design = typeof result?.designSlug === "string" ? result.designSlug : null;
   const target = product
     ? localizedPath(locale, { route: "creator-product", creator, product })
-    : localizedPath(locale, { route: "creator", slug: creator });
+    : design
+      ? localizedPath(locale, { route: "creator-design", creator, design })
+      : localizedPath(locale, { route: "creator", slug: creator });
   const response = NextResponse.redirect(new URL(target, request.url), 307);
   response.headers.set("Cache-Control", "no-store");
 

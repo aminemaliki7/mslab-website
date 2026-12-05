@@ -122,8 +122,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // 404 page for unmatched URLs across multiple root layouts ([lang] and, later, admin).
     globalNotFound: true,
-    // Admin image uploads: 5 MB file limit (Storage bucket) + multipart overhead.
-    serverActions: { bodySizeLimit: "6mb" },
+    // Creator design files (15 MB, bucket creator-files) and admin photo uploads (5 MB each,
+    // up to three per creator product) + multipart overhead.
+    serverActions: { bodySizeLimit: "16mb" },
   },
   turbopack: {
     rules: {
