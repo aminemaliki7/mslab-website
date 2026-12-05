@@ -91,8 +91,8 @@ export const PLACEHOLDERS: Record<MockupKey, Placeholder> = {
     sides: [{ key: "back", src: "/mockups/photos/hoodie-back.webp", area: { x: 470, y: 380, w: 250, h: 310 } }],
   },
   mug: photo("mug", { x: 412, y: 245, w: 310, h: 400 }),
-  // Paper shopping bag: the front panel leans slightly and recedes to the right.
-  tote: tilted("tote", 242, 270, "0.9955 0.095 -0.0408 0.9992 449.7 331"),
+  // Canvas tote on its hook (owner's blank, scripts/build-studio-tote.mjs): the front panel below the hem.
+  tote: photo("tote", { x: 429, y: 444, w: 326, h: 315 }),
   poster: tilted("poster", 265, 586, "1 0.0083 0.006 1 468.7 140.7"),
   "business-card": tilted("business-card", 475, 277, "0.9936 0.1132 -0.1662 0.9861 557.8 298.8"),
   // Lid of a mailer box held at an angle; the area stays clear of the black tape band.

@@ -112,6 +112,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // 90: MSLAB Creators photos (CREATOR_PHOTO_QUALITY), enlarged from small originals.
+    qualities: [75, 90],
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/catalog/**" }]
       : [],

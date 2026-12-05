@@ -1493,7 +1493,7 @@
   },
   "creators": {
     "meta": {
-      "applyTitle": "Become an MSLAB creator",
+      "applyTitle": "Become a creator: sell your designs with MSLAB",
       "applyDescription": "Creators, artists, influencers: put your designs on MSLAB products. MSLAB makes, sells and delivers them; you earn a commission on every sale.",
       "statusTitle": "Creator application status",
       "statusDescription": "Check the status of your MSLAB Creators application with its reference and your e-mail address.",
@@ -1503,6 +1503,45 @@
       "studioTitle": "Creator studio"
     },
     "apply": {
+      "processTitle": "From file to product",
+      "process": [
+        {
+          "title": "Your design",
+          "body": "Once approved, you apply your designs to products from the MSLAB catalogue.",
+          "alt": "A T-shirt printed with a flower design"
+        },
+        {
+          "title": "Production",
+          "body": "MSLAB prints, checks and packs every order.",
+          "alt": "Printed T-shirts, folded and ready to ship"
+        },
+        {
+          "title": "Delivery",
+          "body": "MSLAB delivers to the customer, collects payment and answers their questions.",
+          "alt": "A printed tote bag"
+        }
+      ],
+      "modelTitle": "Who does what",
+      "youTitle": "You",
+      "you": [
+        "You create your designs.",
+        "You choose the MSLAB catalogue products they appear on.",
+        "You promote your shop with a tracked share link."
+      ],
+      "mslabTitle": "MSLAB",
+      "mslab": [
+        "Sets the selling price of each product.",
+        "Makes, packs and delivers every order.",
+        "Collects payment and handles customer service.",
+        "Pays you a fixed commission per product sold, according to its schedule."
+      ],
+      "modelNote": "The commission becomes payable once the order is delivered and paid. Delivery fees are not commissioned.",
+      "afterTitle": "After you apply",
+      "after": [
+        "MSLAB reviews your profile and work samples.",
+        "You receive the answer by email.",
+        "You track your application with its reference."
+      ],
       "eyebrow": "MSLAB Creators",
       "title": "Your designs, made and sold by MSLAB",
       "lead": "You create, MSLAB handles the rest: production, sales, delivery and customer service. You earn a commission on every sale.",
@@ -1541,7 +1580,30 @@
       "successReference": "Your application reference: {reference}",
       "statusLink": "Check my application",
       "alreadyApproved": "Already approved?",
-      "signInLink": "Sign in to the creator workspace"
+      "signInLink": "Sign in to the creator workspace",
+      "faq": {
+        "title": "Frequently asked questions",
+        "items": [
+          {
+            "q": "Who can apply?",
+            "a": "Any creator, artist or influencer can apply. MSLAB reviews every profile; only approved creators open a creator workspace."
+          },
+          {
+            "q": "Do I have to make or stock my products?",
+            "a": "No. MSLAB makes, packs and delivers every order, and answers customers."
+          },
+          {
+            "q": "How do I get paid?",
+            "a": "You earn a commission on every sale of your creations, paid by MSLAB."
+          },
+          {
+            "q": "How do I track my application?",
+            "a": "With the reference you receive after sending it, on the application status page."
+          }
+        ]
+      },
+      "heroCta": "Send my application",
+      "shopLink": "See the shop"
     },
     "networks": {
       "instagram": "Instagram",
@@ -1672,11 +1734,25 @@
     }
   },
   "creatorShop": {
+    "home": {
+      "title": "Designs by Moroccan creators, made by MSLAB",
+      "intro": "Every piece is drawn by an independent creator, then printed, checked, packed and delivered by MSLAB.",
+      "shopLink": "See the shop",
+      "applyLink": "Become a creator",
+      "newTitle": "New in",
+      "creatorsTitle": "The creators",
+      "creatorsLead": "Each creator has a page and pieces of their own.",
+      "viewCreator": "See {name}'s page",
+      "emptyTitle": "The shop opens with its first creators",
+      "emptyBody": "MSLAB creators are preparing their first pieces. MSLAB will print and deliver them.",
+      "emptyCta": "Submit your designs",
+      "photoAlt": "Folded printed T-shirts"
+    },
     "meta": {
-      "creatorsTitle": "MSLAB Creators — Moroccan creators",
-      "creatorsDescription": "Discover MSLAB creators and their designs, made, packed and delivered by MSLAB.",
-      "shopTitle": "MSLAB Creators shop",
-      "shopDescription": "T-shirts, hoodies, mugs and bags designed by creators, made and delivered by MSLAB.",
+      "creatorsTitle": "MSLAB Creators: designs by Moroccan creators",
+      "creatorsDescription": "T-shirts, hoodies, tote bags and mugs designed by Moroccan creators, printed, packed and delivered by MSLAB. No account needed, cash on delivery.",
+      "shopTitle": "Shop: T-shirts, hoodies and mugs by Moroccan creators",
+      "shopDescription": "Buy the creations of MSLAB creators: T-shirts, hoodies, tote bags and mugs, made and delivered by MSLAB. Cash on delivery.",
       "creatorDescription": "Designs by {name}, made and delivered by MSLAB.",
       "productDescription": "{title} by {creator}, made and delivered by MSLAB.",
       "cartTitle": "Cart",
@@ -1706,7 +1782,38 @@
       "applyBody": "Apply: MSLAB reviews every profile and makes your designs.",
       "applyCta": "Become a creator"
     },
+    "layout": {
+      "shopColumn": "Shop",
+      "about": "MSLAB Creators is MSLAB's creator shop. MSLAB is a Moroccan printing and custom production company.",
+      "socialLabel": "MSLAB on social media",
+      "homeLabel": "MSLAB Creators — home",
+      "menuLabel": "MSLAB Creators menu",
+      "creatorsColumn": "For creators",
+      "helpColumn": "Help and information",
+      "mainSite": "MSLAB main site",
+      "mainSiteBody": "MSLAB also handles custom production for businesses and brands."
+    },
     "shopIndex": {
+      "itemsOne": "1 item",
+      "itemsOther": "{count} items",
+      "categoriesLabel": "Categories",
+      "sort": "Sort",
+      "sortNewest": "Newest",
+      "sortPriceAsc": "Price: low to high",
+      "sortPriceDesc": "Price: high to low",
+      "filter": "Filter",
+      "filterTitle": "Filter creations",
+      "typeLabel": "Product",
+      "creatorLabel": "Creator",
+      "allTypes": "All products",
+      "allCreators": "All creators",
+      "showResults": "Show results",
+      "reset": "Clear filters",
+      "close": "Close",
+      "noResults": "No creation matches these filters.",
+      "emptyTitle": "The first creations are coming soon",
+      "emptyBody": "MSLAB will print them on these products:",
+      "emptyCta": "Become a creator",
       "eyebrow": "MSLAB Creators",
       "title": "Shop",
       "lead": "Every published design, made and delivered by MSLAB.",
@@ -1739,6 +1846,7 @@
       "madeBody": "Printing, quality control, packing and delivery are handled by MSLAB.",
       "deliveryTitle": "Delivery and payment",
       "deliveryBody": "Cash on delivery. Delivery fees and times are shown before you confirm the order.",
+      "photoNote": "Illustrative photo of the product.",
       "previewNote": "Preview of the design on the product.",
       "creatorTitle": "The creator",
       "creatorLink": "See {name}'s shop"

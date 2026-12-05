@@ -1493,7 +1493,7 @@
   },
   "creators": {
     "meta": {
-      "applyTitle": "Devenir créateur MSLAB",
+      "applyTitle": "Devenir créateur : vendez vos designs avec MSLAB",
       "applyDescription": "Créateurs, artistes, influenceurs : proposez vos designs sur les produits MSLAB. MSLAB fabrique, vend et livre ; vous touchez une commission sur chaque vente.",
       "statusTitle": "Suivi de candidature créateur",
       "statusDescription": "Consultez l'état de votre candidature MSLAB Creators avec sa référence et votre adresse e-mail.",
@@ -1503,6 +1503,45 @@
       "studioTitle": "Studio créateur"
     },
     "apply": {
+      "processTitle": "Du fichier au produit",
+      "process": [
+        {
+          "title": "Votre design",
+          "body": "Une fois approuvé, vous appliquez vos designs sur les produits du catalogue MSLAB.",
+          "alt": "Un t-shirt imprimé d’un motif de fleurs"
+        },
+        {
+          "title": "La fabrication",
+          "body": "MSLAB imprime chaque commande, la contrôle et l’emballe.",
+          "alt": "Des t-shirts imprimés, pliés et prêts à partir"
+        },
+        {
+          "title": "La livraison",
+          "body": "MSLAB livre le client, encaisse le paiement et répond à ses questions.",
+          "alt": "Un tote bag imprimé"
+        }
+      ],
+      "modelTitle": "Qui fait quoi",
+      "youTitle": "Vous",
+      "you": [
+        "Vous créez vos designs.",
+        "Vous choisissez les produits du catalogue MSLAB sur lesquels ils apparaissent.",
+        "Vous faites connaître votre boutique, avec un lien de partage suivi."
+      ],
+      "mslabTitle": "MSLAB",
+      "mslab": [
+        "Fixe le prix de vente de chaque produit.",
+        "Fabrique, emballe et livre chaque commande.",
+        "Encaisse le paiement et assure le service client.",
+        "Vous verse une commission fixe par produit vendu, selon son barème."
+      ],
+      "modelNote": "La commission devient payable après la livraison et l’encaissement de la commande. Les frais de livraison ne sont pas commissionnés.",
+      "afterTitle": "Après votre candidature",
+      "after": [
+        "MSLAB étudie votre profil et vos exemples de travail.",
+        "Vous recevez la réponse par e-mail.",
+        "Vous suivez votre candidature avec sa référence."
+      ],
       "eyebrow": "MSLAB Creators",
       "title": "Vos designs, fabriqués et vendus par MSLAB",
       "lead": "Vous créez, MSLAB s'occupe du reste : fabrication, vente, livraison et service client. Vous touchez une commission sur chaque vente.",
@@ -1541,7 +1580,30 @@
       "successReference": "Référence de votre candidature : {reference}",
       "statusLink": "Suivre ma candidature",
       "alreadyApproved": "Déjà approuvé ?",
-      "signInLink": "Se connecter à l'espace créateur"
+      "signInLink": "Se connecter à l'espace créateur",
+      "faq": {
+        "title": "Questions fréquentes",
+        "items": [
+          {
+            "q": "Qui peut candidater ?",
+            "a": "Tout créateur, artiste ou influenceur peut envoyer sa candidature. MSLAB étudie chaque profil ; seuls les créateurs approuvés ouvrent un espace créateur."
+          },
+          {
+            "q": "Dois-je fabriquer ou stocker mes produits ?",
+            "a": "Non. MSLAB fabrique, emballe et livre chaque commande, et répond aux clients."
+          },
+          {
+            "q": "Comment suis-je rémunéré ?",
+            "a": "Vous touchez une commission sur chaque vente de vos créations, versée par MSLAB."
+          },
+          {
+            "q": "Comment suivre ma candidature ?",
+            "a": "Avec la référence reçue après l’envoi, sur la page de suivi de candidature."
+          }
+        ]
+      },
+      "heroCta": "Envoyer ma candidature",
+      "shopLink": "Voir la boutique"
     },
     "networks": {
       "instagram": "Instagram",
@@ -1672,11 +1734,25 @@
     }
   },
   "creatorShop": {
+    "home": {
+      "title": "Des designs de créateurs marocains, fabriqués par MSLAB",
+      "intro": "Chaque pièce est dessinée par un créateur indépendant, puis imprimée, contrôlée, emballée et livrée par MSLAB.",
+      "shopLink": "Voir la boutique",
+      "applyLink": "Devenir créateur",
+      "newTitle": "Nouveautés",
+      "creatorsTitle": "Les créateurs",
+      "creatorsLead": "Chaque créateur a sa page et ses propres pièces.",
+      "viewCreator": "Voir la page de {name}",
+      "emptyTitle": "La boutique ouvre avec ses premiers créateurs",
+      "emptyBody": "Les créateurs MSLAB préparent leurs premières pièces. MSLAB les imprimera, puis les livrera.",
+      "emptyCta": "Proposer vos designs",
+      "photoAlt": "Des t-shirts imprimés, pliés"
+    },
     "meta": {
-      "creatorsTitle": "MSLAB Creators — créateurs marocains",
-      "creatorsDescription": "Découvrez les créateurs MSLAB et leurs designs, fabriqués, emballés et livrés par MSLAB.",
-      "shopTitle": "Boutique MSLAB Creators",
-      "shopDescription": "T-shirts, hoodies, mugs et sacs dessinés par des créateurs, fabriqués et livrés par MSLAB.",
+      "creatorsTitle": "MSLAB Creators : designs de créateurs marocains",
+      "creatorsDescription": "T-shirts, hoodies, tote bags et mugs aux designs de créateurs marocains, imprimés, emballés et livrés par MSLAB. Commande sans compte, paiement à la livraison.",
+      "shopTitle": "Boutique : t-shirts, hoodies et mugs de créateurs marocains",
+      "shopDescription": "Achetez les créations des créateurs MSLAB : t-shirts, sweats à capuche, tote bags et mugs, fabriqués et livrés par MSLAB. Paiement à la livraison.",
       "creatorDescription": "Les créations de {name}, fabriquées et livrées par MSLAB.",
       "productDescription": "{title} par {creator}, fabriqué et livré par MSLAB.",
       "cartTitle": "Panier",
@@ -1706,7 +1782,38 @@
       "applyBody": "Envoyez votre candidature : MSLAB étudie chaque profil et fabrique vos designs.",
       "applyCta": "Devenir créateur"
     },
+    "layout": {
+      "shopColumn": "Acheter",
+      "about": "MSLAB Creators est la boutique des créateurs de MSLAB, entreprise marocaine d'impression et de production sur mesure.",
+      "socialLabel": "MSLAB sur les réseaux sociaux",
+      "homeLabel": "MSLAB Creators — accueil",
+      "menuLabel": "Menu MSLAB Creators",
+      "creatorsColumn": "Pour les créateurs",
+      "helpColumn": "Aide et informations",
+      "mainSite": "Site principal MSLAB",
+      "mainSiteBody": "MSLAB réalise aussi la production sur mesure des entreprises et des marques."
+    },
     "shopIndex": {
+      "itemsOne": "1 article",
+      "itemsOther": "{count} articles",
+      "categoriesLabel": "Catégories",
+      "sort": "Trier",
+      "sortNewest": "Nouveautés",
+      "sortPriceAsc": "Prix croissant",
+      "sortPriceDesc": "Prix décroissant",
+      "filter": "Filtrer",
+      "filterTitle": "Filtrer les créations",
+      "typeLabel": "Produit",
+      "creatorLabel": "Créateur",
+      "allTypes": "Tous les produits",
+      "allCreators": "Tous les créateurs",
+      "showResults": "Afficher les résultats",
+      "reset": "Effacer les filtres",
+      "close": "Fermer",
+      "noResults": "Aucune création ne correspond à ces filtres.",
+      "emptyTitle": "Les premières créations arrivent bientôt",
+      "emptyBody": "MSLAB les imprimera sur ces produits :",
+      "emptyCta": "Devenir créateur",
       "eyebrow": "MSLAB Creators",
       "title": "Boutique",
       "lead": "Toutes les créations publiées, fabriquées et livrées par MSLAB.",
@@ -1739,6 +1846,7 @@
       "madeBody": "Impression, contrôle qualité, emballage et livraison sont assurés par MSLAB.",
       "deliveryTitle": "Livraison et paiement",
       "deliveryBody": "Paiement à la livraison. Les frais et délais de livraison sont indiqués avant la confirmation de la commande.",
+      "photoNote": "Photo d’illustration du produit.",
       "previewNote": "Aperçu du design sur le produit.",
       "creatorTitle": "Le créateur",
       "creatorLink": "Voir la boutique de {name}"

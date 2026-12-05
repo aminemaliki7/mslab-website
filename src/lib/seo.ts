@@ -14,13 +14,16 @@ type PageMetadataInput = {
   description: string;
   /** Set false for thank-you pages, filtered searches, etc. */
   index?: boolean;
+  /** Share image for this page (e.g. a product photo); the brand image otherwise. */
+  image?: { url: string; width?: number; height?: number; alt: string };
 };
 
 /**
  * Localized metadata with canonical + hreflang alternates (x-default → fr).
  * Only languages enabled in /admin/settings/company are announced as alternates.
  */
-export async function buildPageMetadata({ locale, route, title, description, index = true }: PageMetadataInput): Promise<Metadata> {
+export async function buildPageMetadata({ locale, route, title, description, index = true, image }: PageMetadataInput): Promise<Metadata> {
+  const shareImage = image ?? DEFAULT_OG_IMAGE;
   const { enabledLocales } = await getSiteSettings();
   const { languages: all, xDefault } = alternatePaths(route);
   // Keys are hreflang codes (fr-MA, ar-MA, en): the site targets Morocco for French and Arabic.
@@ -46,9 +49,9 @@ export async function buildPageMetadata({ locale, route, title, description, ind
       url: canonical,
       locale: localeMeta[locale].ogLocale,
       alternateLocale: enabledLocales.filter((l) => l !== locale).map((l) => localeMeta[l].ogLocale),
-      images: [DEFAULT_OG_IMAGE],
+      images: [shareImage],
     },
-    twitter: { card: "summary_large_image", title, description, images: [DEFAULT_OG_IMAGE.url] },
+    twitter: { card: "summary_large_image", title, description, images: [shareImage.url] },
     robots: index ? undefined : { index: false, follow: true },
   };
 }

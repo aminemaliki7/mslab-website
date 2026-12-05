@@ -25,6 +25,7 @@
   --color-cyan-800: #085870;
   --color-cyan-50: #e7f2f5;
   --color-cyan-300: #5ba7bc; /* accent text on dark ink */
+  --color-crimson-800: #9c0d29; /* owner red (heat-press artwork): tiny markers only, e.g. the Creators cart count (7.8:1 on ivory) */
   --color-charcoal: #131517; /* 3D printing film frame (matches the film's studio backdrop) */
   /* Process colors: printer's control strip only (docs/ART_DIRECTION.md) — never UI fills. */
   --color-process-c: #0b6e8a;
@@ -63,6 +64,8 @@
   --font-arabic: var(--font-plex-arabic), var(--font-jost), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-brand: var(--font-anton), var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-serif-arabic: var(--font-naskh-arabic), var(--font-plex-arabic), serif;
 
   /* Shape & motion */
   --radius-control: 12px; /* fields; buttons are full pills (components/ui/button.tsx) */
@@ -312,6 +315,20 @@
     letter-spacing: 0;
     line-height: 1.4;
   }
+  /* MSLAB Creators editorial headings (DESIGN_SYSTEM.md §13): a light serif; Arabic gets Naskh,
+     never a mirrored Latin face. */
+  .type-serif {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+  }
+  :lang(ar) .type-serif {
+    font-family: var(--font-serif-arabic);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
   /* Navigation and buttons: small capitals with air between letters. */
   .type-caps {
     text-transform: uppercase;
@@ -467,6 +484,21 @@
     }
     .lift:hover .lift-photo { transform: scale(1.045); }
   }
+}
+
+/*
+ * ─── MSLAB Creators "Édition" (docs/DESIGN_SYSTEM.md §13) ─────────────────────────────────
+ * The creator shop is editorial and rectangular: shared controls (form fields, the site's pill
+ * buttons) lose their round corners inside the section's <main data-edition>. Header and footer
+ * are built square already. Small round markers (spans) keep their shape.
+ */
+[data-edition] {
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --radius-tile: 0px;
+}
+[data-edition] :is(a, button).rounded-full {
+  border-radius: 0;
 }
 
 /*

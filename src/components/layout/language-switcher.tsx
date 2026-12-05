@@ -17,6 +17,8 @@ type Props = {
   available: readonly Locale[];
   /** "touch": 44 px segments for the mobile menu; default: the compact desktop pill. */
   size?: "compact" | "touch";
+  /** "plain": text links with an underlined current language (MSLAB Creators header). */
+  tone?: "light" | "plain";
 };
 
 /**
@@ -31,13 +33,14 @@ export function LanguageLinks({
   pathname,
   alternates = null,
   size = "compact",
+  tone = "light",
 }: Props & { pathname: string | null; alternates?: Partial<Record<Locale, string>> | null }) {
   const shown = locales.filter((l) => available.includes(l));
   if (shown.length < 2) return null;
   const touch = size === "touch";
   return (
     <nav aria-label={label} className={className}>
-      <ul className={cn("border-line flex items-center rounded-full border", touch ? "p-1" : "p-0.5")}>
+      <ul className={cn("flex items-center", tone === "plain" ? "gap-1" : cn("border-line rounded-full border", touch ? "p-1" : "p-0.5"))}>
         {shown.map((locale) => {
           const isCurrent = locale === current;
           return (
@@ -49,12 +52,20 @@ export function LanguageLinks({
                 aria-current={isCurrent ? "true" : undefined}
                 prefetch={false}
                 className={cn(
-                  "inline-flex items-center justify-center rounded-full font-semibold transition-colors",
-                  touch
-                    ? "h-11 min-w-12 px-3 text-sm active:scale-95"
-                    : // Touch tablets get a bigger target; mouse users keep the compact pill.
-                      "h-7 min-w-7 px-1.5 text-[11px] pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:text-xs",
-                  isCurrent ? "bg-primary text-on-primary" : "text-fg-muted hover:text-fg hover:bg-surface",
+                  "inline-flex items-center justify-center transition-colors",
+                  tone === "plain"
+                    ? cn(
+                        "min-h-11 min-w-9 px-1 text-[13px] tracking-wide underline-offset-[6px]",
+                        isCurrent ? "text-[#193642] underline decoration-1" : "text-[#193642]/60 hover:text-[#193642]",
+                      )
+                    : cn(
+                        "rounded-full font-semibold",
+                        touch
+                          ? "h-11 min-w-12 px-3 text-sm active:scale-95"
+                          : // Touch tablets get a bigger target; mouse users keep the compact pill.
+                            "h-7 min-w-7 px-1.5 text-[11px] pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:text-xs",
+                        isCurrent ? "bg-primary text-on-primary" : "text-fg-muted hover:text-fg hover:bg-surface",
+                      ),
                   locale === "ar" && "font-[family-name:var(--font-arabic)]",
                 )}
               >

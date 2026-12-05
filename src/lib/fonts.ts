@@ -1,4 +1,4 @@
-import { Anton, Archivo, Geist, Geist_Mono, IBM_Plex_Sans_Arabic, Inter, Jost } from "next/font/google";
+import { Anton, Archivo, Geist, Geist_Mono, IBM_Plex_Sans_Arabic, Instrument_Serif, Inter, Jost, Noto_Naskh_Arabic } from "next/font/google";
 
 /**
  * Geist is the primary UI font and is preloaded. The Arabic and mono fonts are NOT preloaded:
@@ -59,7 +59,29 @@ export const plexArabic = IBM_Plex_Sans_Arabic({
   preload: false,
 });
 
-export const fontVariables = `${jost.variable} ${anton.variable} ${archivo.variable} ${geist.variable} ${geistMono.variable} ${plexArabic.variable}`;
+/**
+ * MSLAB Creators editorial headings (docs/DESIGN_SYSTEM.md §13): Instrument Serif for Latin,
+ * Noto Naskh Arabic for Arabic (a calligraphic text face, so Arabic headings read as Arabic, not
+ * as a mirrored Latin layout). Used only in the Creators section, so neither is preloaded.
+ */
+export const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
+});
+
+export const naskhArabic = Noto_Naskh_Arabic({
+  variable: "--font-naskh-arabic",
+  subsets: ["arabic"],
+  weight: ["500", "600"],
+  display: "swap",
+  preload: false,
+});
+
+export const fontVariables = `${jost.variable} ${anton.variable} ${archivo.variable} ${geist.variable} ${geistMono.variable} ${plexArabic.variable} ${instrumentSerif.variable} ${naskhArabic.variable}`;
 
 /**
  * Inter — the back office's UI font only (ADR-029: the admin has its own work-tool design,

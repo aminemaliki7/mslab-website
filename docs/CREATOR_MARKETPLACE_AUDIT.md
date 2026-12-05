@@ -309,7 +309,7 @@ Built locally on the working tree. **Nothing has been applied to any Supabase pr
 | Routes, flag, proxy | `src/i18n/routes.ts` (six `creator-*` sections), `src/config/features.ts`, `src/proxy.ts`, `src/lib/supabase/proxy-session.ts` (`refreshCreatorSession`) |
 | Domain module | `src/features/creators/` — `schema.ts` (Zod), `db-types.ts` (temporary types), `submit.ts`, `access.ts`, `actions.ts` (public), `account-actions.ts` (creator), `admin-actions.ts`, `notifications.ts`, `admin-dictionary.ts`, `admin-labels.ts` |
 | Terms | `src/content/creator-terms/index.ts` (FR/AR/EN draft, version `2026-12-04`, SHA-256 of the text stored with each acceptance) |
-| Public pages | `src/app/[lang]/(site)/creator-apply`, `creator-status` |
+| Public pages | `src/app/[lang]/(creators)/creator-apply`, `creator-status` (route group with its own header and footer, see CREATOR_SHOP_PROPOSAL.md §9) |
 | Creator pages | `creator-sign-in`, `creator-terms`, `creator-workspace`, `creator-studio` (gate only) |
 | Components | `src/components/creators/*`, `src/components/admin/creator-forms.tsx` |
 | Admin | `src/app/admin/(panel)/creators/applications` (+ `[id]`), `creators/accounts` (+ `[id]`); menu entry "Créateurs" under *More* |

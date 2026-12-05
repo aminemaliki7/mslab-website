@@ -69,7 +69,7 @@ export function CartView({ locale, t }: { locale: Locale; t: Dictionary["creator
           return (
             <li key={line.variantId} className="flex gap-4 py-5">
               <Link href={localizedPath(locale, { route: "creator-product", creator: line.creator.slug, product: line.slug })} className="bg-paper-100 w-24 shrink-0 overflow-hidden rounded-[var(--radius-control)] sm:w-32">
-                <ShopProductVisual productKey={line.productKey} mockups={line.mockups} preview={line.preview} label="" sizes="128px" />
+                <ShopProductVisual productKey={line.productKey} mockups={line.mockups} preview={line.preview} label="" seed={line.slug} sizes="128px" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-fg font-semibold">{title}</p>
