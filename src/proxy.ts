@@ -1,10 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, hasLocale } from "@/i18n/config";
 import { negotiateLocale } from "@/i18n/negotiate";
-import { STUDIO_ENABLED } from "@/config/features";
-import { entityFromPath, localizedPath, resolveLocalizedPath, sectionOfPath, splitLocale } from "@/i18n/routes";
+import { CREATORS_ENABLED, STUDIO_ENABLED } from "@/config/features";
+import {
+  CREATOR_SECTIONS,
+  CREATOR_SESSION_SECTIONS,
+  entityFromPath,
+  localizedPath,
+  resolveLocalizedPath,
+  sectionOfPath,
+  shopEntityFromPath,
+  splitLocale,
+} from "@/i18n/routes";
+import { shopAddressExists } from "@/lib/creator-shop-index";
 import { checkEntitySlug } from "@/lib/entity-slug-index";
-import { refreshAdminSession } from "@/lib/supabase/proxy-session";
+import { refreshAdminSession, refreshCreatorSession } from "@/lib/supabase/proxy-session";
 
 /** Any path the route tree does not know: served by app/[lang]/(site)/[...rest] (404). */
 const NOT_FOUND_SEGMENT = "__missing";
@@ -24,6 +34,11 @@ export async function proxy(request: NextRequest) {
   // Back office: only refresh the auth session; authorization happens in pages/actions.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     return refreshAdminSession(request);
+  }
+
+  // MSLAB Creators tracking links (/c/<code>): not localized, handled by app/c/[code]/route.ts.
+  if (pathname.startsWith("/c/")) {
+    return CREATORS_ENABLED ? NextResponse.next() : NextResponse.rewrite(new URL(`/fr/${NOT_FOUND_SEGMENT}`, request.url));
   }
 
   const { locale, rest } = splitLocale(pathname);
@@ -52,8 +67,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  // Studio switched off (config/features.ts): a real 404, like an unknown page.
-  if (!STUDIO_ENABLED && sectionOfPath(pathname) === "studio") {
+  // Studio / MSLAB Creators switched off (config/features.ts): a real 404, like an unknown page.
+  const section = sectionOfPath(pathname);
+  const creatorSection = (CREATOR_SECTIONS as readonly string[]).includes(section ?? "");
+  if ((!STUDIO_ENABLED && section === "studio") || (!CREATORS_ENABLED && creatorSection)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/${NOT_FOUND_SEGMENT}`;
+    url.search = "";
+    return NextResponse.rewrite(url);
+  }
+
+  // Shop pages (creator / creator product): real 404 for an unknown or unpublished address.
+  const shopEntity = CREATORS_ENABLED ? shopEntityFromPath(locale, rest) : null;
+  if (shopEntity && (await shopAddressExists(shopEntity.creator, shopEntity.product)) === false) {
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/${NOT_FOUND_SEGMENT}`;
     url.search = "";
@@ -77,12 +103,17 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (resolved.kind === "rewrite") {
+  const build = (init?: { request: NextRequest }) => {
+    if (resolved.kind !== "rewrite") return NextResponse.next(init);
     const url = request.nextUrl.clone();
     url.pathname = resolved.internalPath;
-    response = NextResponse.rewrite(url);
+    return NextResponse.rewrite(url, init);
+  };
+  // Creator workspace pages read the creator's session: refresh its cookies like /admin.
+  if ((CREATOR_SESSION_SECTIONS as readonly string[]).includes(section ?? "")) {
+    response = await refreshCreatorSession(request, build);
   } else {
-    response = NextResponse.next();
+    response = build();
   }
 
   // Remember the visitor's explicit language choice for future unprefixed visits.

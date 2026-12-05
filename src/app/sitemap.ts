@@ -1,18 +1,23 @@
 import type { MetadataRoute } from "next";
 import { isLegalDocumentIndexable, orderedLegalDocuments } from "@/content/legal";
 import { listSitemapEntities } from "@/features/catalog/queries";
+import { listShopSlugs } from "@/features/creators/shop";
 import { getSiteSettings } from "@/features/settings/queries";
 import { defaultLocale, localeMeta, type Locale } from "@/i18n/config";
 import { localizedPath, type RouteKey } from "@/i18n/routes";
 import { siteUrl } from "@/lib/env";
-import { STUDIO_ENABLED } from "@/config/features";
+import { CREATORS_ENABLED, STUDIO_ENABLED } from "@/config/features";
 
 /**
  * sitemap.xml: every indexable public page in every ENABLED locale, with hreflang alternates.
  * Excluded on purpose: search/filter URLs, legal documents until validated, admin.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [settings, entities] = await Promise.all([getSiteSettings(), listSitemapEntities()]);
+  const [settings, entities, shop] = await Promise.all([
+    getSiteSettings(),
+    listSitemapEntities(),
+    CREATORS_ENABLED ? listShopSlugs() : Promise.resolve({ creators: [], products: [] }),
+  ]);
   const enabled = settings.enabledLocales;
 
   const entry = (routes: Partial<Record<Locale, RouteKey>>, lastModified?: string): MetadataRoute.Sitemap => {
@@ -39,6 +44,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { route: "quote" },
     { route: "track" },
     ...(STUDIO_ENABLED ? [{ route: "studio" } as const] : []),
+    // Only the public application page: status, sign-in and workspace pages are never indexed.
+    ...(CREATORS_ENABLED ? [{ route: "creator-apply" } as const] : []),
+    // Shop home and index (D10); cart and checkout are noindex.
+    ...(CREATORS_ENABLED ? ([{ route: "creators" }, { route: "shop" }] as const) : []),
   ];
   // Legal documents stay out of the sitemap while they are drafts (noindex until validated).
   for (const doc of orderedLegalDocuments) {
@@ -49,6 +58,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticKeys.flatMap((key) => entry(same(key))),
+    // Creator and product slugs are the same in every language.
+    ...shop.creators.flatMap((slug) => entry(same({ route: "creator", slug }))),
+    ...shop.products.flatMap(({ creator, product }) => entry(same({ route: "creator-product", creator, product }))),
     ...entities.flatMap((entity) =>
       entry(
         Object.fromEntries(

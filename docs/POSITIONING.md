@@ -12,6 +12,13 @@ personalized products and corporate orders.
 - **Hard constraint:** bulk orders only, quoted per project. MSLAB does not sell single
   customized items or retail products. No cart, no "buy now", no unit prices. Every journey
   ends in a quote.
+- **Exception — MSLAB Creators (decision D1, approved 2026-12-04):** a separate, clearly
+  labelled area where approved creators publish designs on MSLAB products and MSLAB makes,
+  sells and delivers them unit by unit (`docs/CREATOR_MARKETPLACE_AUDIT.md`). The exception is
+  limited to that area: the main site, its pages and its CTAs keep the bulk-and-quote rule
+  above. Switched on 2026-12-05 (`CREATORS_ENABLED`) and reached **from the footer only** — never
+  from the header or the B2B pages. Prices appear only once MSLAB sets them (`marketplace_prices`,
+  decision D7); online orders open with Phase 4.
 
 ## 2. Core services (owner-confirmed; `src/config/production-lines.ts`)
 1. Printing & reprographics.

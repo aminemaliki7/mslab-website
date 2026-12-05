@@ -7,6 +7,7 @@
  * and action re-checks with requireAdmin()/requirePermission(), and RLS is the real boundary.
  * Modules without a backend yet (priced quotes, invoices, social media) are not listed.
  */
+import { CREATORS_ENABLED } from "@/config/features";
 import type { AdminShellDict } from "./shell-dictionary";
 
 export type NavIcon =
@@ -103,6 +104,20 @@ export const NAV: NavEntry[] = [
       { href: "/admin/catalog/studio", key: "studio", permission: SITE },
     ],
   },
+  // MSLAB Creators (config/features.ts): hidden until the programme is switched on.
+  ...(CREATORS_ENABLED
+    ? [
+        {
+          key: "creators",
+          icon: "brush",
+          more: true,
+          tabs: [
+            { href: "/admin/creators/applications", key: "creatorApplications", permission: "creators.applications.review" },
+            { href: "/admin/creators/accounts", key: "creatorAccounts", permission: "creators.manage" },
+          ],
+        } satisfies NavEntry,
+      ]
+    : []),
   {
     key: "team",
     icon: "shield",

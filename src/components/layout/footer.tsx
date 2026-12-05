@@ -3,6 +3,7 @@ import { CookieSettingsButton } from "@/components/consent/cookie-settings-butto
 import { Container } from "@/components/ui/layout";
 import { orderedLegalDocuments } from "@/content/legal";
 import { MailIcon, MapPinIcon, PhoneIcon } from "@/components/ui/icons";
+import { CREATORS_ENABLED } from "@/config/features";
 import { getSiteSettings } from "@/features/settings/queries";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath, quoteFormHref } from "@/i18n/routes";
@@ -28,6 +29,8 @@ export async function Footer() {
     { href: localizedPath(locale, { route: "contact" }), label: dict.nav.contact },
     { href: quoteFormHref(locale), label: dict.common.requestQuote },
     { href: localizedPath(locale, { route: "track" }), label: dict.footer.tracking },
+    // D11: the shop is reached from the footer only — never from the B2B header.
+    ...(CREATORS_ENABLED ? [{ href: localizedPath(locale, { route: "creators" }), label: dict.creatorShop.nav.label }] : []),
   ];
 
   const legalLinks = orderedLegalDocuments.map((doc) => ({

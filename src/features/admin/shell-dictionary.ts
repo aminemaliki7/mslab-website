@@ -16,6 +16,7 @@ const fr = {
     website: "Site web",
     team: "Équipe",
     settings: "Paramètres",
+    creators: "Créateurs",
   },
   tabs: {
     today: "Aujourd'hui",
@@ -44,6 +45,8 @@ const fr = {
     company: "Entreprise",
     businessConfig: "Catégories stock & dépenses",
     numbering: "Numérotation",
+    creatorApplications: "Candidatures créateurs",
+    creatorAccounts: "Comptes créateurs",
   },
   items: {
     dashboard: "Tableau de bord",
@@ -283,6 +286,7 @@ const en: AdminShellDict = {
     website: "Website",
     team: "Team",
     settings: "Settings",
+    creators: "Creators",
   },
   tabs: {
     today: "Today",
@@ -311,6 +315,8 @@ const en: AdminShellDict = {
     company: "Company",
     businessConfig: "Stock & expense categories",
     numbering: "Numbering",
+    creatorApplications: "Creator applications",
+    creatorAccounts: "Creator accounts",
   },
   items: {
     dashboard: "Dashboard",
@@ -548,6 +554,7 @@ const ar: AdminShellDict = {
     website: "الموقع",
     team: "الفريق",
     settings: "الإعدادات",
+    creators: "المبدعون",
   },
   tabs: {
     today: "اليوم",
@@ -576,6 +583,8 @@ const ar: AdminShellDict = {
     company: "الشركة",
     businessConfig: "فئات المخزون والمصاريف",
     numbering: "الترقيم",
+    creatorApplications: "ترشيحات المبدعين",
+    creatorAccounts: "حسابات المبدعين",
   },
   items: {
     dashboard: "لوحة القيادة",

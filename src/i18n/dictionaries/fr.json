@@ -1489,5 +1489,335 @@
       "newRequest": "Faire une nouvelle demande",
       "noJs": "L'envoi de fichier nécessite JavaScript. Remplissez le formulaire ou écrivez-nous."
     }
+  },
+  "creators": {
+    "meta": {
+      "applyTitle": "Devenir créateur MSLAB",
+      "applyDescription": "Créateurs, artistes, influenceurs : proposez vos designs sur les produits MSLAB. MSLAB fabrique, vend et livre ; vous touchez une commission sur chaque vente.",
+      "statusTitle": "Suivi de candidature créateur",
+      "statusDescription": "Consultez l'état de votre candidature MSLAB Creators avec sa référence et votre adresse e-mail.",
+      "signInTitle": "Connexion créateur",
+      "workspaceTitle": "Espace créateur",
+      "termsTitle": "Conditions du programme créateurs",
+      "studioTitle": "Studio créateur"
+    },
+    "apply": {
+      "eyebrow": "MSLAB Creators",
+      "title": "Vos designs, fabriqués et vendus par MSLAB",
+      "lead": "Vous créez, MSLAB s'occupe du reste : fabrication, vente, livraison et service client. Vous touchez une commission sur chaque vente.",
+      "howTitle": "Comment ça marche",
+      "steps": [
+        {
+          "title": "Envoyez votre candidature",
+          "body": "Présentez votre travail et vos réseaux. MSLAB étudie chaque candidature."
+        },
+        {
+          "title": "Créez vos produits",
+          "body": "Une fois approuvé, vous appliquez vos designs sur les produits du catalogue MSLAB."
+        },
+        {
+          "title": "Partagez, MSLAB livre",
+          "body": "Vous faites la promotion ; MSLAB fabrique, encaisse, livre et vous verse votre commission."
+        }
+      ],
+      "formTitle": "Votre candidature",
+      "formLead": "Tous les champs marqués * sont obligatoires. Ajoutez au moins un lien vers votre travail.",
+      "city": "Ville",
+      "description": "Présentez-vous et décrivez votre travail",
+      "descriptionHint": "Votre univers, votre audience, les produits que vous aimeriez créer. 30 caractères minimum.",
+      "socialTitle": "Vos réseaux",
+      "socialHint": "Les comptes où vous publiez votre travail.",
+      "network": "Réseau",
+      "url": "Adresse du compte",
+      "portfolioTitle": "Exemples de votre travail",
+      "portfolioHint": "Liens vers un portfolio, des visuels ou un dossier partagé (jusqu'à 5).",
+      "portfolioUrl": "Lien {n}",
+      "addRow": "Ajouter un lien",
+      "consent": "J'accepte que MSLAB utilise ces informations pour étudier ma candidature et me recontacter.",
+      "submit": "Envoyer ma candidature",
+      "successTitle": "Candidature envoyée",
+      "successBody": "Merci. MSLAB étudie votre candidature et vous répond par e-mail. Vous pouvez suivre son état avec votre référence.",
+      "successReference": "Référence de votre candidature : {reference}",
+      "statusLink": "Suivre ma candidature",
+      "alreadyApproved": "Déjà approuvé ?",
+      "signInLink": "Se connecter à l'espace créateur"
+    },
+    "networks": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "behance": "Behance",
+      "x": "X",
+      "website": "Site web",
+      "other": "Autre"
+    },
+    "status": {
+      "title": "Suivi de candidature",
+      "lead": "Entrez la référence reçue après l'envoi de votre candidature et votre adresse e-mail.",
+      "reference": "Référence de la candidature",
+      "referenceHint": "Par ex. CRE-2026-000123.",
+      "submit": "Voir l'état",
+      "notFound": "Aucune candidature ne correspond à cette référence et cette adresse e-mail.",
+      "resultTitle": "Candidature {reference}",
+      "receivedOn": "Reçue le {date}",
+      "reviewedOn": "Décision du {date}",
+      "statuses": {
+        "pending": "Reçue",
+        "under_review": "En cours d'examen",
+        "approved": "Approuvée",
+        "rejected": "Non retenue"
+      },
+      "help": {
+        "pending": "Votre candidature a bien été reçue. Elle sera examinée prochainement.",
+        "under_review": "MSLAB examine votre candidature.",
+        "approved": "Bienvenue ! Connectez-vous à l'espace créateur avec cette adresse e-mail.",
+        "rejected": "Votre candidature n'a pas été retenue."
+      },
+      "reasonTitle": "Motif",
+      "signInCta": "Se connecter",
+      "applyAgain": "Envoyer une nouvelle candidature"
+    },
+    "signIn": {
+      "title": "Connexion créateur",
+      "lead": "Réservé aux créateurs approuvés. Recevez un code de connexion par e-mail : aucun mot de passe à retenir.",
+      "email": "Adresse e-mail de votre candidature",
+      "sendCode": "Recevoir un code",
+      "codeSent": "Si cette adresse correspond à un créateur approuvé, un code de connexion vient de lui être envoyé. Il est valable peu de temps.",
+      "code": "Code reçu par e-mail",
+      "codeHint": "Les chiffres du code, sans espace.",
+      "verify": "Se connecter",
+      "changeEmail": "Utiliser une autre adresse",
+      "notCreator": "Pas encore créateur ?",
+      "applyLink": "Envoyer une candidature",
+      "errors": {
+        "invalid_code": "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.",
+        "not_allowed": "Cette adresse n'a pas accès à l'espace créateur.",
+        "rate_limited": "Trop de tentatives. Réessayez dans quelques minutes.",
+        "server_error": "La connexion a échoué. Réessayez dans un instant."
+      }
+    },
+    "terms": {
+      "title": "Conditions du programme",
+      "lead": "Lisez et acceptez les conditions pour accéder à votre espace créateur.",
+      "version": "Version du {version}",
+      "accept": "J'ai lu et j'accepte les conditions du programme MSLAB Creators.",
+      "submit": "Accepter et continuer",
+      "errors": {
+        "terms_outdated": "Les conditions ont changé. Rechargez la page pour lire la nouvelle version.",
+        "consent_required": "Cochez la case pour accepter les conditions.",
+        "not_allowed": "Votre compte n'a pas accès à l'espace créateur.",
+        "server_error": "L'enregistrement a échoué. Réessayez."
+      }
+    },
+    "workspace": {
+      "title": "Espace créateur",
+      "greeting": "Bonjour {name}",
+      "signOut": "Se déconnecter",
+      "nav": {
+        "home": "Accueil",
+        "studio": "Studio",
+        "terms": "Conditions"
+      },
+      "states": {
+        "not_creator": {
+          "title": "Accès réservé aux créateurs approuvés",
+          "body": "Cette adresse e-mail n'est liée à aucun compte créateur. Si vous avez envoyé une candidature, suivez son état avec votre référence."
+        },
+        "suspended": {
+          "title": "Compte suspendu",
+          "body": "Votre compte créateur est suspendu. Contactez MSLAB pour en savoir plus."
+        },
+        "blocked": {
+          "title": "Compte bloqué",
+          "body": "Votre compte créateur est bloqué."
+        },
+        "terms_unavailable": {
+          "title": "Espace bientôt disponible",
+          "body": "Votre compte est prêt. MSLAB finalise les conditions du programme : vous pourrez les accepter et accéder à votre espace très prochainement."
+        }
+      },
+      "reason": "Motif : {reason}",
+      "nextTitle": "Prochaines étapes",
+      "nextBody": "La création de produits, le suivi des ventes et des commissions arrivent dans les prochaines versions de votre espace.",
+      "profileTitle": "Votre profil",
+      "profileLead": "Ces informations apparaîtront sur votre future boutique MSLAB.",
+      "displayName": "Nom affiché",
+      "slug": "Adresse de votre boutique",
+      "slugHint": "3 à 40 caractères : lettres minuscules, chiffres et tirets.",
+      "bio": "Présentation",
+      "save": "Enregistrer",
+      "saved": "Profil enregistré.",
+      "errors": {
+        "not_allowed": "Votre compte n'a pas accès à cette action.",
+        "server_error": "L'enregistrement a échoué. Réessayez."
+      }
+    },
+    "studio": {
+      "title": "Studio créateur",
+      "lead": "Le studio de création de produits ouvrira dans la prochaine version de votre espace."
+    },
+    "errors": {
+      "no_work": "Ajoutez au moins un lien vers vos réseaux ou votre travail.",
+      "too_many_links": "Trop de liens.",
+      "invalid_slug": "Adresse invalide : 3 à 40 caractères, lettres minuscules, chiffres et tirets.",
+      "slug_reserved": "Cette adresse est réservée. Choisissez-en une autre.",
+      "slug_taken": "Cette adresse est déjà utilisée par un autre créateur.",
+      "invalid_code": "Le code se compose de 6 à 10 chiffres.",
+      "invalid_reference": "Référence invalide (format CRE-2026-000123).",
+      "duplicate_application": "Une candidature est déjà en cours pour cette adresse e-mail. Suivez son état avec votre référence.",
+      "terms_outdated": "Les conditions ont changé. Rechargez la page.",
+      "not_allowed": "Action non autorisée."
+    }
+  },
+  "creatorShop": {
+    "meta": {
+      "creatorsTitle": "MSLAB Creators — créateurs marocains",
+      "creatorsDescription": "Découvrez les créateurs MSLAB et leurs designs, fabriqués, emballés et livrés par MSLAB.",
+      "shopTitle": "Boutique MSLAB Creators",
+      "shopDescription": "T-shirts, hoodies, mugs et sacs dessinés par des créateurs, fabriqués et livrés par MSLAB.",
+      "creatorDescription": "Les créations de {name}, fabriquées et livrées par MSLAB.",
+      "productDescription": "{title} par {creator}, fabriqué et livré par MSLAB.",
+      "cartTitle": "Panier",
+      "checkoutTitle": "Commande"
+    },
+    "nav": {
+      "label": "MSLAB Creators",
+      "home": "Créateurs",
+      "shop": "Boutique",
+      "cart": "Panier",
+      "cartCount": "Panier, articles : {count}",
+      "apply": "Devenir créateur"
+    },
+    "demo": "Démonstration locale : créateurs, produits et prix fictifs. Aucune commande n'est enregistrée.",
+    "currency": "DH",
+    "price": "{amount} DH",
+    "landing": {
+      "eyebrow": "MSLAB Creators",
+      "title": "Des créateurs marocains, fabriqués par MSLAB",
+      "lead": "Chaque création est imprimée, contrôlée, emballée et livrée par MSLAB. Les créateurs dessinent, MSLAB s'occupe du reste.",
+      "creatorsTitle": "Les créateurs",
+      "productsTitle": "Nouveautés",
+      "seeAll": "Voir toute la boutique",
+      "empty": "Les premières créations arrivent bientôt.",
+      "productCount": "Créations : {count}",
+      "applyTitle": "Vous créez ?",
+      "applyBody": "Envoyez votre candidature : MSLAB étudie chaque profil et fabrique vos designs.",
+      "applyCta": "Devenir créateur"
+    },
+    "shopIndex": {
+      "eyebrow": "MSLAB Creators",
+      "title": "Boutique",
+      "lead": "Toutes les créations publiées, fabriquées et livrées par MSLAB.",
+      "empty": "Aucune création n'est publiée pour le moment."
+    },
+    "creator": {
+      "eyebrow": "Créateur MSLAB",
+      "productsTitle": "Ses créations",
+      "empty": "Ce créateur n'a pas encore publié de création.",
+      "linksTitle": "Retrouvez {name}"
+    },
+    "card": {
+      "by": "par {name}",
+      "from": "À partir de {price}",
+      "priceSoon": "Prix bientôt disponible"
+    },
+    "product": {
+      "by": "par {name}",
+      "color": "Couleur",
+      "size": "Taille",
+      "quantity": "Quantité",
+      "decrease": "Diminuer la quantité",
+      "increase": "Augmenter la quantité",
+      "add": "Ajouter au panier",
+      "added": "Ajouté au panier.",
+      "viewCart": "Voir le panier",
+      "chooseSize": "Choisissez une taille.",
+      "unavailable": "Ce produit n'est pas disponible pour le moment.",
+      "madeTitle": "Fabriqué par MSLAB",
+      "madeBody": "Impression, contrôle qualité, emballage et livraison sont assurés par MSLAB.",
+      "deliveryTitle": "Livraison et paiement",
+      "deliveryBody": "Paiement à la livraison. Les frais et délais de livraison sont indiqués avant la confirmation de la commande.",
+      "previewNote": "Aperçu du design sur le produit.",
+      "creatorTitle": "Le créateur",
+      "creatorLink": "Voir la boutique de {name}"
+    },
+    "cart": {
+      "title": "Panier",
+      "lead": "Les prix sont vérifiés par MSLAB à chaque modification.",
+      "empty": "Votre panier est vide.",
+      "emptyCta": "Découvrir la boutique",
+      "remove": "Retirer {title} du panier",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire : {price}",
+      "subtotal": "Sous-total",
+      "shipping": "Livraison",
+      "shippingLater": "Indiquée à la commande",
+      "total": "Total",
+      "checkout": "Passer la commande",
+      "unavailable": "Plus disponible : non compté dans le total.",
+      "loading": "Calcul du panier…",
+      "error": "Le panier n'a pas pu être calculé. Réessayez.",
+      "continue": "Continuer mes achats",
+      "summary": "Récapitulatif"
+    },
+    "checkout": {
+      "title": "Commande",
+      "lead": "Sans compte : vos coordonnées servent uniquement à préparer et livrer votre commande.",
+      "contactTitle": "Vos coordonnées",
+      "deliveryTitle": "Livraison",
+      "fullName": "Nom complet",
+      "phone": "Téléphone",
+      "phoneHint": "MSLAB vous appelle pour confirmer la commande avant la fabrication.",
+      "email": "E-mail (facultatif)",
+      "emailHint": "Pour recevoir la confirmation et le suivi.",
+      "city": "Ville",
+      "address": "Adresse de livraison",
+      "addressHint": "Rue, numéro, quartier, repère éventuel.",
+      "notes": "Remarque (facultatif)",
+      "paymentTitle": "Paiement",
+      "paymentCod": "Paiement à la livraison, en espèces.",
+      "consent": "J'accepte que MSLAB utilise ces informations pour traiter et livrer ma commande.",
+      "privacyLink": "Politique de confidentialité",
+      "submit": "Confirmer la commande",
+      "notOpenTitle": "Commande non envoyée",
+      "notOpen": "La prise de commande en ligne n'est pas encore ouverte. Vos informations sont valides mais n'ont pas été enregistrées.",
+      "emptyCart": "Votre panier est vide.",
+      "backToCart": "Modifier le panier",
+      "errors": {
+        "required": "Ce champ est obligatoire.",
+        "phone": "Saisissez un numéro marocain valide.",
+        "email": "Adresse e-mail invalide.",
+        "consent": "Votre accord est nécessaire pour traiter la commande.",
+        "cart": "Votre panier a changé : vérifiez-le avant de confirmer.",
+        "form": "Vérifiez les champs signalés.",
+        "server": "La commande n'a pas pu être vérifiée. Réessayez."
+      }
+    },
+    "workspace": {
+      "title": "Ma boutique",
+      "lead": "Votre page publique, votre lien de partage et vos produits.",
+      "storeUrl": "Adresse de votre boutique",
+      "noSlug": "Choisissez l'adresse de votre boutique dans votre profil pour l'activer.",
+      "mainLink": "Votre lien de partage",
+      "mainLinkHint": "Partagez ce lien sur Instagram, TikTok ou WhatsApp : les visites passent par vous.",
+      "copy": "Copier le lien",
+      "copied": "Lien copié.",
+      "clicks": "Visites sur 30 jours : {recent} · au total : {total}",
+      "productsTitle": "Vos produits",
+      "productsEmpty": "La création de produits arrive avec le Studio créateur.",
+      "view": "Voir la page",
+      "statuses": {
+        "draft": "Brouillon",
+        "submitted": "Envoyé",
+        "under_review": "En revue",
+        "changes_requested": "Modifications demandées",
+        "approved": "Approuvé",
+        "published": "Publié",
+        "paused": "En pause",
+        "removed": "Retiré"
+      },
+      "error": "Votre boutique n'a pas pu être chargée."
+    }
   }
 }

@@ -23,16 +23,48 @@ const sections = {
   "custom-orders": { fr: "commandes-personnalisees", ar: "commandes-personnalisees", en: "custom-orders" },
   track: { fr: "suivi-commande", ar: "suivi-commande", en: "order-tracking" },
   studio: { fr: "studio", ar: "studio", en: "studio" },
+  // MSLAB Creators (config/features.ts → CREATORS_ENABLED).
+  "creator-apply": { fr: "devenir-createur", ar: "devenir-createur", en: "become-a-creator" },
+  "creator-status": { fr: "suivi-candidature", ar: "suivi-candidature", en: "application-status" },
+  "creator-sign-in": { fr: "connexion-createur", ar: "connexion-createur", en: "creator-sign-in" },
+  "creator-workspace": { fr: "espace-createur", ar: "espace-createur", en: "creator-workspace" },
+  "creator-terms": { fr: "conditions-createurs", ar: "conditions-createurs", en: "creator-terms" },
+  "creator-studio": { fr: "studio-createur", ar: "studio-createur", en: "creator-studio" },
+  // MSLAB Creators shop (docs/CREATOR_SHOP_PROPOSAL.md §3, D10). Creator and product slugs are
+  // the same in every language: /fr/createurs/<creator>, /fr/boutique/<creator>/<product>.
+  creators: { fr: "createurs", ar: "createurs", en: "creators" },
+  shop: { fr: "boutique", ar: "boutique", en: "shop" },
+  cart: { fr: "panier", ar: "panier", en: "cart" },
+  checkout: { fr: "commande", ar: "commande", en: "checkout" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type Section = keyof typeof sections;
+
+/** Every MSLAB Creators section (404 while CREATORS_ENABLED is off). */
+export const CREATOR_SECTIONS = [
+  "creator-apply",
+  "creator-status",
+  "creator-sign-in",
+  "creator-workspace",
+  "creator-terms",
+  "creator-studio",
+  "creators",
+  "shop",
+  "cart",
+  "checkout",
+] as const satisfies readonly Section[];
+
+/** Creator sections that read the creator's session (auth cookies refreshed by proxy.ts, never indexed). */
+export const CREATOR_SESSION_SECTIONS = ["creator-sign-in", "creator-workspace", "creator-terms", "creator-studio"] as const satisfies readonly Section[];
 
 export type RouteKey =
   | { route: "home" }
   | { route: Exclude<Section, "products"> }
   | { route: "service"; slug: string }
   | { route: "category"; slug: string }
-  | { route: "product"; slug: string };
+  | { route: "product"; slug: string }
+  | { route: "creator"; slug: string }
+  | { route: "creator-product"; creator: string; product: string };
 
 const internalSections = Object.keys(sections) as Section[];
 
@@ -86,6 +118,10 @@ export function localizedPath(locale: Locale, key: RouteKey): string {
       return `/${locale}/${sections.catalog[locale]}/${encodeURIComponent(key.slug)}`;
     case "product":
       return `/${locale}/${sections.products[locale]}/${encodeURIComponent(key.slug)}`;
+    case "creator":
+      return `/${locale}/${sections.creators[locale]}/${encodeURIComponent(key.slug)}`;
+    case "creator-product":
+      return `/${locale}/${sections.shop[locale]}/${encodeURIComponent(key.creator)}/${encodeURIComponent(key.product)}`;
     default:
       return `/${locale}/${sections[key.route][locale]}`;
   }
@@ -143,6 +179,23 @@ export function entityFromPath(locale: Locale, rest: string[]): { route: EntityR
     return null;
   }
   return { route: entitySections[section as keyof typeof entitySections], slug: decoded };
+}
+
+/**
+ * Shop pages whose segments are creator / product slugs (validated in proxy.ts):
+ * `/fr/createurs/<creator>` and `/fr/boutique/<creator>/<product>`.
+ */
+export function shopEntityFromPath(locale: Locale, rest: string[]): { creator: string; product: string | null } | null {
+  const [first, ...slugs] = rest;
+  const section = first ? sectionFromLocalized(locale, first) : undefined;
+  const expected = section === "creators" ? 1 : section === "shop" ? 2 : 0;
+  if (!expected || slugs.length !== expected) return null;
+  try {
+    const [creator, product] = slugs.map((s) => decodeURIComponent(s));
+    return { creator: creator!, product: product ?? null };
+  } catch {
+    return null;
+  }
 }
 
 /** Split a pathname into its locale and the remaining segments. */
