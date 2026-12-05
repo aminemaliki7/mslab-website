@@ -93,6 +93,8 @@ Status of each prerequisite: see `PRODUCTION_READINESS.md`.
 - Content mistakes: fix in the admin (changes are live immediately via cache tags).
 
 ## 7. Backups (free plan — manual)
+> An automated, encrypted nightly backup to Cloudflare R2 is proposed in `docs/ZERO_COST_HOSTING.md` §4. It is not active, and it needs an owner decision on the "outside CI" rule below.
+
 The free plan has no automatic backups. At least **weekly**, and before every production migration:
 ```bash
 npx supabase link --project-ref <prod-ref>
