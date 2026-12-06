@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSLAB — proposition de page d'accueil (maquette)</title>
+<!-- Static design mock-up for docs/WEBSITE_REDESIGN_PROPOSAL.md. Not part of the app build. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#F7F6F2; --ivory-2:#EFEDE6; --white:#fff;
+    --ink:#193642; --ink-70:rgba(25,54,66,.72); --ink-15:rgba(25,54,66,.15);
+    --teal:#0B6E8A; --teal-hover:#085870; --red:#9C0D29;
+    --serif:"Instrument Serif",Georgia,serif; --sans:"Jost",system-ui,sans-serif;
+    --w:75rem;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ivory);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{max-width:var(--w);margin-inline:auto;padding-inline:clamp(1rem,4vw,2rem)}
+  h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0;text-wrap:balance}
+  h1{font-size:clamp(2.25rem,5vw,3.4rem);line-height:1.05}
+  h2{font-size:clamp(1.75rem,3.2vw,2.25rem);line-height:1.1}
+  h3{font-size:1.45rem;line-height:1.2}
+  p{margin:0}
+  .muted{color:var(--ink-70)}
+  .rule{border-top:1px solid var(--ink-15)}
+  .btn{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;padding:0 1.4rem;font:500 15px var(--sans);text-decoration:none;border:1px solid transparent;transition:background .15s}
+  .btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:var(--teal-hover)}
+  .btn-line{border-color:var(--ink);color:var(--ink)}.btn-line:hover{background:var(--ink);color:#fff}
+  .link{display:inline-flex;gap:.4rem;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  .link:hover{color:var(--teal)}
+  .arrow::after{content:"→"}
+  [dir=rtl] .arrow::after{content:"←"}
+  section{padding-block:clamp(3.5rem,8vw,6rem)}
+  .head{display:grid;gap:1rem;align-items:end;padding-bottom:1.5rem;border-bottom:1px solid var(--ink-15)}
+  @media(min-width:900px){.head{grid-template-columns:7fr 5fr;gap:3rem}}
+
+  /* ── Header ───────────────────────────── */
+  .util{font-size:13px;border-bottom:1px solid var(--ink-15)}
+  .util .wrap{display:flex;justify-content:flex-end;gap:1.5rem;min-height:36px;align-items:center}
+  .util a{text-decoration:none}.util a:hover{text-decoration:underline}
+  .util .lang a[aria-current]{font-weight:600}
+  header.main .wrap{display:flex;align-items:center;gap:2rem;min-height:72px}
+  header.main img{height:38px;width:auto}
+  nav.primary{display:none;gap:1.75rem;font-size:15px;font-weight:500}
+  nav.primary a{text-decoration:none;padding-block:.4rem}
+  nav.primary a:hover{color:var(--teal)}
+  nav.primary .dd::after{content:"";display:inline-block;width:.45em;height:.45em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-.2em) rotate(45deg);margin-inline-start:.45em}
+  header.main .cta{margin-inline-start:auto}
+  @media(min-width:1024px){nav.primary{display:flex}}
+  .menu-btn{margin-inline-start:auto;border:1px solid var(--ink);background:none;min-height:44px;padding:0 1rem;font:500 14px var(--sans);color:var(--ink)}
+  @media(min-width:1024px){.menu-btn{display:none}}
+  @media(max-width:1023px){header.main .cta{display:none}}
+
+  /* ── Hero ─────────────────────────────── */
+  .hero{padding-block:clamp(2.5rem,6vw,4.5rem) clamp(3rem,7vw,5.5rem)}
+  .hero .grid{display:grid;gap:2.5rem}
+  @media(min-width:960px){.hero .grid{grid-template-columns:6fr 6fr;gap:4rem;align-items:center}}
+  .hero .lead{margin-top:1.4rem;font-size:clamp(1.02rem,1.4vw,1.12rem);max-width:36rem}
+  .hero .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+  .hero .terms{margin-top:1.75rem;padding-top:1rem;border-top:1px solid var(--ink-15);display:grid;gap:.35rem;font-size:14px;max-width:34rem}
+  .hero .terms b{font-weight:600}
+  .mosaic{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:10px;aspect-ratio:6/5}
+  .mosaic>*{min-height:0;overflow:hidden;position:relative;background:var(--white)}
+  .mosaic .big{grid-row:span 2}
+  .mosaic img{width:100%;height:100%;object-fit:cover}
+  figcaption{font-size:12.5px;color:var(--ink-70);margin-top:.5rem}
+
+  /* placeholder for photos that do not exist yet */
+  .shoot,.biz-photos>.shoot,.act .ph.shoot{background:repeating-linear-gradient(135deg,var(--ivory-2) 0 10px,#e8e5dc 10px 11px);display:flex;flex-direction:column;justify-content:flex-end;padding:1rem;color:var(--ink)}
+  .shoot strong{font:400 1.25rem/1.2 var(--serif)}
+  .shoot span{font-size:12.5px;color:var(--ink-70);margin-top:.3rem}
+  .shoot .tag{color:#fff;margin-top:0}
+  .tag{position:absolute;inset-block-start:10px;inset-inline-start:10px;background:var(--ink);color:#fff;font-size:11px;letter-spacing:.02em;padding:.2rem .5rem}
+
+  /* ── Activities index ─────────────────── */
+  .acts{list-style:none;margin:0;padding:0}
+  .act{display:grid;gap:1.25rem;padding-block:1.75rem;border-bottom:1px solid var(--ink-15);text-decoration:none}
+  @media(min-width:900px){.act{grid-template-columns:180px 1fr 1fr auto;gap:2.5rem;align-items:center}}
+  .act .ph{aspect-ratio:4/3;overflow:hidden;background:var(--white)}
+  .act .ph img{width:100%;height:100%;object-fit:cover}
+  .act h3{font-size:1.75rem}
+  .act .who{font-size:14px}
+  .act .who b{display:block;font-weight:600;color:var(--ink);margin-bottom:.1rem}
+  .act:hover h3{color:var(--teal)}
+
+  /* ── Product families ─────────────────── */
+  .fam{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem 10px;margin-top:2rem;list-style:none;padding:0}
+  @media(min-width:768px){.fam{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1100px){.fam{grid-template-columns:repeat(6,1fr)}}
+  .fam .ph{aspect-ratio:4/5;background:var(--white);overflow:hidden}
+  .fam .ph img{width:100%;height:100%;object-fit:contain;padding:8%}
+  .fam .ph.cover img{object-fit:cover;padding:0}
+  .fam h3{font-family:var(--sans);font-size:15px;font-weight:600;margin-top:.75rem}
+  .fam p{font-size:13.5px;margin-top:.15rem}
+  .methods{margin-top:2.5rem;display:grid;gap:1rem;align-items:start}
+  @media(min-width:900px){.methods{grid-template-columns:4fr 8fr;gap:3rem}}
+  .methods .todo{border:1px dashed var(--ink-70);padding:1rem 1.25rem;font-size:14px}
+  .methods ul{margin:.5rem 0 0;padding-inline-start:1.1rem}
+
+  /* ── Creators ─────────────────────────── */
+  .creators{background:var(--white)}
+  .creators .marker{display:block;width:28px;height:3px;background:var(--red);margin-bottom:1rem}
+  .steps{list-style:none;margin:2.25rem 0 0;padding:0;display:grid;gap:1.5rem}
+  @media(min-width:768px){.steps{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1100px){.steps{grid-template-columns:repeat(4,1fr);gap:2rem}}
+  .steps li{border-top:2px solid var(--ink);padding-top:1rem}
+  .steps .n{font-size:13px;font-weight:600;color:var(--ink-70)}
+  .steps h3{font-size:1.35rem;margin-top:.35rem}
+  .steps p{font-size:14.5px;margin-top:.4rem}
+  .steps .mslab{border-top-color:var(--teal)}
+  .shop{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem 10px;margin-top:3rem}
+  @media(min-width:900px){.shop{grid-template-columns:repeat(4,1fr)}}
+  .shop .ph{aspect-ratio:4/5;background:var(--ivory);overflow:hidden}
+  .shop .ph img{width:100%;height:100%;object-fit:cover}
+  .shop h3{font-family:var(--sans);font-size:15px;font-weight:500;margin-top:.6rem}
+  .shop p{font-size:13.5px}
+  .row-actions{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;margin-top:2.25rem}
+
+  /* ── Business ─────────────────────────── */
+  .biz{display:grid;gap:2.5rem}
+  @media(min-width:960px){.biz{grid-template-columns:5fr 7fr;gap:4rem;align-items:start}}
+  .orders{list-style:none;padding:0;margin:1.75rem 0 0;border-top:2px solid var(--ink)}
+  .orders li{display:flex;justify-content:space-between;gap:1rem;padding-block:.85rem;border-bottom:1px solid var(--ink-15);font-weight:500}
+  .orders li span{font-weight:400;color:var(--ink-70);font-size:14px;text-align:end}
+  .biz-photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .biz-photos>*{aspect-ratio:1;background:var(--white);overflow:hidden;position:relative}
+  .biz-photos img{width:100%;height:100%;object-fit:contain;padding:10%}
+  .biz-photos .wide{grid-column:span 2;aspect-ratio:2/1}
+  .flow{display:flex;flex-wrap:wrap;gap:.35rem .6rem;margin-top:1.5rem;font-size:14px}
+  .flow span{border:1px solid var(--ink-15);padding:.25rem .6rem;background:var(--white)}
+  .refs{margin-top:1.5rem;border:1px dashed var(--ink-70);padding:.9rem 1.1rem;font-size:13.5px}
+
+  /* ── Digital ──────────────────────────── */
+  .digital{background:var(--ink);color:#fff}
+  .digital .muted{color:rgba(255,255,255,.78)}
+  .digital .grid{display:grid;gap:2rem}
+  @media(min-width:960px){.digital .grid{grid-template-columns:6fr 5fr;gap:5rem;align-items:end}}
+  .digital ul{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.3)}
+  .digital li{padding-block:.8rem;border-bottom:1px solid rgba(255,255,255,.18);display:flex;justify-content:space-between;gap:1rem}
+  .digital li span{color:rgba(255,255,255,.7);font-size:14px;text-align:end}
+  .btn-inverse{background:#fff;color:var(--ink)}.btn-inverse:hover{background:var(--ivory-2)}
+
+  /* ── Paths ────────────────────────────── */
+  .paths{display:grid;gap:2rem;margin-top:2.25rem}
+  @media(min-width:900px){.paths{grid-template-columns:repeat(3,1fr);gap:2.5rem}}
+  .path{border-top:2px solid var(--ink);padding-top:1.1rem;display:flex;flex-direction:column}
+  .path ol{margin:1rem 0 1.5rem;padding-inline-start:1.2rem;display:grid;gap:.45rem;font-size:15px}
+  .path .btn{margin-top:auto;align-self:flex-start}
+
+  /* ── Closing + footer ─────────────────── */
+  .closing{border-top:1px solid var(--ink-15)}
+  .closing .grid{display:grid;gap:2rem;align-items:end}
+  @media(min-width:900px){.closing .grid{grid-template-columns:7fr 5fr}}
+  .closing h2{font-size:clamp(2rem,4vw,3rem)}
+  footer{border-top:1px solid var(--ink-15);padding-block:3rem 2rem;font-size:14px}
+  footer .cols{display:grid;gap:2rem;grid-template-columns:repeat(2,1fr)}
+  @media(min-width:900px){footer .cols{grid-template-columns:1.4fr repeat(4,1fr)}}
+  footer h4{margin:0 0 .6rem;font-size:14px;font-weight:600}
+  footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+  footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+  footer .legal{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--ink-15);display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;color:var(--ink-70);font-size:13px}
+
+  /* ── Proposal notes (toggle) ──────────── */
+  .note{display:none}
+  body.notes .note{display:block;max-width:var(--w);margin:0 auto 1.25rem;padding-inline:clamp(1rem,4vw,2rem)}
+  .note p{display:inline-block;background:#FFF6D6;border:1px solid #E5D38A;color:#4a3d00;font-size:12.5px;line-height:1.5;padding:.35rem .65rem;max-width:58rem}
+  .toggle{position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:9;background:var(--ink);color:#fff;border:0;font:500 13px var(--sans);padding:.6rem .9rem;cursor:pointer}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body class="notes">
+<button class="toggle" type="button" onclick="document.body.classList.toggle('notes')">Notes de la proposition : afficher / masquer</button>
+
+<!-- ═════════ HEADER ═════════ -->
+<div class="util"><div class="wrap">
+  <a href="#">Suivre une commande</a>
+  <a href="#">Espace créateur</a>
+  <span class="lang"><a href="#" aria-current="true">FR</a> · <a href="#" lang="ar">ع</a> · <a href="#">EN</a></span>
+</div></div>
+<header class="main"><div class="wrap">
+  <a href="#" aria-label="MSLAB — Accueil"><img src="img/mslab-logo.svg" alt="MSLAB"></a>
+  <nav class="primary" aria-label="Navigation principale">
+    <a class="dd" href="#">Impression &amp; production</a>
+    <a class="dd" href="#">Créateurs</a>
+    <a href="#">Solutions digitales</a>
+    <a href="#">À propos</a>
+  </nav>
+  <a class="btn btn-primary cta" href="#">Demander un devis</a>
+  <button class="menu-btn" type="button">Menu</button>
+</div></header>
+<div class="note"><p><b>Navigation.</b> Deux entrées égales « Impression &amp; production » et « Créateurs » (ADR-031, remplace la règle « pied de page uniquement » D11). Suivi de commande et espace créateur passent dans la barre utilitaire. Catalogue et fournitures sont dans le menu Impression &amp; production.</p></div>
+
+<main>
+<!-- ═════════ 1. HERO — what MSLAB does ═════════ -->
+<section class="hero"><div class="wrap grid">
+  <div>
+    <h1>Nous imprimons et fabriquons vos produits personnalisés, au Maroc.</h1>
+    <p class="lead muted">Vêtements et uniformes, objets, imprimés d'entreprise et packaging : MSLAB produit pour les entreprises, les institutions et les créateurs, du fichier validé à la livraison. Nous développons aussi des outils numériques sur mesure.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#">Demander un devis</a>
+      <a class="btn btn-line" href="#">Visiter la boutique créateurs</a>
+    </div>
+    <div class="terms muted">
+      <span><b>Entreprises et institutions</b> — production en quantité, sur devis.</span>
+      <span><b>Boutique MSLAB Creators</b> — à l'unité, paiement à la livraison.</span>
+    </div>
+  </div>
+  <div>
+    <div class="mosaic">
+      <div class="big shoot"><span class="tag">Photo à réaliser</span><strong>L'atelier en production</strong><span>Mains qui posent un transfert et ferment la presse sur un T-shirt — lumière naturelle, machines réelles de MSLAB.</span></div>
+      <div><img src="img/womens-graphic-tee-01.webp" alt="T-shirt blanc imprimé d'un motif floral, porté"></div>
+      <div><img src="img/folded-printed-apparel-05.webp" alt="T-shirts imprimés pliés"></div>
+    </div>
+    <figcaption>Produits imprimés : exemples de la boutique MSLAB Creators.</figcaption>
+  </div>
+</div></section>
+<div class="note"><p><b>Hero.</b> Le H1 dit ce que fait MSLAB (le slogan passe en signature, en bas de page). Deux portes d'entrée claires : devis (B2B) et boutique (créateurs). La grande photo doit être une vraie photo d'atelier (shoot §2.6) — jamais la photo de presse générique où le logo a été ajouté.</p></div>
+
+<!-- ═════════ 2. THREE ACTIVITIES ═════════ -->
+<section class="rule"><div class="wrap">
+  <div class="head">
+    <h2>Trois façons de travailler avec MSLAB</h2>
+    <p class="muted">Un seul atelier et une seule équipe, pour des besoins différents.</p>
+  </div>
+  <ul class="acts">
+    <li><a class="act" href="#">
+      <div class="ph"><img src="img/custom-hoodies-navy.jpg" alt=""></div>
+      <h3>Impression &amp; production</h3>
+      <p class="muted">Vêtements, uniformes, objets, imprimés et packaging à votre identité, produits en quantité.</p>
+      <p class="who muted"><b>Pour</b>entreprises, institutions, associations, marques</p>
+    </a></li>
+    <li><a class="act" href="#">
+      <div class="ph"><img src="img/hoodie-montagne.webp" alt=""></div>
+      <h3>MSLAB Creators</h3>
+      <p class="muted">Des créateurs marocains signent les designs ; MSLAB fabrique, emballe et livre chaque commande.</p>
+      <p class="who muted"><b>Pour</b>créateurs, artistes, et leurs clients</p>
+    </a></li>
+    <li><a class="act" href="#">
+      <div class="ph shoot" style="padding:.75rem"><strong style="font-size:1rem">Capture d'écran réelle</strong><span>Boutique ou back-office MSLAB</span></div>
+      <h3>Solutions digitales</h3>
+      <p class="muted">Sites, e-commerce, CRM, ERP et tableaux de bord, conçus pour votre activité.</p>
+      <p class="who muted"><b>Pour</b>entreprises et organisations</p>
+    </a></li>
+  </ul>
+</div></section>
+<div class="note"><p><b>Activités.</b> Index à filets (pas de cartes arrondies). « Catalogue &amp; fournitures » n'est plus une activité de premier niveau. Pour le digital : une capture d'écran de nos propres outils plutôt que la photo stock d'un ordinateur portable.</p></div>
+
+<!-- ═════════ 3. PRODUCTION CAPABILITIES ═════════ -->
+<section class="rule"><div class="wrap">
+  <div class="head">
+    <h2>Ce que nous fabriquons</h2>
+    <p class="muted">Chaque commande est préparée, imprimée et contrôlée par notre équipe avant d'être emballée et livrée.</p>
+  </div>
+  <ul class="fam">
+    <li><div class="ph"><img src="img/custom-t-shirts.webp" alt=""></div><h3>T-shirts &amp; sweats</h3><p class="muted">Collections, événements, merch</p></li>
+    <li><div class="ph"><img src="img/custom-hoodies.webp" alt=""></div><h3>Uniformes &amp; tenues</h3><p class="muted">Équipes, écoles, staff</p></li>
+    <li><div class="ph cover"><img src="img/printed-tote-bag-01.webp" alt=""></div><h3>Tote bags &amp; accessoires</h3><p class="muted">Sacs, casquettes, textiles</p></li>
+    <li><div class="ph"><img src="img/custom-mugs.webp" alt=""></div><h3>Objets promotionnels</h3><p class="muted">Mugs, stickers, kits</p></li>
+    <li><div class="ph"><img src="img/business-cards.webp" alt=""></div><h3>Imprimés &amp; papeterie</h3><p class="muted">Cartes, en-têtes, brochures, livres</p></li>
+    <li><div class="ph"><img src="img/custom-mailer-boxes.webp" alt=""></div><h3>Packaging</h3><p class="muted">Boîtes, sacs, étiquettes</p></li>
+  </ul>
+  <div class="methods">
+    <h3>Dans notre atelier</h3>
+    <div class="todo">
+      <b>À confirmer par MSLAB (R3) — rien n'est affiché avant confirmation.</b>
+      <ul class="muted"><li>Les méthodes réellement utilisées (ex. transfert / presse à chaud, sublimation, broderie, impression papier…), une ligne et une photo chacune.</li><li>Impression 3D (R4) : si le service est actif, il rejoint cette liste avec le film de l'imprimante.</li></ul>
+    </div>
+  </div>
+  <div class="row-actions"><a class="btn btn-line" href="#">Voir nos capacités de production</a><a class="link arrow" href="#">Tout le catalogue</a></div>
+</div></section>
+<div class="note"><p><b>Capacités.</b> Six familles avec de vraies images produit (maquettes MSLAB). La bande « Dans notre atelier » est la preuve qu'il manque aujourd'hui : machines et méthodes réelles, en photo. Elle reste cachée tant que les informations ne sont pas fournies.</p></div>
+
+<!-- ═════════ 4. CREATORS / POD ═════════ -->
+<section class="creators"><div class="wrap">
+  <div class="head">
+    <div><span class="marker" aria-hidden="true"></span><h2>MSLAB Creators : vous créez, nous fabriquons.</h2></div>
+    <p class="muted">Une boutique de designs signés par des créateurs marocains. Ils n'ont ni stock ni machine : MSLAB produit chaque pièce à la commande.</p>
+  </div>
+  <ol class="steps">
+    <li><span class="n">1 · Le créateur</span><h3>Dépose ses designs</h3><p class="muted">Il choisit les produits et les couleurs. MSLAB prépare les fichiers d'impression et les visuels.</p></li>
+    <li><span class="n">2 · Le créateur</span><h3>Fait connaître ses produits</h3><p class="muted">Sa page et son lien de partage, pour Instagram, TikTok ou WhatsApp.</p></li>
+    <li class="mslab"><span class="n">3 · MSLAB</span><h3>Fabrique et livre</h3><p class="muted">Impression, contrôle qualité, emballage et livraison de chaque commande.</p></li>
+    <li><span class="n">4 · Le créateur</span><h3>Touche sa part</h3><p class="muted">Un pourcentage convenu sur chaque vente finalisée.</p></li>
+  </ol>
+  <div class="shop">
+    <div><div class="ph"><img src="img/t-shirt-palmiers.webp" alt="T-shirt Palmiers"></div><h3>T-shirt Palmiers</h3><p class="muted">MSLAB Originals</p></div>
+    <div><div class="ph"><img src="img/hoodie-montagne.webp" alt="Hoodie Montagne"></div><h3>Hoodie Montagne</h3><p class="muted">MSLAB Originals</p></div>
+    <div><div class="ph"><img src="img/tote-bag-montagnes-au-soleil.webp" alt="Tote bag Montagnes au soleil"></div><h3>Tote bag Montagnes au soleil</h3><p class="muted">MSLAB Originals</p></div>
+    <div><div class="ph"><img src="img/mug-la-grande-vague.webp" alt="Mug La grande vague"></div><h3>Mug La grande vague</h3><p class="muted">MSLAB Originals</p></div>
+  </div>
+  <div class="row-actions"><a class="btn btn-primary" href="#">Devenir créateur</a><a class="btn btn-line" href="#">Visiter la boutique</a><a class="link arrow" href="#">Comment ça marche</a></div>
+</div></section>
+<div class="note"><p><b>Créateurs.</b> Le modèle expliqué en quatre étapes, avec la part de MSLAB mise en avant (fabrication, contrôle, emballage, livraison). Commission décrite sans chiffre tant que le modèle financier (ADR-031 §9) n'est pas fixé. Produits : les 4 derniers de la boutique (données réelles). Le rouge n'apparaît qu'ici, comme petit repère.</p></div>
+
+<!-- ═════════ 5. BUSINESS PRINTING ═════════ -->
+<section><div class="wrap biz">
+  <div>
+    <h2>Pour les entreprises et les institutions</h2>
+    <p class="muted" style="margin-top:1rem">Tenues d'équipe, papeterie, kits d'événement ou packaging : nous produisons vos commandes à votre identité, en quantité, et pouvons les renouveler.</p>
+    <ul class="orders">
+      <li>Uniformes et tenues de travail <span>par taille, par équipe</span></li>
+      <li>Papeterie d'entreprise <span>cartes, en-têtes, chemises</span></li>
+      <li>Kits d'événement et cadeaux <span>tote bags, mugs, carnets</span></li>
+      <li>Imprimés <span>brochures, flyers, livres</span></li>
+      <li>Packaging à votre marque <span>boîtes, sacs, étiquettes</span></li>
+    </ul>
+    <div class="flow muted" aria-label="Étapes"><span>Devis</span><span>Bon à tirer</span><span>Production</span><span>Livraison</span><span>Suivi en ligne</span></div>
+    <div class="row-actions"><a class="btn btn-primary" href="#">Demander un devis entreprise</a><a class="link arrow" href="#">Impression pour entreprises</a></div>
+  </div>
+  <div>
+    <div class="biz-photos">
+      <div class="wide shoot"><span class="tag">Photo à réaliser</span><strong>Une commande d'uniformes, pliée par taille</strong><span>Ou : cartes et brochures fraîchement imprimées sur l'établi.</span></div>
+      <div><img src="img/letterhead.webp" alt=""></div>
+      <div><img src="img/brochures-catalogs.webp" alt=""></div>
+    </div>
+    <p class="refs muted"><b>Références clients (R5).</b> Les logos des 9 organismes publics clients ont été retirés le 2026-11-22. Ils ne reviennent ici que si vous le décidez.</p>
+  </div>
+</div></section>
+<div class="note"><p><b>Entreprises.</b> Ce qu'on commande, et comment ça se passe — sans chiffres inventés (délais, quantités minimales, prix restent hors du site tant qu'ils ne sont pas confirmés).</p></div>
+
+<!-- ═════════ 6. DIGITAL ═════════ -->
+<section class="digital"><div class="wrap grid">
+  <div>
+    <h2>Les outils que nous utilisons, nous les construisons.</h2>
+    <p class="muted" style="margin-top:1rem;max-width:34rem">La boutique MSLAB Creators, l'espace créateur et notre gestion interne — devis, stock, production — sont développés par notre équipe. Nous concevons le même type d'outils pour d'autres entreprises.</p>
+    <div class="row-actions"><a class="btn btn-inverse" href="#">Parler de votre projet</a><a class="link arrow" href="#">Solutions digitales</a></div>
+  </div>
+  <ul>
+    <li>Sites d'entreprise <span>conception et maintenance</span></li>
+    <li>E-commerce <span>catalogue, commandes, paiement</span></li>
+    <li>CRM et ERP <span>clients, devis, stock</span></li>
+    <li>Tableaux de bord <span>vos chiffres au même endroit</span></li>
+    <li>Automatisation <span>tâches répétitives</span></li>
+  </ul>
+</div></section>
+<div class="note"><p><b>Digital.</b> Présenté comme une compétence de la maison (preuve vérifiable : ce site et ses outils), pas comme une agence séparée. Une seule bande sombre sur toute la page.</p></div>
+
+<!-- ═════════ 7. HOW TO START ═════════ -->
+<section><div class="wrap">
+  <div class="head"><h2>Comment commencer</h2><p class="muted">Choisissez votre cas ; chaque parcours a son formulaire.</p></div>
+  <div class="paths">
+    <div class="path"><h3>Une commande pour votre organisation</h3>
+      <ol class="muted"><li>Décrivez le besoin et les quantités</li><li>Recevez un devis</li><li>Validez le bon à tirer</li><li>Nous produisons et livrons</li></ol>
+      <a class="btn btn-primary" href="#">Demander un devis</a></div>
+    <div class="path"><h3>Vous êtes créateur</h3>
+      <ol class="muted"><li>Envoyez votre candidature et vos designs</li><li>MSLAB valide et met en ligne</li><li>Vous partagez votre boutique</li><li>Vous touchez votre part</li></ol>
+      <a class="btn btn-line" href="#">Devenir créateur</a></div>
+    <div class="path"><h3>Un projet digital</h3>
+      <ol class="muted"><li>Présentez votre activité</li><li>Recevez une proposition</li><li>Nous développons, vous validez</li><li>Mise en ligne et suivi</li></ol>
+      <a class="btn btn-line" href="#">Parler de votre projet</a></div>
+  </div>
+</div></section>
+<div class="note"><p><b>Parcours.</b> Remplace les six étapes génériques actuelles : chaque visiteur voit son propre chemin et son propre formulaire (devis, candidature créateur, devis digital — tous existants).</p></div>
+
+<!-- ═════════ 8. CLOSING ═════════ -->
+<section class="closing"><div class="wrap grid">
+  <h2>Votre idée. Votre design. Notre production.</h2>
+  <div class="row-actions" style="margin-top:0"><a class="btn btn-primary" href="#">Demander un devis</a><a class="btn btn-line" href="#">Nous contacter</a><a class="link" href="#">WhatsApp</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><img src="img/mslab-logo.svg" alt="MSLAB" style="height:36px"><p class="muted" style="margin-top:.75rem;max-width:16rem">Impression et production personnalisée au Maroc.</p></div>
+    <div><h4>Impression &amp; production</h4><ul><li><a href="#">Nos capacités</a></li><li><a href="#">Pour les entreprises</a></li><li><a href="#">Catalogue</a></li><li><a href="#">Demander un devis</a></li></ul></div>
+    <div><h4>MSLAB Creators</h4><ul><li><a href="#">Créateurs</a></li><li><a href="#">Boutique</a></li><li><a href="#">Devenir créateur</a></li><li><a href="#">Espace créateur</a></li></ul></div>
+    <div><h4>Solutions digitales</h4><ul><li><a href="#">Sites et e-commerce</a></li><li><a href="#">CRM et ERP</a></li><li><a href="#">Parler de votre projet</a></li></ul></div>
+    <div><h4>MSLAB</h4><ul><li><a href="#">À propos</a></li><li><a href="#">Contact</a></li><li><a href="#">Suivre une commande</a></li></ul></div>
+  </div>
+  <div class="legal"><span>© MSLAB</span><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Cookies</a><a href="#">Conditions de vente</a><a href="#">Livraison</a><a href="#">Retours</a></div>
+</div></footer>
+</body>
+</html>
