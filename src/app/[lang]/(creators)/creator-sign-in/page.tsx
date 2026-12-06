@@ -36,7 +36,8 @@ export default async function CreatorSignInPage() {
           <CreatorSignInForm locale={locale} t={{ forms: dict.forms, creators: dict.creators }} />
           <p className="text-fg-muted mt-8 text-sm">
             {s.notCreator}{" "}
-            <Link href={localizedPath(locale, { route: "creator-apply" })} className="text-accent inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">
+            {/* Straight to the application form (#candidature on the apply page), not its intro. */}
+            <Link href={`${localizedPath(locale, { route: "creator-apply" })}#candidature`} className="text-accent inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">
               {s.applyLink}
             </Link>
           </p>

@@ -29,7 +29,7 @@ const STUDIO_FAQ = [3, 5];
  * `impression-a-la-demande` for URL stability — docs/POSITIONING.md): hero with floating product
  * mockups and the bulk-only note, how a production project works, live mockup studio (to
  * prepare a brief), gallery of past work (hidden while empty), FAQ, the production request form
- * with file upload, and a closing call to action.
+ * with file upload. The page ends on the form (closing band removed, owner 2026-12-06).
  * Text comes from the service record (owner-managed) and the dictionaries. No prices,
  * statistics, reviews or delivery promises (CLAUDE.md §1).
  */
@@ -192,23 +192,6 @@ export async function PrintOnDemandPage({ locale, dict, service }: { locale: Loc
         </Container>
       </Section>
 
-      {/* ─── Closing call to action ───────────────────────────────────────── */}
-      <section aria-labelledby="pod-final-heading" className="bg-ink-900 text-white">
-        <Container className="py-16 lg:py-20">
-          <h2 id="pod-final-heading" className="type-display max-w-2xl text-2xl text-balance sm:text-3xl">
-            {t.finalTitle}
-          </h2>
-          <p className="mt-4 max-w-xl text-white/75">{t.finalBody}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={`#${FORM_ID}`} className={buttonClasses("accent", "lg")}>
-              {t.startCta}
-            </a>
-            <ButtonLink href={trackingHref} variant="inverse" size="lg">
-              {t.trackCta}
-            </ButtonLink>
-          </div>
-        </Container>
-      </section>
     </>
   );
 }

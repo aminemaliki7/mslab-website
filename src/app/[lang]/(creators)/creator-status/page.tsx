@@ -36,7 +36,7 @@ export default async function CreatorStatusPage() {
             locale={locale}
             t={{ forms: dict.forms, creators: dict.creators }}
             signInHref={localizedPath(locale, { route: "creator-sign-in" })}
-            applyHref={localizedPath(locale, { route: "creator-apply" })}
+            applyHref={`${localizedPath(locale, { route: "creator-apply" })}#candidature`}
           />
         </Container>
       </Section>

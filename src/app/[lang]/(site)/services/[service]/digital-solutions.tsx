@@ -1,5 +1,3 @@
-import Image from "next/image";
-import mslabHome from "../../../../../../public/portfolio/mslab-ma-home.jpg";
 import { JsonLd } from "@/components/content/json-ld";
 import { ORGANIZATION_ID } from "@/components/content/organization-json-ld";
 import { JOURNEY_BG, ProjectJourney } from "@/components/home/project-journey";
@@ -22,9 +20,9 @@ import { siteUrl } from "@/lib/env";
  * apart from the printing catalogue (tinted hero, browser drawing, line icons). Hero with quote
  * and contact CTAs, the six web services, how a web project works, the web-project request form.
  * Projects go through the dedicated web-project request form below (kind 'digital' in the
- * quotation inbox) or the contact form. Per service: need, audience, deliverables; then what
- * development, deployment, hosting and maintenance each cover, and MSLAB's own platform as the one
- * verifiable project. No client names, testimonials, prices or delivery times (CLAUDE.md §1).
+ * quotation inbox) or the contact form. Per service: what it is and for whom (compact cards,
+ * owner 2026-12-06), then what development, deployment, hosting and maintenance each cover (one
+ * box under the cards). No portfolio section (owner, 2026-12-06). No client names, testimonials, prices or delivery times (CLAUDE.md §1).
  */
 export async function DigitalSolutionsPage({ locale, dict, service }: { locale: Locale; dict: Dictionary; service: ServiceDetail }) {
   const d = dict.digital;
@@ -82,97 +80,69 @@ export async function DigitalSolutionsPage({ locale, dict, service }: { locale: 
               </p>
             </div>
             <div className="order-first lg:order-none lg:col-span-6">
-              <DigitalScene className="mx-auto w-full max-w-md lg:max-w-none" />
+              <DigitalScene className="mx-auto w-full max-w-[17rem] sm:max-w-md lg:max-w-none" />
             </div>
           </div>
         </Container>
       </div>
 
       {/* ─── Services ─────────────────────────────────────────────────────── */}
+      {/* Owner (2026-12-06): one compact card per service — what it is and for whom — then what
+          every quote specifies, then one quote button. Phones: compact rows (icon beside the
+          text). Anchors (#sites-web…) are the targets of the header menu. */}
       <Section aria-labelledby="digital-services-heading">
         <Container>
           <Heading as="h2" size="xl" id="digital-services-heading" className="type-display reveal">
             {d.servicesTitle}
           </Heading>
-          {/* Each service: what it is, the need it answers, for whom, what is delivered. Anchors
-              (#sites-web…) are the targets of the header menu. */}
-          <ul className="reveal-stagger mt-8 grid gap-5 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3">
+          <ul className="reveal-stagger mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:mt-10 lg:grid-cols-3">
             {d.services.map((item, i) => {
               const detail = cx.details[i];
               return (
-                <li key={item.title} id={detail?.id} className="border-line flex scroll-mt-24 flex-col rounded-[var(--radius-card)] border p-6">
-                  <span className="bg-cyan-50 text-accent grid size-12 place-items-center rounded-2xl">
-                    <DigitalIcon index={i} className="size-6" />
+                <li
+                  key={item.title}
+                  id={detail?.id}
+                  className="border-line flex scroll-mt-24 gap-4 rounded-[var(--radius-card)] border p-4 sm:flex-col sm:gap-0 sm:p-6"
+                >
+                  <span className="bg-cyan-50 text-accent grid size-11 shrink-0 place-items-center rounded-2xl sm:size-12">
+                    <DigitalIcon index={i} className="size-5 sm:size-6" />
                   </span>
-                  <h3 className="text-fg mt-5 text-lg font-semibold">{item.title}</h3>
-                  <p className="text-fg-muted mt-2 leading-relaxed">{item.body}</p>
-                  {detail ? (
-                    <dl className="border-line mt-5 space-y-3 border-t pt-4 text-sm">
-                      {(
-                        [
-                          [cx.problem, detail.problem],
-                          [cx.audience, detail.audience],
-                          [cx.deliverables, detail.deliverables],
-                        ] as const
-                      ).map(([label, value]) => (
-                        <div key={label}>
-                          <dt className="text-fg font-semibold">{label}</dt>
-                          <dd className="text-fg-muted mt-0.5 leading-relaxed">{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : null}
-                  <a href={`#${DIGITAL_FORM_ID}`} className="text-accent mt-auto inline-flex min-h-11 items-center pt-4 text-sm font-semibold underline-offset-4 hover:underline">
-                    {cx.quoteCta}
-                  </a>
+                  <div className="min-w-0 sm:mt-5">
+                    <h3 className="text-fg text-base font-semibold sm:text-lg">{item.title}</h3>
+                    <p className="text-fg-muted mt-1 text-sm leading-relaxed sm:mt-2 sm:text-[0.9375rem]">{item.body}</p>
+                    {detail ? (
+                      <p className="text-fg-muted mt-3 text-sm leading-relaxed">
+                        <span className="text-fg block text-xs font-semibold">{cx.audience}</span>
+                        {detail.audience}
+                      </p>
+                    ) : null}
+                  </div>
                 </li>
               );
             })}
           </ul>
-        </Container>
-      </Section>
 
-      {/* ─── Development / deployment / hosting / maintenance: four separate items ─── */}
-      <Section aria-labelledby="digital-scope-heading" tone="surface">
-        <Container className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <Heading as="h2" size="lg" id="digital-scope-heading" className="type-display">
-              {cx.scopeTitle}
-            </Heading>
-            <p className="text-fg-muted mt-4 leading-relaxed">{cx.scopeLead}</p>
+          {/* What every quote specifies (development, deployment, hosting, maintenance). */}
+          <div className="reveal bg-surface mt-8 rounded-[var(--radius-card)] p-5 sm:p-6 lg:mt-10">
+            <h3 className="text-fg font-semibold">{cx.scopeTitle}</h3>
+            <p className="text-fg-muted mt-1 text-sm">{cx.scopeLead}</p>
+            <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+              {cx.scope.map((item, i) => (
+                <div key={item.title}>
+                  <dt className="text-fg flex items-baseline gap-2 text-sm font-semibold">
+                    <span className="text-accent tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                    {item.title}
+                  </dt>
+                  <dd className="text-fg-muted mt-1 text-sm leading-relaxed">{item.body}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <ol className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
-            {cx.scope.map((item, i) => (
-              <li key={item.title} className="border-line bg-bg rounded-[var(--radius-card)] border p-5">
-                <p className="text-accent text-sm font-semibold tabular-nums">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="text-fg mt-1 font-semibold">{item.title}</h3>
-                <p className="text-fg-muted mt-1.5 text-sm leading-relaxed">{item.body}</p>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </Section>
 
-      {/* ─── Real work: MSLAB's own platform (the only project shown until clients agree). ─── */}
-      <Section aria-labelledby="digital-work-heading">
-        <Container className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <Heading as="h2" size="lg" id="digital-work-heading" className="type-display">
-              {cx.workTitle}
-            </Heading>
-            <p className="text-accent mt-5 text-sm font-semibold">{cx.work.type}</p>
-            <h3 className="text-fg mt-1 text-xl font-semibold">{cx.work.name}</h3>
-            <p className="text-fg-muted mt-3 leading-relaxed">{cx.work.body}</p>
-          </div>
-          <figure className="border-line overflow-hidden rounded-[var(--radius-card)] border shadow-[0_24px_60px_-34px_rgb(14_26_43/0.45)] lg:col-span-7">
-            <div className="bg-paper-100 border-line flex items-center gap-1.5 border-b px-3 py-2" aria-hidden="true">
-              <span className="size-2.5 rounded-full bg-[#e4766a]" />
-              <span className="size-2.5 rounded-full bg-[#e8c15f]" />
-              <span className="size-2.5 rounded-full bg-[#7cc17a]" />
-              <span className="text-fg-subtle ms-3 text-xs">mslab.ma</span>
-            </div>
-            <Image src={mslabHome} alt={cx.work.alt} sizes="(min-width: 1024px) 55vw, 100vw" className="h-auto w-full" />
-          </figure>
+          {/* In-page jump: plain <a> (works before hydration). */}
+          <a href={`#${DIGITAL_FORM_ID}`} className={buttonClasses("primary", "lg", "mt-8 max-sm:w-full lg:mt-10")}>
+            {cx.quoteCta}
+          </a>
         </Container>
       </Section>
 
