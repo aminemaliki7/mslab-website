@@ -185,7 +185,7 @@ function MobileGroup({ item, isActive }: { item: NavItem; isActive: boolean }) {
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((value) => !value)}
-        className={cn(rowClass, isActive ? "text-accent" : "text-fg")}
+        className={cn(rowClass, isActive ? "text-accent" : "text-fg", item.tone === "creators" && "type-serif text-[1.375rem] italic rtl:not-italic")}
       >
         {item.label}
         <ChevronIcon width={18} height={18} aria-hidden="true" className={cn("text-fg-subtle shrink-0 rotate-90 transition-transform duration-200", open && "-rotate-90")} />

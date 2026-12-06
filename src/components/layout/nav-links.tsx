@@ -13,6 +13,8 @@ export type NavLink = { href: string; label: string; hint?: string };
  * A main navigation entry. With `children` it opens a menu (division): `overview` is its first,
  * highlighted link, `extra` a featured link under the list (the Studio).
  * Active state: a `match` path (or one of its sub-paths) first, then one of `sections`.
+ * `tone: "creators"`: MSLAB Creators keeps its own identity in the main header (owner,
+ * 2026-12-06) — label in the italic serif of its lockup (upright in Arabic), ivory menu panel.
  */
 export type NavItem = {
   key: string;
@@ -23,6 +25,7 @@ export type NavItem = {
   overview?: NavLink;
   children?: NavLink[];
   extra?: NavLink;
+  tone?: "creators";
 };
 
 /** Key of the active item: a matching `match` path first, then the site section. */
@@ -38,9 +41,11 @@ export function useActiveItem(items: NavItem[]) {
   return activeItemKey(items, usePathname());
 }
 
-const itemClass = (isActive: boolean) =>
+const itemClass = (isActive: boolean, tone?: NavItem["tone"]) =>
   cn(
-    "type-caps relative inline-flex h-9 items-center gap-1 px-2 text-[0.6875rem] font-medium transition-colors",
+    "relative inline-flex h-9 items-center gap-1 px-2 transition-colors",
+    // Creators: the italic serif of the "ms | Creators" lockup instead of the small capitals.
+    tone === "creators" ? "type-serif text-[1.0625rem] leading-none italic rtl:not-italic" : "type-caps text-[0.6875rem] font-medium",
     isActive ? "text-fg" : "text-fg/70 hover:text-fg",
     isActive && "after:bg-accent after:absolute after:inset-x-3 after:bottom-1.5 after:h-px",
   );
@@ -56,7 +61,7 @@ export function NavList({ items, active, className }: { items: NavItem[]; active
             {item.children?.length ? (
               <NavMenu item={item} isActive={isActive} />
             ) : (
-              <Link href={item.href} aria-current={isActive ? "page" : undefined} className={itemClass(isActive)}>
+              <Link href={item.href} aria-current={isActive ? "page" : undefined} className={itemClass(isActive, item.tone)}>
                 {item.label}
               </Link>
             )}
@@ -146,13 +151,18 @@ function NavMenu({ item, isActive }: { item: NavItem; isActive: boolean }) {
           if (Date.now() - hoverOpenedAt.current < 600) return;
           setOpen((value) => !value);
         }}
-        className={cn(itemClass(isActive), "cursor-pointer")}
+        className={cn(itemClass(isActive, item.tone), "cursor-pointer")}
       >
         {item.label}
         <ChevronIcon width={12} height={12} aria-hidden="true" className={cn("shrink-0 rotate-90 transition-transform duration-200", open && "-rotate-90")} />
       </button>
       <div id={panelId} hidden={!open} className="absolute start-0 top-full z-50 pt-2">
-        <div className="border-line bg-bg anim-menu w-[min(34rem,calc(100vw-2rem))] rounded-[var(--radius-card)] border p-3 shadow-[0_18px_40px_-20px_rgb(14_26_43/0.35)]">
+        <div
+          className={cn(
+            "anim-menu w-[min(34rem,calc(100vw-2rem))] rounded-[var(--radius-card)] border p-3 shadow-[0_18px_40px_-20px_rgb(14_26_43/0.35)]",
+            item.tone === "creators" ? "bg-ivory border-ink-900/15" : "border-line bg-bg",
+          )}
+        >
           {item.overview ? (
             <Link
               href={item.overview.href}
@@ -160,7 +170,9 @@ function NavMenu({ item, isActive }: { item: NavItem; isActive: boolean }) {
               className="hover:bg-surface group flex items-start justify-between gap-4 rounded-[var(--radius-control)] px-3 py-3"
             >
               <span>
-                <span className="text-fg block font-semibold">{item.overview.label}</span>
+                <span className={cn("text-fg block", item.tone === "creators" ? "type-serif text-[1.375rem] italic rtl:not-italic" : "font-semibold")}>
+                  {item.overview.label}
+                </span>
                 {item.overview.hint ? <span className="text-fg-muted mt-0.5 block text-sm">{item.overview.hint}</span> : null}
               </span>
               <ChevronIcon width={16} height={16} aria-hidden="true" className="text-accent mt-1 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />

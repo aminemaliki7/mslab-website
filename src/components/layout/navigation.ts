@@ -52,6 +52,7 @@ export async function buildNavigation(locale: Locale, dict: Dictionary): Promise
   const creators: NavItem | null = CREATORS_ENABLED
     ? {
         key: "creators",
+        tone: "creators",
         label: dict.creatorShop.nav.home,
         href: applyHref,
         sections: ["creator-apply", "creators", "shop", "creator-status", "creator-sign-in"],
