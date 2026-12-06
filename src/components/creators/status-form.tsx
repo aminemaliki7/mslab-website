@@ -4,6 +4,7 @@ import { startTransition, useActionState } from "react";
 import { ErrorSummary } from "@/components/forms/form-parts";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
+import { CREATOR_SIGN_IN_ENABLED } from "@/config/features";
 import { trackCreatorApplication, type ApplicationTrackingState } from "@/features/creators/actions";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -86,7 +87,7 @@ export function CreatorStatusForm({ locale, t, signInHref, applyHref }: { locale
                 </p>
               </div>
             ) : null}
-            {state.application.status === "approved" ? (
+            {CREATOR_SIGN_IN_ENABLED && state.application.status === "approved" ? (
               <ButtonLink href={signInHref} className="mt-5 max-sm:w-full">
                 {s.signInCta}
               </ButtonLink>

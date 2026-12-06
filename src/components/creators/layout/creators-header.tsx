@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/layout";
 import { getSiteSettings } from "@/features/settings/queries";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/routes";
+import { CREATOR_SIGN_IN_ENABLED } from "@/config/features";
 import { CartLink, CreatorsMenu, CreatorsMenuFallback, CreatorsNav, CreatorsNavList, type CreatorsNavLink } from "./creators-nav";
 
 /** "ms | Creators": the MSLAB mark beside the section name in the serif (also used by the footer). */
@@ -38,7 +39,9 @@ export async function CreatorsHeader() {
   ];
   const secondary: CreatorsNavLink[] = [
     { href: localizedPath(locale, { route: "creator-status" }), label: dict.creators.apply.statusLink },
-    { href: localizedPath(locale, { route: "creator-sign-in" }), label: dict.creators.meta.workspaceTitle },
+    ...(CREATOR_SIGN_IN_ENABLED
+      ? [{ href: localizedPath(locale, { route: "creator-sign-in" }), label: dict.creators.meta.workspaceTitle }]
+      : []),
     { href: localizedPath(locale, { route: "home" }), label: t.layout.mainSite },
   ];
   const language = (className?: string) => (

@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { localizedPath, studioHref } from "@/i18n/routes";
 import type { NavItem, NavLink } from "./nav-links";
-import { CREATORS_ENABLED, STUDIO_ENABLED } from "@/config/features";
+import { CREATORS_ENABLED, CREATOR_SIGN_IN_ENABLED, STUDIO_ENABLED } from "@/config/features";
 
 /**
  * Main navigation, organised around MSLAB's three divisions (docs/CX_AUDIT_AND_PLAN.md):
@@ -59,7 +59,9 @@ export async function buildNavigation(locale: Locale, dict: Dictionary): Promise
         overview: { href: applyHref, label: dict.creatorShop.nav.apply, hint: dict.cx.hero.paths.creators.what },
         children: [
           { href: localizedPath(locale, { route: "shop" }), label: dict.creatorShop.nav.shop },
-          { href: localizedPath(locale, { route: "creator-sign-in" }), label: dict.creators.meta.workspaceTitle },
+          ...(CREATOR_SIGN_IN_ENABLED
+            ? [{ href: localizedPath(locale, { route: "creator-sign-in" }), label: dict.creators.meta.workspaceTitle }]
+            : []),
         ],
       }
     : null;

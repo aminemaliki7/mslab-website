@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CreatorSignInForm } from "@/components/creators/sign-in-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { Container, Section } from "@/components/ui/layout";
-import { CREATORS_ENABLED } from "@/config/features";
+import { CREATORS_ENABLED, CREATOR_SIGN_IN_ENABLED } from "@/config/features";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/routes";
 import { buildPageMetadata } from "@/lib/seo";
@@ -12,7 +12,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
-  if (!CREATORS_ENABLED) return { robots: { index: false, follow: false } };
+  if (!CREATORS_ENABLED || !CREATOR_SIGN_IN_ENABLED) return { robots: { index: false, follow: false } };
   return buildPageMetadata({
     locale,
     route: { route: "creator-sign-in" },
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Creator sign-in with a one-time e-mail code (approved creators only; same answer for any address). */
 export default async function CreatorSignInPage() {
-  if (!CREATORS_ENABLED) notFound();
+  if (!CREATORS_ENABLED || !CREATOR_SIGN_IN_ENABLED) notFound();
   const locale = await getLocale();
   const dict = await getDictionary(locale);
   const s = dict.creators.signIn;

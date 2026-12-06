@@ -7,7 +7,7 @@ import { PageIntro, SectionHead, TextLink } from "@/components/creators/shop/edi
 import { FaqSection } from "@/components/creators/shop/seo";
 import { ShopFrame } from "@/components/creators/shop/shop-frame";
 import { Container } from "@/components/ui/layout";
-import { CREATORS_ENABLED } from "@/config/features";
+import { CREATORS_ENABLED, CREATOR_SIGN_IN_ENABLED } from "@/config/features";
 import { CREATOR_PHOTO_QUALITY, CREATOR_PHOTOS } from "@/config/creator-photos";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/routes";
@@ -143,10 +143,14 @@ export default async function CreatorApplyPage() {
               <Link href={localizedPath(locale, { route: "creator-status" })} className="text-ink-900 inline-flex min-h-11 items-center underline-offset-[6px] hover:underline">
                 {a.statusLink}
               </Link>
-              <span className="text-ink-900/60 mt-2">{a.alreadyApproved}</span>
-              <Link href={localizedPath(locale, { route: "creator-sign-in" })} className="text-ink-900 inline-flex min-h-11 items-center underline-offset-[6px] hover:underline">
-                {a.signInLink}
-              </Link>
+              {CREATOR_SIGN_IN_ENABLED ? (
+                <>
+                  <span className="text-ink-900/60 mt-2">{a.alreadyApproved}</span>
+                  <Link href={localizedPath(locale, { route: "creator-sign-in" })} className="text-ink-900 inline-flex min-h-11 items-center underline-offset-[6px] hover:underline">
+                    {a.signInLink}
+                  </Link>
+                </>
+              ) : null}
             </p>
           </aside>
         </Container>

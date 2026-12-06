@@ -6,6 +6,7 @@ import { orderedLegalDocuments } from "@/content/legal";
 import { getSiteSettings } from "@/features/settings/queries";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/routes";
+import { CREATOR_SIGN_IN_ENABLED } from "@/config/features";
 import { formatPhone, telHref } from "@/lib/phone";
 import { CreatorsLockup } from "./creators-header";
 
@@ -38,7 +39,9 @@ export async function CreatorsFooter() {
       links: [
         { href: localizedPath(locale, { route: "creator-apply" }), label: t.nav.apply },
         { href: localizedPath(locale, { route: "creator-status" }), label: a.statusLink },
-        { href: localizedPath(locale, { route: "creator-sign-in" }), label: dict.creators.meta.workspaceTitle },
+        ...(CREATOR_SIGN_IN_ENABLED
+          ? [{ href: localizedPath(locale, { route: "creator-sign-in" }), label: dict.creators.meta.workspaceTitle }]
+          : []),
       ],
     },
   ];
