@@ -3,25 +3,19 @@ import { PRINT_3D_ID } from "@/components/home/print-3d";
 import { DIGITAL_SOLUTIONS_SLUG, PRINT_ON_DEMAND_SLUG } from "@/components/illustrations/service-art";
 import { PRODUCTION_LINES } from "@/config/production-lines";
 import { listCategories } from "@/features/catalog/queries";
-import { catalogHref } from "@/features/catalog/search-params";
 import { listServices } from "@/features/services/queries";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { localizedPath, studioHref } from "@/i18n/routes";
 import type { NavItem, NavLink } from "./nav-links";
-import { STUDIO_ENABLED } from "@/config/features";
-
-/** Supply services (Catalogue & fournitures division), by French slug, in menu order. */
-const SUPPLY_SERVICES = [
-  { slug: "fournitures-de-bureau", label: "officeSupplies" },
-  { slug: "papeterie-fournitures-scolaires", label: "schoolSupplies" },
-  { slug: "livres-ouvrages", label: "books" },
-] as const;
+import { CREATORS_ENABLED, STUDIO_ENABLED } from "@/config/features";
 
 /**
  * Main navigation, organised around MSLAB's three divisions (docs/CX_AUDIT_AND_PLAN.md):
- * Production · Catalogue · Digital solutions, then About and Contact. Every link points to a page
- * that exists: a menu entry whose service or category is not published is left out.
+ * Production · Creators · Digital solutions — the homepage's three paths, in the same order — then
+ * About and Contact. Creators took the Catalogue menu's place when the catalogue page was removed
+ * (owner, 2026-12-06; this replaces D11, which kept Creators out of the header). Every link points
+ * to a page that exists: a menu entry whose service or category is not published is left out.
  */
 export async function buildNavigation(locale: Locale, dict: Dictionary): Promise<{
   items: NavItem[];
@@ -36,7 +30,6 @@ export async function buildNavigation(locale: Locale, dict: Dictionary): Promise
   };
   const productionHref = serviceHref(PRINT_ON_DEMAND_SLUG);
   const digitalHref = serviceHref(DIGITAL_SOLUTIONS_SLUG);
-  const catalogPath = localizedPath(locale, { route: "catalog" });
 
   const lines: NavLink[] = PRODUCTION_LINES.flatMap((line) => {
     const category = categories.find((c) => c.slugs.fr === line.category);
@@ -53,20 +46,22 @@ export async function buildNavigation(locale: Locale, dict: Dictionary): Promise
     extra: STUDIO_ENABLED ? { href: studioHref(locale), label: m.studio, hint: m.studioHint } : undefined,
   };
 
-  const supplies: NavLink[] = SUPPLY_SERVICES.flatMap(({ slug, label }) => {
-    const href = serviceHref(slug);
-    return href ? [{ href, label: m[label] }] : [];
-  });
-  const supplyHrefs = supplies.map((s) => s.href);
-  const catalog: NavItem = {
-    key: "catalog",
-    label: m.catalog,
-    href: catalogPath,
-    sections: ["catalog", "products"],
-    match: supplyHrefs,
-    overview: { href: catalogPath, label: m.catalogAll, hint: m.catalogAllHint },
-    children: [...supplies, { href: catalogHref(catalogPath, { type: "customizable" }), label: m.customizable }],
-  };
+  // MSLAB Creators: become a creator first (the homepage path's action), then the shop and the
+  // creator workspace. Its pages have their own header, so `sections` only marks the entry active.
+  const applyHref = localizedPath(locale, { route: "creator-apply" });
+  const creators: NavItem | null = CREATORS_ENABLED
+    ? {
+        key: "creators",
+        label: dict.creatorShop.nav.home,
+        href: applyHref,
+        sections: ["creator-apply", "creators", "shop", "creator-status", "creator-sign-in"],
+        overview: { href: applyHref, label: dict.creatorShop.nav.apply, hint: dict.cx.hero.paths.creators.what },
+        children: [
+          { href: localizedPath(locale, { route: "shop" }), label: dict.creatorShop.nav.shop },
+          { href: localizedPath(locale, { route: "creator-sign-in" }), label: dict.creators.meta.workspaceTitle },
+        ],
+      }
+    : null;
 
   const digital: NavItem | null = digitalHref
     ? {
@@ -84,7 +79,7 @@ export async function buildNavigation(locale: Locale, dict: Dictionary): Promise
 
   const items: NavItem[] = [
     production,
-    catalog,
+    ...(creators ? [creators] : []),
     ...(digital ? [digital] : []),
     { key: "about", label: dict.nav.about, href: localizedPath(locale, { route: "about" }), sections: ["about"] },
     { key: "contact", label: dict.nav.contact, href: localizedPath(locale, { route: "contact" }), sections: ["contact"] },

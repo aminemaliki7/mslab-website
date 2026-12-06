@@ -91,7 +91,6 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
   const productUrl = `${siteUrl}${localizedPath(locale, { route: "product", slug: product.slug })}`;
   const crumbs = [
     { label: dict.nav.home, href: localizedPath(locale, { route: "home" }) },
-    { label: dict.nav.catalog, href: localizedPath(locale, { route: "catalog" }) },
     ...(product.category
       ? [{ label: product.category.name, href: localizedPath(locale, { route: "category", slug: product.category.slug }) }]
       : []),
@@ -227,12 +226,9 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       {related.length > 0 ? (
         <Section aria-labelledby="related-heading">
           <Container>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <Heading as="h2" size="xl" id="related-heading" className="type-display">
-                {dict.product.related}
-              </Heading>
-              <ArrowLink href={localizedPath(locale, { route: "catalog" })}>{dict.sections.allProducts}</ArrowLink>
-            </div>
+            <Heading as="h2" size="xl" id="related-heading" className="type-display">
+              {dict.product.related}
+            </Heading>
             <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {related.map((item) => (
                 <li key={item.id}>

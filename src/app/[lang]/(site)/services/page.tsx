@@ -41,7 +41,6 @@ export default async function ServicesPage() {
   const digital = services.find((s) => s.slugs.fr === DIGITAL_SOLUTIONS_SLUG);
   const digitalHref = digital ? localizedPath(locale, { route: "service", slug: digital.slug }) : null;
   const supplies = SUPPLY_SLUGS.flatMap((slug) => services.filter((s) => s.slugs.fr === slug));
-  const catalogHref = localizedPath(locale, { route: "catalog" });
   const requestHref = productionHref ? `${productionHref}#demande` : quoteFormHref(locale);
 
   return (
@@ -96,10 +95,7 @@ export default async function ServicesPage() {
             </ul>
           ) : null}
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href={catalogHref} size="lg">
-              {dict.cx.hub.catalogCta}
-            </ButtonLink>
-            <ButtonLink href={quoteFormHref(locale)} variant="secondary" size="lg">
+            <ButtonLink href={quoteFormHref(locale)} size="lg">
               {dict.common.requestQuote}
             </ButtonLink>
           </div>

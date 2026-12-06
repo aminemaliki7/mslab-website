@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ConsentField, ErrorSummary, Honeypot } from "@/components/forms/form-parts";
 import { NextSteps, RequestConfirmation, type RequestFlow, type SummaryRow } from "@/components/forms/request-confirmation";
@@ -25,7 +24,6 @@ type Props = {
   locale: Locale;
   sourcePath: string;
   privacyHref: string;
-  catalogHref: string;
   prefill: Prefill | null;
   flow: RequestFlow;
   t: { forms: Dictionary["forms"]; page: Dictionary["quotePage"]; sku: string };
@@ -43,7 +41,7 @@ export function QuoteForm(props: Props) {
   return <QuoteFormInner key={instance} {...props} onReset={() => setInstance((n) => n + 1)} />;
 }
 
-function QuoteFormInner({ locale, sourcePath, privacyHref, catalogHref, prefill, flow, t, onReset }: Props & { onReset: () => void }) {
+function QuoteFormInner({ locale, sourcePath, privacyHref, prefill, flow, t, onReset }: Props & { onReset: () => void }) {
   const [state, formAction, pending] = useActionState(submitQuote, initial);
   const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
   const storeRows = useQuoteRows();
@@ -257,9 +255,6 @@ function QuoteFormInner({ locale, sourcePath, privacyHref, catalogHref, prefill,
               + {t.page.addAnother}
             </button>
           ) : null}
-          <Link href={catalogHref} className="text-fg-muted hover:text-accent inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline">
-            {t.page.browseCatalog}
-          </Link>
         </div>
       </fieldset>
 

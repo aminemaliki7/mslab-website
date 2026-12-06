@@ -97,7 +97,7 @@ export default async function AboutPage() {
         links={{
           production: productionHref ?? servicesHref,
           studio: STUDIO_ENABLED && mockups.length > 0 ? studioHref(locale) : null,
-          catalog: localizedPath(locale, { route: "catalog" }),
+          catalog: `${servicesHref}#fournitures`,
           digital: serviceHref(DIGITAL_SOLUTIONS_SLUG) ?? servicesHref,
         }}
       />

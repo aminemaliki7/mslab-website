@@ -22,9 +22,6 @@ export default async function NotFound() {
         <Lead className="mt-4">{dict.notFound.body}</Lead>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href={localizedPath(locale, { route: "home" })}>{dict.notFound.backHome}</ButtonLink>
-          <ButtonLink href={localizedPath(locale, { route: "catalog" })} variant="secondary">
-            {dict.notFound.browseCatalog}
-          </ButtonLink>
         </div>
       </Container>
     </Section>

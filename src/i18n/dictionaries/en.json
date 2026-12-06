@@ -826,7 +826,7 @@
     "designedBusinessCards": "MSLAB business cards: teal front with the white logo, back with contact details",
     "designedTshirt": "White T-shirt printed with the MSLAB logo and “Your idea. Your design. Our production.”",
     "designedMug": "White mug printed with the MSLAB logo and its promise",
-    "designedLetterhead": "MSLAB A4 letterhead with a sample letter",
+    "designedNotepad": "Spiral notepad printed with the MSLAB identity",
     "designedBrochure": "Stapled brochures: MSLAB production catalogue cover",
     "designedMailerBox": "Kraft mailer box printed in one colour with the MSLAB logo",
     "officeSupplies": "Office supplies: notebook, pen and paper clips",
@@ -864,6 +864,24 @@
     "hero": {
       "tagline": "Custom production, supplies and digital solutions",
       "lead": "Printing and digital solutions, one partner: MSLAB produces your printed materials and branded products, and builds your websites and web tools.",
+      "paths": {
+        "label": "Where to start",
+        "production": {
+          "who": "Businesses and institutions",
+          "what": "Your products with your logo, in quantity",
+          "action": "Request a quote"
+        },
+        "creators": {
+          "who": "Creators",
+          "what": "Sell your designs: MSLAB makes and delivers",
+          "action": "Become a creator"
+        },
+        "digital": {
+          "who": "Digital projects",
+          "what": "Websites, e-commerce, ERP and CRM",
+          "action": "Digital solutions"
+        }
+      },
       "quote": "Request a quote"
     },
     "print3d": {

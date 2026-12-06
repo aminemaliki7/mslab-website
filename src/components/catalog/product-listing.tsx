@@ -216,11 +216,7 @@ export async function ProductListing({ locale, dict, basePath, searchParams, cat
           message={isFiltered ? dict.catalog.noResults : fixedCategory ? dict.catalog.emptyCategory : dict.catalog.emptyCatalog}
           hint={isFiltered ? dict.catalog.noResultsHint : undefined}
           action={{ href: customHref, label: dict.cx.offer.customCardCta }}
-          secondary={
-            fixedCategory || isFiltered
-              ? { href: localizedPath(locale, { route: "catalog" }), label: dict.sections.allProducts }
-              : { href: quoteFormHref(locale), label: dict.common.requestQuote }
-          }
+          secondary={{ href: quoteFormHref(locale), label: dict.common.requestQuote }}
         />
       )}
 

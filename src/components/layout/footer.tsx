@@ -23,7 +23,6 @@ export async function Footer() {
 
   const navLinks = [
     { href: localizedPath(locale, { route: "services" }), label: dict.nav.services },
-    { href: localizedPath(locale, { route: "catalog" }), label: dict.nav.catalog },
     ...(digital ? [{ href: digital.href, label: dict.cx.menu.digital }] : []),
     { href: localizedPath(locale, { route: "about" }), label: dict.nav.about },
     { href: localizedPath(locale, { route: "contact" }), label: dict.nav.contact },
@@ -137,7 +136,7 @@ export async function Footer() {
         ) : null}
       </Container>
 
-      {/* MSLAB Creators (D11): reached from the footer only — never from the B2B header. Its own
+      {/* MSLAB Creators: also in the header menu since 2026-12-06 (owner; replaces D11). Its own
           band so it is easy to find without mixing with the bulk-and-quote links. */}
       {CREATORS_ENABLED ? (
         <section aria-labelledby="footer-creators" className="border-t border-white/10">

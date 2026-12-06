@@ -16,7 +16,7 @@ export const PRODUCTION_LINES = [
   { key: "print", art: "business-card", photo: "designedBusinessCards", category: "impression-reprographie" },
   { key: "textile", art: "tshirt", photo: "designedTshirt", category: "vetements-produits-personnalises" },
   { key: "merch", art: "mug", photo: "designedMug", category: "objets-promotionnels" },
-  { key: "stationery", art: "letterhead", photo: "designedLetterhead", category: "papeterie-fournitures-de-bureau" },
+  { key: "stationery", art: "letterhead", photo: "designedNotepad", category: "papeterie-fournitures-de-bureau" },
   { key: "publishing", art: "catalog", photo: "designedBrochure", category: "livres-brochures-imprimes" },
   { key: "packaging", art: "box", photo: "designedMailerBox", category: "packaging" },
 ] as const satisfies ReadonlyArray<{ key: string; art: MockupKey; category: string } & ({ photo: PhotoKey } | { serviceArt: string })>;

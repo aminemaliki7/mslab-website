@@ -21,7 +21,7 @@ import designedMug from "../../public/catalog/mockups/merchandise/mugs/mugs-wrap
 import designedMailerBox from "../../public/catalog/mockups/packaging/mailer-boxes/mailer-boxes-kraft-print-cutout-square.webp";
 import designedBrochure from "../../public/catalog/mockups/printed-materials/brochures-catalogs/brochures-catalogs-cover-cutout-square.webp";
 import designedBusinessCards from "../../public/catalog/mockups/printing/business-cards/business-cards-front-back-cutout-square.webp";
-import designedLetterhead from "../../public/catalog/mockups/stationery/letterhead/letterhead-a4-cutout-square.webp";
+import designedNotepad from "../../public/catalog/mockups/stationery/notebooks/notebooks-spiral-notepad-cutout-square.webp";
 // Catalogue photo of the "Fournitures de bureau" product (Catalogue & fournitures division card).
 import officeSupplies from "../../public/catalog/products/office-supplies.webp";
 // Division cards on the homepage (sources in src/assets/divisions/CREDITS.md).
@@ -65,7 +65,7 @@ export const PHOTOS = {
   designedBusinessCards,
   designedTshirt,
   designedMug,
-  designedLetterhead,
+  designedNotepad,
   designedBrochure,
   designedMailerBox,
   officeSupplies,
@@ -83,5 +83,5 @@ export type PhotoKey = keyof typeof PHOTOS;
 /** Wide product views on a white background: shown whole (contain) on white, never cropped. */
 export const CONTAIN_PHOTOS: ReadonlySet<PhotoKey> = new Set<PhotoKey>([
   "hoodies", "sketch", "tshirt",
-  "designedBusinessCards", "designedTshirt", "designedMug", "designedLetterhead", "designedBrochure", "designedMailerBox",
+  "designedBusinessCards", "designedTshirt", "designedMug", "designedNotepad", "designedBrochure", "designedMailerBox",
 ]);

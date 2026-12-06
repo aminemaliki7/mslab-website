@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 import { expectNoHorizontalOverflow, firstProductPath, isMobile, LOCALES, watchConsole } from "./helpers";
 
 const PAGES: Record<(typeof LOCALES)[number], string[]> = {
-  fr: ["/fr", "/fr/a-propos", "/fr/services", "/fr/services/impression-reprographie", "/fr/services/impression-a-la-demande", "/fr/services/solutions-digitales", "/fr/suivi-commande", "/fr/catalogue", "/fr/catalogue/impression-reprographie", "/fr/contact", "/fr/devis", "/fr/mentions-legales"],
-  ar: ["/ar", "/ar/a-propos", "/ar/services", "/ar/services/impression-reprographie", "/ar/services/impression-a-la-demande", "/ar/services/solutions-digitales", "/ar/suivi-commande", "/ar/catalogue", "/ar/catalogue/impression-reprographie", "/ar/contact", "/ar/devis", "/ar/confidentialite"],
-  en: ["/en", "/en/about", "/en/services", "/en/services/printing-reprographics", "/en/services/print-on-demand", "/en/services/digital-solutions", "/en/order-tracking", "/en/catalog", "/en/catalog/printing-reprographics", "/en/contact", "/en/quote", "/en/legal-notice"],
+  fr: ["/fr", "/fr/a-propos", "/fr/services", "/fr/services/impression-reprographie", "/fr/services/impression-a-la-demande", "/fr/services/solutions-digitales", "/fr/suivi-commande", "/fr/catalogue/impression-reprographie", "/fr/contact", "/fr/devis", "/fr/mentions-legales"],
+  ar: ["/ar", "/ar/a-propos", "/ar/services", "/ar/services/impression-reprographie", "/ar/services/impression-a-la-demande", "/ar/services/solutions-digitales", "/ar/suivi-commande", "/ar/catalogue/impression-reprographie", "/ar/contact", "/ar/devis", "/ar/confidentialite"],
+  en: ["/en", "/en/about", "/en/services", "/en/services/printing-reprographics", "/en/services/print-on-demand", "/en/services/digital-solutions", "/en/order-tracking", "/en/catalog/printing-reprographics", "/en/contact", "/en/quote", "/en/legal-notice"],
 };
 
 for (const locale of LOCALES) {
@@ -26,7 +26,7 @@ for (const locale of LOCALES) {
 }
 
 test("product page renders (first published product)", async ({ page }) => {
-  const path = await firstProductPath(page, "/fr/catalogue");
+  const path = await firstProductPath(page, "/fr");
   test.skip(!path, "no published product yet");
   const problems = watchConsole(page);
   expect((await page.goto(path!))?.status()).toBe(200);
@@ -45,8 +45,13 @@ test("root redirects using Accept-Language", async ({ browser }) => {
 });
 
 test("English segment under /fr redirects to the localized URL", async ({ page }) => {
-  await page.goto("/fr/catalog");
-  await expect(page).toHaveURL(/\/fr\/catalogue$/);
+  await page.goto("/fr/catalog/impression-reprographie");
+  await expect(page).toHaveURL(/\/fr\/catalogue\/impression-reprographie$/);
+});
+
+test("the removed catalogue index lands on the home", async ({ page }) => {
+  await page.goto("/fr/catalogue");
+  await expect(page).toHaveURL(/\/fr$/);
 });
 
 test("language switcher keeps the page and uses translated slugs", async ({ page }) => {

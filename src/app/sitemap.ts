@@ -39,7 +39,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { route: "home" },
     { route: "about" },
     { route: "services" },
-    { route: "catalog" },
     { route: "contact" },
     { route: "quote" },
     { route: "track" },

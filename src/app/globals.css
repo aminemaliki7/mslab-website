@@ -5,6 +5,16 @@
  * Palette is PROVISIONAL (ADR-018): replace the raw ink/paper/accent values when the
  * MSLAB logo and brand colors are supplied. Components use semantic tokens only.
  */
+/* Process colors: printer's control strip only (docs/ART_DIRECTION.md) — never UI fills.
+   `static`: always emitted. They are mostly read through var() in inline styles, which Tailwind
+   does not see, so a plain @theme dropped the unused ones (magenta rendered transparent). */
+@theme static {
+  --color-process-c: #0b6e8a;
+  --color-process-m: #c2255c;
+  --color-process-y: #f2c14e;
+  --color-process-k: #0e1a2b;
+}
+
 @theme {
   /* Raw palette — owner brand palette (2026-11-19, docs/DESIGN_SYSTEM.md §0):
      Deep Teal #0B6E8A (primary brand, logo) · Soft Ivory #F7F6F2 (main background) ·
@@ -27,11 +37,6 @@
   --color-cyan-300: #5ba7bc; /* accent text on dark ink */
   --color-crimson-800: #9c0d29; /* owner red (heat-press artwork): tiny markers only, e.g. the Creators cart count (7.8:1 on ivory) */
   --color-charcoal: #131517; /* 3D printing film frame (matches the film's studio backdrop) */
-  /* Process colors: printer's control strip only (docs/ART_DIRECTION.md) — never UI fills. */
-  --color-process-c: #0b6e8a;
-  --color-process-m: #c2255c;
-  --color-process-y: #f2c14e;
-  --color-process-k: #0e1a2b;
 
   /* Semantic tokens (use these in components) */
   --color-fg: var(--color-ink-900);

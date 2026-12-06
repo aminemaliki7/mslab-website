@@ -65,7 +65,6 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
             label={dict.sections.breadcrumb}
             items={[
               { label: dict.nav.home, href: localizedPath(locale, { route: "home" }) },
-              { label: dict.nav.catalog, href: localizedPath(locale, { route: "catalog" }) },
               ...(parent ? [{ label: parent.name, href: localizedPath(locale, { route: "category", slug: parent.slug }) }] : []),
               { label: category.name },
             ]}

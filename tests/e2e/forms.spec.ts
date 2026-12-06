@@ -11,10 +11,13 @@ test.beforeEach(({}, testInfo) => {
   test.skip(Boolean(process.env.E2E_SKIP_SUBMISSIONS), "E2E_SKIP_SUBMISSIONS is set");
 });
 
-/** Product pages linked from the catalog (real published products; none are seeded). */
+/** Product pages linked from the home hero and a category page (real published products; none are seeded). */
 async function productPaths(page: import("@playwright/test").Page, count: number) {
-  await page.goto("/fr/catalogue");
-  const hrefs = await page.locator('main a[href^="/fr/produits/"]').evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  const hrefs: string[] = [];
+  for (const source of ["/fr", "/fr/catalogue/impression-reprographie"]) {
+    await page.goto(source);
+    hrefs.push(...(await page.locator('main a[href^="/fr/produits/"]').evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""))));
+  }
   return [...new Set(hrefs)].slice(0, count);
 }
 
@@ -65,7 +68,7 @@ test("multi-product quote: add from product pages, custom item, submit, list cle
 });
 
 test("quote list: remove a row", async ({ page }) => {
-  const product = await firstProductPath(page, "/fr/catalogue");
+  const product = await firstProductPath(page, "/fr");
   test.skip(!product, "no published product yet");
   await page.goto(product!);
   await page.getByRole("button", { name: "Ajouter à ma demande de devis" }).click();

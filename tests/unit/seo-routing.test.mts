@@ -32,13 +32,13 @@ describe("switchLocalePath (switcher links before hydration)", () => {
   });
 
   it("never guesses an entity slug in another language", () => {
-    assert.equal(switchLocalePath("/fr/catalogue/vetements-produits-personnalises", "en"), "/en/catalog");
+    assert.equal(switchLocalePath("/fr/catalogue/vetements-produits-personnalises", "en"), "/en");
     assert.equal(switchLocalePath("/en/services/office-supplies", "fr"), "/fr/services");
   });
 
-  it("sends product pages to the catalog (products have no index page)", () => {
-    assert.equal(switchLocalePath("/en/products/business-cards", "fr"), "/fr/catalogue");
-    assert.equal(switchLocalePath("/fr/produits/cartes-de-visite", "ar"), "/ar/catalogue");
+  it("sends product and category pages to the home (no catalogue index page)", () => {
+    assert.equal(switchLocalePath("/en/products/business-cards", "fr"), "/fr");
+    assert.equal(switchLocalePath("/fr/produits/cartes-de-visite", "ar"), "/ar");
   });
 });
 

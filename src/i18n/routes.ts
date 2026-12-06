@@ -236,9 +236,9 @@ export function switchLocalePath(pathname: string, target: Locale): string {
   const section = sectionFromLocalized(locale, first) ?? (isSection(first) ? first : null);
   if (!section) return `/${target}`;
   if (tail.length && section in entitySections) {
-    // Products have no index page of their own: their section is the catalog.
-    const index = section === "products" ? "catalog" : section;
-    return `/${target}/${sections[index][target]}`;
+    // Products and categories have no index page (the catalogue page was removed): the home.
+    if (section === "products" || section === "catalog") return `/${target}`;
+    return `/${target}/${sections[section][target]}`;
   }
   const suffix = tail.length ? `/${tail.join("/")}` : "";
   return `/${target}/${sections[section][target]}${suffix}`;

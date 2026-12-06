@@ -38,11 +38,6 @@ export function CategoryNav({
   return (
     <nav aria-label={dict.catalog.categoriesTitle} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
       <ul className="flex gap-x-6 gap-y-1 sm:flex-wrap">
-        <li>
-          <Link href={localizedPath(locale, { route: "catalog" })} className={link(!activeId)} aria-current={!activeId ? "page" : undefined}>
-            {dict.catalog.allCategories}
-          </Link>
-        </li>
         {items.map((category) => (
           <li key={category.id}>
             <Link

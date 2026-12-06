@@ -1,30 +1,28 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
-import { ProductionIndex } from "@/components/catalog/production-index";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/content/organization-json-ld";
-import { RichText, toLines } from "@/components/content/rich-text";
-import { DivisionsSection } from "@/components/home/divisions";
+import { CreatorsBand } from "@/components/home/creators-band";
+import { DigitalBand } from "@/components/home/digital-band";
 import { Print3dSection } from "@/components/home/print-3d";
 import { CatalogueCollage, type HeroProduct } from "@/components/home/catalogue-collage";
 import { ControlStrip } from "@/components/home/control-strip";
 import { JOURNEY_BG, ProjectJourney } from "@/components/home/project-journey";
 import { HeroScene } from "@/components/illustrations/scenes";
-import { DIGITAL_SOLUTIONS_SLUG, PRINT_ON_DEMAND_SLUG } from "@/components/illustrations/service-art";
+import { DIGITAL_SOLUTIONS_SLUG } from "@/components/illustrations/service-art";
 import { whatsappHref } from "@/components/layout/whatsapp-button";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { ButtonLink } from "@/components/ui/button";
-import { ChevronIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { ArrowIcon, ChevronIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Container, Heading, Section } from "@/components/ui/layout";
 import { PHOTOS } from "@/config/photos";
 import { listFeaturedProducts, listProducts } from "@/features/catalog/queries";
-import { listMockupProducts } from "@/features/print-on-demand/queries";
 import { listServices } from "@/features/services/queries";
-import { forLocale, getSiteSettings } from "@/features/settings/queries";
+import { getSiteSettings } from "@/features/settings/queries";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
-import { localizedPath, quoteFormHref, studioHref } from "@/i18n/routes";
-import { cn } from "@/lib/utils";
+import { digitalQuoteHref, localizedPath, quoteFormHref } from "@/i18n/routes";
 import { buildPageMetadata } from "@/lib/seo";
-import { STUDIO_ENABLED } from "@/config/features";
+import { CREATORS_ENABLED } from "@/config/features";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -41,19 +39,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Homepage (docs/CX_AUDIT_AND_PLAN.md §3). The first screen answers what MSLAB offers (promise,
- * the three activities in the lead), who it serves and how to start (quote) or follow an order. Then the
- * three divisions → how to work with MSLAB (six steps, every division) → what we produce → what
- * MSLAB simplifies → who we are → FAQ → contact. Database-driven sections are omitted while
- * their data is empty; no prices, quantities or figures are invented.
+ * Homepage (owner, 2026-12-06): every section leads to one of MSLAB's three actions — request a
+ * quote (production), become a creator (MSLAB Creators), digital solutions — and nothing is said
+ * twice. Hero (the three paths) → how a quote works (quote) → 3D
+ * printing (quote) → MSLAB Creators (become a creator) → Digital Solutions → FAQ → closing band
+ * with the three actions. No prices, quantities or figures are invented.
  */
 export default async function HomePage() {
   const locale = await getLocale();
-  const [dict, settings, services, mockups, featured, firstPage] = await Promise.all([
+  const [dict, settings, services, featured, firstPage] = await Promise.all([
     getDictionary(locale),
     getSiteSettings(),
     listServices(locale),
-    listMockupProducts(),
     listFeaturedProducts(locale, 8),
     listProducts({ locale }),
   ]);
@@ -72,16 +69,15 @@ export default async function HomePage() {
     });
   }
 
-  const about = forLocale(settings.about, locale);
-  const highlights = toLines(forLocale(settings.highlights, locale));
-  const production = services.find((s) => s.slugs.fr === PRINT_ON_DEMAND_SLUG);
-  const productionHref = production ? localizedPath(locale, { route: "service", slug: production.slug }) : null;
   const quoteHref = quoteFormHref(locale);
-  // Production request form when the production page exists, otherwise the general quote.
-  const productionRequestHref = productionHref ? `${productionHref}#demande` : quoteHref;
-  const servicesHref = localizedPath(locale, { route: "services" });
   const digital = services.find((s) => s.slugs.fr === DIGITAL_SOLUTIONS_SLUG);
-  const studioPage = STUDIO_ENABLED && mockups.length > 0 ? studioHref(locale) : null;
+  const digitalHref = digital ? localizedPath(locale, { route: "service", slug: digital.slug }) : digitalQuoteHref(locale);
+  const creatorApplyHref = CREATORS_ENABLED ? localizedPath(locale, { route: "creator-apply" }) : null;
+  const paths = {
+    production: quoteHref,
+    creators: creatorApplyHref,
+    digital: digitalHref,
+  };
 
   return (
     <>
@@ -90,27 +86,11 @@ export default async function HomePage() {
       <Hero
         dict={dict}
         products={heroProducts}
-        catalogHref={localizedPath(locale, { route: "catalog" })}
-        quoteHref={quoteHref}
         trackingHref={localizedPath(locale, { route: "track" })}
+        paths={paths}
       />
 
-      {/* ─── The three divisions: what MSLAB offers ────────────────────────── */}
-      <DivisionsSection
-        dict={dict}
-        tone="surface"
-        links={{
-          production: productionHref ?? servicesHref,
-          studio: studioPage,
-          catalog: localizedPath(locale, { route: "catalog" }),
-          digital: digital ? localizedPath(locale, { route: "service", slug: digital.slug }) : servicesHref,
-        }}
-      />
-
-      {/* ─── 3D printing: the printer's own timelapse ─────────────────────── */}
-      <Print3dSection dict={dict} quoteHref={quoteHref} />
-
-      {/* ─── How to work with MSLAB (every division) ───────────────────────── */}
+      {/* ─── 1. How a quote works → request a quote ───────────────────────── */}
       <section aria-labelledby="process-heading" className="text-white" style={{ backgroundColor: JOURNEY_BG }}>
         <Container className="py-12 sm:py-16 lg:py-24">
           <div className="reveal flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
@@ -125,68 +105,16 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ─── Production capabilities ──────────────────────────────────────── */}
-      <Section aria-labelledby="services-heading" tone="surface">
-        <Container>
-          <SectionHeader
-            id="services-heading"
-            title={dict.sections.servicesTitle}
-            link={{ href: productionHref ?? servicesHref, label: dict.cx.divisions.production.cta }}
-          />
-          <p className="text-fg-muted mt-4 max-w-2xl text-base leading-relaxed text-pretty">{dict.sections.capabilitiesLead}</p>
-          <ProductionIndex dict={dict} href={productionRequestHref} className="mt-8 lg:mt-10" />
-        </Container>
-      </Section>
+      {/* ─── 2. 3D printing → request a quote ─────────────────────────────── */}
+      <Print3dSection dict={dict} quoteHref={quoteHref} />
 
-      {/* ─── What MSLAB simplifies (not a sequence: no numbers) ───────────── */}
-      <Section aria-labelledby="pain-heading">
-        <Container>
-          <Heading as="h2" size="xl" id="pain-heading" className="type-display reveal">
-            {dict.sections.painTitle}
-          </Heading>
-          <ul className="reveal-stagger mt-8 grid gap-8 md:grid-cols-3 lg:mt-10">
-            {dict.sections.painPoints.map((point) => (
-              <li key={point.title} className="border-fg border-t-2 pt-5">
-                <h3 className="text-fg text-base font-semibold leading-snug">{point.title}</h3>
-                <p className="text-fg-muted mt-2 leading-relaxed">{point.body}</p>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </Section>
-
-      {/* ─── Who we are + why (owner-managed text; hidden while empty) ────── */}
-      {about || highlights.length > 0 ? (
-        <Section aria-labelledby={about ? "intro-heading" : "why-heading"} className="pt-0 sm:pt-0 lg:pt-0">
-          <Container className="grid gap-12 lg:grid-cols-12">
-            {about ? (
-              <div className={cn("reveal", highlights.length > 0 ? "lg:col-span-6" : "lg:col-span-8")}>
-                <Heading as="h2" size="lg" id="intro-heading" className="type-display">
-                  {dict.sections.introTitle}
-                </Heading>
-                <RichText text={about.split(/\n\s*\n/)[0] ?? about} className="mt-6 text-lg" />
-                <ArrowLink href={localizedPath(locale, { route: "about" })} className="mt-6">
-                  {dict.sections.learnMore}
-                </ArrowLink>
-              </div>
-            ) : null}
-            {highlights.length > 0 ? (
-              <div className={about ? "lg:col-span-5 lg:col-start-8" : "lg:col-span-12"}>
-                <Heading as="h2" size="lg" id="why-heading" className="type-display">
-                  {dict.sections.whyTitle}
-                </Heading>
-                <ul className="reveal-stagger border-fg mt-6 border-t-2">
-                  {highlights.map((point, index) => (
-                    <li key={index} className="border-line text-fg border-b py-4 font-medium leading-snug">
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </Container>
-        </Section>
+      {/* ─── 3. MSLAB Creators → become a creator ─────────────────────────── */}
+      {creatorApplyHref ? (
+        <CreatorsBand dict={dict} applyHref={creatorApplyHref} shopHref={localizedPath(locale, { route: "shop" })} />
       ) : null}
+
+      {/* ─── 4. Digital Solutions → the Digital Solutions page ────────────── */}
+      <DigitalBand dict={dict} pageHref={digitalHref} quoteHref={digitalQuoteHref(locale)} />
 
       {/* ─── FAQ (known facts only) ───────────────────────────────────────── */}
       <Section aria-labelledby="faq-heading" tone="surface">
@@ -208,22 +136,27 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      {/* ─── Closing call to action ───────────────────────────────────────── */}
+      {/* ─── Closing: the three actions ───────────────────────────────────── */}
       {/* Brand teal: the one coloured band, distinct from the navy footer below it. */}
       <section aria-labelledby="closing-heading" className="bg-primary text-white">
         <Container className="grid gap-8 py-14 lg:grid-cols-12 lg:items-end lg:py-20">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <h2 id="closing-heading" className="type-display text-2xl text-balance sm:text-3xl">
               {dict.cx.closing.title}
             </h2>
             <p className="mt-4 max-w-xl text-white/90">{dict.cx.closing.body}</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:col-span-5 lg:justify-end">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:col-span-6 lg:justify-end">
             <ButtonLink href={quoteHref} variant="accent" size="lg">
-              {dict.cx.closing.quote}
+              {dict.cx.hero.paths.production.action}
             </ButtonLink>
-            <ButtonLink href={localizedPath(locale, { route: "contact" })} variant="inverse" size="lg">
-              {dict.cx.closing.contact}
+            {creatorApplyHref ? (
+              <ButtonLink href={creatorApplyHref} variant="inverse" size="lg">
+                {dict.cx.hero.paths.creators.action}
+              </ButtonLink>
+            ) : null}
+            <ButtonLink href={digitalHref} variant="inverse" size="lg">
+              {dict.cx.hero.paths.digital.action}
             </ButtonLink>
             {settings.whatsappNumber ? (
               <a
@@ -244,26 +177,24 @@ export default async function HomePage() {
 }
 
 /**
- * Hero (docs/DESIGN_SYSTEM.md §0): the promise in Anton capitals, a lead naming the three
- * activities and the audiences, two calls to action (quote / order tracking) and a link to the
- * full catalogue — beside the object collage: one large pageable tile of real catalogue products
- * (each opens its product page) above two fixed tiles, « Votre idée » (T-shirt tech pack) and
- * « Notre production » (heat-press illustration). On phones the actions come right after the
- * lead, then the collage, then the catalogue link. Falls back to the activities scene when no
+ * Hero (docs/DESIGN_SYSTEM.md §0): the promise in Anton capitals, a lead, then the three paths —
+ * one per audience, each with its action (quote / become a creator / digital solutions) — and a
+ * quiet order-tracking link, beside the object collage: one large pageable tile of real catalogue
+ * products (each opens its product page) above two fixed tiles, « Votre idée » (T-shirt tech
+ * pack) and « Notre production » (heat-press illustration). On phones the paths come right after
+ * the lead, then the collage, then the tracking link. Falls back to the activities scene when no
  * published product has a photo.
  */
 function Hero({
   dict,
   products,
-  catalogHref,
-  quoteHref,
   trackingHref,
+  paths,
 }: {
   dict: Dictionary;
   products: HeroProduct[];
-  catalogHref: string;
-  quoteHref: string;
   trackingHref: string;
+  paths: Paths;
 }) {
   // "Votre idée. Votre design. Notre production." → one sentence per line.
   const lines = dict.printOnDemand.heroTitle.split(/(?<=\.)\s+/);
@@ -290,18 +221,11 @@ function Hero({
         </div>
 
         <div className="anim-rise order-2 [--d:5] lg:order-none lg:col-span-6 lg:row-start-2">
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <ButtonLink href={quoteHref} size="lg">
-              {dict.cx.hero.quote}
-            </ButtonLink>
-            <ButtonLink href={trackingHref} variant="secondary" size="lg">
-              {dict.printOnDemand.trackCta}
-            </ButtonLink>
-          </div>
+          <PathList copy={dict.cx.hero.paths} paths={paths} />
         </div>
 
         <div className="anim-rise order-4 [--d:6] lg:order-none lg:col-span-6 lg:row-start-3">
-          <ArrowLink href={catalogHref}>{dict.sections.allProducts}</ArrowLink>
+          <ArrowLink href={trackingHref}>{dict.printOnDemand.trackCta}</ArrowLink>
           {/* Printer's control strip (docs/ART_DIRECTION.md): the four process inks, once per site. */}
           <ControlStrip variant="process" className="mt-7 lg:mt-9" barClassName="h-1.5 max-w-[10.5rem] gap-[3px] sm:h-2 [&>span]:rounded-[1px]" />
         </div>
@@ -325,13 +249,45 @@ function Hero({
   );
 }
 
-function SectionHeader({ id, title, link }: { id: string; title: string; link: { href: string; label: string } }) {
+type Paths = { production: string; creators: string | null; digital: string };
+
+/**
+ * The three ways to start with MSLAB, one per audience: who it is for, what MSLAB does for them,
+ * and the action. Each row is one link; its ink marker is the process ink of the section that
+ * develops it further down (C production, M Creators, Y digital — docs/ART_DIRECTION.md).
+ * The Creators row is left out while MSLAB Creators is switched off.
+ */
+function PathList({ copy, paths }: { copy: Dictionary["cx"]["hero"]["paths"]; paths: Paths }) {
+  const rows = [
+    { key: "production", ink: "var(--color-process-c)", href: paths.production, ...copy.production },
+    ...(paths.creators ? [{ key: "creators", ink: "var(--color-process-m)", href: paths.creators, ...copy.creators }] : []),
+    { key: "digital", ink: "var(--color-process-y)", href: paths.digital, ...copy.digital },
+  ];
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <Heading as="h2" size="xl" id={id} className="type-display">
-        {title}
-      </Heading>
-      <ArrowLink href={link.href}>{link.label}</ArrowLink>
-    </div>
+    <ul aria-label={copy.label} className="grid max-w-xl gap-2.5">
+      {rows.map((row) => (
+        <li key={row.key}>
+          <Link
+            href={row.href}
+            className="lift group bg-bg grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 rounded-[var(--radius-card)] px-4 py-3.5 ring-1 ring-[var(--color-line)] transition-shadow hover:ring-[var(--color-fg)] sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-5 sm:py-4"
+          >
+            <span aria-hidden="true" className="h-[3px] w-6 rounded-[1px]" style={{ backgroundColor: row.ink }} />
+            <span className="min-w-0">
+              <span className="text-fg block font-semibold leading-snug">{row.who}</span>
+              <span className="text-fg-muted block text-sm leading-snug text-pretty">{row.what}</span>
+            </span>
+            <span className="text-accent col-start-2 inline-flex items-center gap-1.5 text-sm font-semibold sm:col-start-auto">
+              {row.action}
+              <ArrowIcon
+                width={16}
+                height={16}
+                aria-hidden="true"
+                className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+              />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -56,7 +56,7 @@ Dependency rule: `app → components → (props only)`; `app → features → li
 | Home | Static shell; featured categories/products cached | `catalog` (cached) + dictionaries |
 | About | Static | dictionaries / `config/business.ts` |
 | Services (index + detail) | Static | dictionaries (v1); DB-managed later if needed |
-| Catalog index, category | Static shell + cached lists; filters via `searchParams` stream in | `catalog` |
+| Category (the catalogue index was removed 2026-12-06: `/fr/catalogue`, `/ar/catalogue`, `/en/catalog` 308 → home via `next.config.ts`; products show only in the home hero) | Static shell + cached lists; filters via `searchParams` stream in | `catalog` |
 | Product | Cached per product + locale | `catalog` |
 | Contact, Quote | Static shell + client form island | `inquiries` action |
 

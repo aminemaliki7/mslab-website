@@ -98,6 +98,11 @@ const nextConfig: NextConfig = {
       ["/admin/print-on-demand", "/admin/catalog/studio"],
     ];
     return [
+      // The public catalogue index was removed (owner, 2026-12-06): products show only in the home
+      // hero. Its address opens the home (308 before any rendering); categories and products stay.
+      { source: "/fr/catalogue", destination: "/fr", permanent: true },
+      { source: "/ar/catalogue", destination: "/ar", permanent: true },
+      { source: "/en/catalog", destination: "/en", permanent: true },
       { source: "/admin/business", destination: "/admin", permanent: true },
       // One way to receive a delivery: the Recevoir scan screen (detailed purchase form removed).
       { source: "/admin/inventory/purchases/new", destination: "/admin/inventory/receive", permanent: true },

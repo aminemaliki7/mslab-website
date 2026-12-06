@@ -206,7 +206,6 @@ async function QuoteFormForType({ locale, dict, searchParams }: { locale: Locale
         locale={locale}
         sourcePath={quotePath}
         privacyHref={privacyHref}
-        catalogHref={localizedPath(locale, { route: "catalog" })}
         prefill={product ? { productId: product.id, name: product.name, sku: product.sku, minOrderQuantity: product.minOrderQuantity } : null}
         flow={flow}
         t={{ forms: dict.forms, page: dict.quotePage, sku: dict.product.sku }}
