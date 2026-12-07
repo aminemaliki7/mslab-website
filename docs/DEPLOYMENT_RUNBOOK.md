@@ -44,8 +44,8 @@ Status of each prerequisite: see `PRODUCTION_READINESS.md`.
    ```
 4. Authentication settings:
    - Sign In / Providers → **disable "Allow new users to sign up"**.
-   - URL configuration → Site URL `https://<domain>` (never `http://localhost:3000`: Supabase puts it in every Auth e-mail link it cannot match); redirect URLs `https://<domain>/admin/**`, plus the creator sign-in pages `https://<domain>/fr/connexion-createur`, `https://<domain>/ar/connexion-createur`, `https://<domain>/en/creator-sign-in` (sent as `emailRedirectTo`, `features/creators/account-actions.ts`). Add `http://localhost:3000/**` only to a development project.
-   - Emails → template « Magic link »: creators sign in with a 6-digit code, so the template must show `{{ .Token }}` (the default template only has a link). See `CREATOR_SHOP_PROPOSAL.md`.
+   - URL configuration → Site URL `https://<domain>` (never `http://localhost:3000`: Supabase puts it in every Auth e-mail link it cannot match); redirect URLs `https://<domain>/admin/**`. Creator sign-in sends no link, so it needs no redirect URL. Add `http://localhost:3000/**` only to a development project.
+   - Emails → template « Magic link »: creators sign in with a 6-digit code only. The template must show `{{ .Token }}` and must **not** contain `{{ .ConfirmationURL }}` (the default template is only that link — it would put a login code in a URL and, with a wrong Site URL, a localhost address in the e-mail). Suggested body: `<h2>Votre code de connexion MSLAB</h2><p>Saisissez ce code sur la page de connexion : <strong>{{ .Token }}</strong></p><p>Il expire rapidement. Si vous n'avez rien demandé, ignorez cet e-mail.</p>`. See `CREATOR_SHOP_PROPOSAL.md`.
    - Enable MFA (TOTP) and require it for the owner account.
 5. First owner: Authentication → Users → Add user (owner's email + password chosen by the owner), then:
    ```sql
@@ -60,7 +60,7 @@ Status of each prerequisite: see `PRODUCTION_READINESS.md`.
 
 | Name | Production | Preview | Notes |
 |---|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://<domain>` | (leave empty) | canonical URLs, sitemap, OG |
+| `NEXT_PUBLIC_SITE_URL` | `https://<domain>` | (leave empty) | canonical URLs, sitemap, OG, links in e-mails; a production build never uses localhost (falls back to `https://mslab.ma`, `lib/env.ts`) |
 | `NEXT_PUBLIC_SUPABASE_URL` | prod project | dev project | |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | prod | dev | publishable key (`sb_publishable_…`) |
 | `FORM_SUBMISSION_KEY` | prod secret | dev secret | must match the hash stored in that project |

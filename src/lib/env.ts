@@ -25,11 +25,23 @@ if (!parsed.success) {
 
 export const publicEnv = parsed.data;
 
+/** The public address (docs/DEPLOYMENT_RUNBOOK.md §3). */
+const PRODUCTION_SITE_URL = "https://mslab.ma";
+const isLocalUrl = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
+
+/**
+ * Absolute site address for canonical URLs, sitemap, Open Graph and the links in e-mails.
+ * A production deployment never answers with localhost: a missing or local NEXT_PUBLIC_SITE_URL
+ * there falls back to https://mslab.ma, so no e-mail can carry a localhost link. Local
+ * `next build && next start` keeps the address set in .env.local.
+ */
 function resolveSiteUrl(): string {
-  if (publicEnv.NEXT_PUBLIC_SITE_URL) return publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const explicit = publicEnv.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  if (process.env.VERCEL_ENV === "production") return explicit && !isLocalUrl(explicit) ? explicit : PRODUCTION_SITE_URL;
+  if (explicit) return explicit;
   const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (vercelUrl) return `https://${vercelUrl}`;
-  return "http://localhost:3000";
+  return process.env.NODE_ENV === "production" ? PRODUCTION_SITE_URL : "http://localhost:3000";
 }
 
 export const siteUrl = resolveSiteUrl();
