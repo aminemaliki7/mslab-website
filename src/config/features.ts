@@ -18,5 +18,12 @@ export const STUDIO_ENABLED = false;
  */
 export const CREATORS_ENABLED = process.env.NEXT_PUBLIC_CREATORS_ENABLED !== "false";
 
-/** Temporarily hide creator sign-in while its Supabase redirect is being fixed; applications stay available. */
-export const CREATOR_SIGN_IN_ENABLED = false;
+/**
+ * CREATOR_SIGN_IN_ENABLED: creator sign-in (one-time e-mail code), the workspace links in both
+ * headers, the creators footer, the apply page and the status page. Hidden on 2026-12-06 while the
+ * e-mail pointed to localhost; back on 2026-12-07 — the code e-mail now carries the site's own
+ * sign-in URL (emailRedirectTo). Supabase must also have Site URL https://mslab.ma, the sign-in
+ * pages as redirect URLs and {{ .Token }} in the "Magic link" template (DEPLOYMENT_RUNBOOK.md §2).
+ * Set to false to hide sign-in again; applications stay available either way.
+ */
+export const CREATOR_SIGN_IN_ENABLED = true;

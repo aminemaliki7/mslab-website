@@ -7,6 +7,7 @@ import { isAuthRateLimited, recordAuthFailure } from "@/features/admin/auth-guar
 import { clientIpHash, field } from "@/features/inquiries/form-guards";
 import type { Locale } from "@/i18n/config";
 import { localizedPath } from "@/i18n/routes";
+import { siteUrl } from "@/lib/env";
 import { creatorDb, getCreatorAccess } from "./access";
 import { isCreatorSignInAllowed } from "./submit";
 import { profileSchema, readSocialLinks, signInCodeSchema, signInEmailSchema, toCreatorFieldErrors } from "./schema";
@@ -38,7 +39,12 @@ export async function sendCreatorSignInCode(_prev: SignInState, formData: FormDa
   if (await isCreatorSignInAllowed(email)) {
     const db = await creatorDb();
     // shouldCreateUser: the first sign-in of an approved creator creates their Auth user.
-    const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    // emailRedirectTo: any link in the e-mail opens the site's own sign-in page (NEXT_PUBLIC_SITE_URL,
+    // https://mslab.ma in production) instead of Supabase's "Site URL" fallback. The e-mail is meant
+    // to carry the 6-digit code ({{ .Token }} in the Auth template); Supabase only honours this URL
+    // if it is in Auth → URL Configuration → Redirect URLs (docs/DEPLOYMENT_RUNBOOK.md).
+    const emailRedirectTo = `${siteUrl}${localizedPath(parsed.data.locale, { route: "creator-sign-in" })}`;
+    const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo } });
     if (error) {
       console.error("[creators] signInWithOtp failed", error.code ?? error.status);
       if (error.status === 429) return { step: "email", error: "rate_limited", values };

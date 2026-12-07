@@ -44,7 +44,8 @@ Status of each prerequisite: see `PRODUCTION_READINESS.md`.
    ```
 4. Authentication settings:
    - Sign In / Providers → **disable "Allow new users to sign up"**.
-   - URL configuration → Site URL `https://<domain>`; redirect URLs `https://<domain>/admin/**`.
+   - URL configuration → Site URL `https://<domain>` (never `http://localhost:3000`: Supabase puts it in every Auth e-mail link it cannot match); redirect URLs `https://<domain>/admin/**`, plus the creator sign-in pages `https://<domain>/fr/connexion-createur`, `https://<domain>/ar/connexion-createur`, `https://<domain>/en/creator-sign-in` (sent as `emailRedirectTo`, `features/creators/account-actions.ts`). Add `http://localhost:3000/**` only to a development project.
+   - Emails → template « Magic link »: creators sign in with a 6-digit code, so the template must show `{{ .Token }}` (the default template only has a link). See `CREATOR_SHOP_PROPOSAL.md`.
    - Enable MFA (TOTP) and require it for the owner account.
 5. First owner: Authentication → Users → Add user (owner's email + password chosen by the owner), then:
    ```sql
