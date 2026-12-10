@@ -1,83 +1,105 @@
 # MSLAB — Positioning & website direction
 
-_Decided 2026-11-19 with the owner; revised 2026-11-21 (printing-first, three audiences, six core services). Source of truth for copy, page priorities and CTAs._
+_Decided 2026-11-19 with the owner; revised 2026-11-21 (printing-first, six core services); revised 2026-12-10 to **two doors** (owner decision, supersedes the footer-only Creators rule and the three-division header). Source of truth for copy, page priorities, navigation and CTAs._
 
-## 1. Positioning statement
-MSLAB is a **Moroccan printing, reprographics and custom-production company** serving
-**businesses, institutions and individuals**: a reliable production partner for custom printing,
-personalized products and corporate orders.
+## 1. Positioning statement — two doors
 
-- **Promise:** Votre idée. Votre design. Notre production. / Your idea. Your design. Our production.
-- **Supporting line:** Impression & production sur mesure. / Printing & custom production.
-- **Hard constraint:** bulk orders only, quoted per project. MSLAB does not sell single
-  customized items or retail products. No cart, no "buy now", no unit prices. Every journey
-  ends in a quote.
-- **Exception — MSLAB Creators (decision D1, approved 2026-12-04):** a separate, clearly
-  labelled area where approved creators publish designs on MSLAB products and MSLAB makes,
-  sells and delivers them unit by unit (`docs/CREATOR_MARKETPLACE_AUDIT.md`). The exception is
-  limited to that area: the main site, its pages and its CTAs keep the bulk-and-quote rule
-  above. Switched on 2026-12-05 (`CREATORS_ENABLED`) and reached **from the footer only** — never
-  from the header or the B2B pages. Prices appear only once MSLAB sets them (`marketplace_prices`,
-  decision D7); online orders open with Phase 4.
+MSLAB is a **Moroccan printing, reprographics and custom-production company**. The website has
+**two doors**, and every page, CTA and piece of copy belongs to one of them:
 
-## 2. Core services (owner-confirmed; `src/config/production-lines.ts`)
+| | **Door 1 — Impression & production sur mesure** | **Door 2 — MSLAB Creators** |
+|---|---|---|
+| Who | Businesses, institutions, individuals (in quantity) | Designs by Moroccan creators, bought by anyone |
+| What | Custom printing, apparel and personalized products, merchandise, stationery and office supplies, books and brochures, packaging, digital solutions | Creators' designs printed on MSLAB products and sold unit by unit |
+| How it sells | **Quotation only** — every order is quoted per project; no cart, no unit prices | **Online shop** — prices set by MSLAB, order without account, cash on delivery |
+| Entry CTA | « Demander un devis de production » → quote form | « Devenir créateur » → creator application; « Boutique » → shop |
+| Main nav | « Production » (with its menu) | « Creators » |
+
+- **Brand promise (both doors):** Votre idée. Votre design. Notre production. / Your idea. Your design. Our production.
+- **Supporting line:** Impression & production sur mesure · MSLAB Creators. / Custom printing & production · MSLAB Creators.
+- **Door 1 rule:** bulk orders only, quoted per project. MSLAB does not sell single customized items to
+  businesses or institutions through quotation.
+- **Door 2 rule:** unit sales are allowed only in MSLAB Creators. Prices appear only once MSLAB sets them
+  (`marketplace_prices`, decision D7). The shop follows the creators' own rules (`docs/CREATOR_MARKETPLACE_AUDIT.md`).
+- **Digital Solutions** is a service of door 1 (same team, same contact), not a third door. It keeps its own landing
+  page (`/fr/services/solutions-digitales`, `/en/services/digital-solutions`) and its own band on the homepage.
+
+Strategic context: `docs/MSLAB_STRATEGIC_ARCHITECTURE.md` (ADR-031) makes the creator/POD direction the primary
+growth path; B2B printing stays an important channel. The two doors are how both are shown equally.
+
+## 2. Offers behind door 1 (owner-confirmed; `src/config/production-lines.ts`)
+
 1. Printing & reprographics.
 2. Custom apparel & personalized products (including collections under the customer's brand).
 3. Corporate & promotional merchandise.
-4. Business stationery & office supplies.
+4. Business stationery & office supplies (and school supplies).
 5. Books, brochures, flyers & printed materials.
 6. Custom packaging & bulk production.
 
-The same six lines appear, in this order, on the homepage, Services, the production page, About
-and the footer, in French, Arabic and English.
+The same six lines appear, in this order, in the Production menu, the Services page, the production page, About
+and the footer, in French, Arabic and English. Supplies (items 4–5) are part of door 1, not a separate activity.
 
-**Digital Solutions (separate division, owner request 2026-11-21).** Corporate websites, e-commerce
-websites, custom web applications, business management platforms, UI/UX design, website
-maintenance and support. Own landing page (`/fr/services/solutions-digitales`,
-`/en/services/digital-solutions`; service record in `supabase/seed/positioning_content.sql`),
-its own tinted band on the homepage and Services page, quote-based like everything else. Not a
-production line and not in the catalogue. No portfolio, clients, prices or delivery times until
-MSLAB provides real ones.
+**Digital Solutions (service of door 1, owner request 2026-11-21).** Corporate websites, e-commerce websites,
+custom web applications, business management platforms, UI/UX design, website maintenance and support. Quote-based.
+No portfolio, clients, prices or delivery times until MSLAB provides real ones.
 
-Not offered (owner, 2026-11-19): 3D printing and signage.
-Not known, never invented: minimum order quantities, prices, lead times, capacity, equipment,
-certifications. MOQ is an optional per-product field (`products.min_order_quantity`), shown
-only when set.
+**3D printing (owner, 2026-11-25): offered.** Shown in the Production menu and on the homepage, quote-based.
+
+Not offered: signage (owner, 2026-11-19).
+
+Not known, never invented: minimum order quantities, prices, lead times, capacity, equipment, certifications.
+MOQ is an optional per-product field (`products.min_order_quantity`), shown only when set.
 
 ## 3. Customer profiles
-| Journey | Who | Typical need | Entry CTA → destination |
-|---|---|---|---|
-| **Businesses & institutions** | Companies, administrations, schools, hotels, agencies, associations | Printed matter, uniforms, merchandise, stationery, packaging, recurring orders | « Demander un devis entreprise » → `/devis` |
-| **Individuals & creators** (project-based) | Individuals, brands and entrepreneurs, artists/creators, event and group projects | A print run, collection, merch or event order in quantity | « Démarrer un projet de production » → production page form |
 
-Individuals are served **in quantity, on quotation** — never one item bought online.
+| Door | Who | Typical need | Entry CTA → destination |
+|---|---|---|---|
+| **1 — Production** | Businesses, institutions, schools, hotels, agencies, associations, and individuals ordering in quantity | Printed matter, uniforms, merchandise, stationery, packaging, recurring orders | « Demander un devis de production » → quote form |
+| **2 — Creators** | Creators and artists (designers) who publish; anyone who buys a creator's design | Approve a design, publish it on MSLAB products; buy one piece | « Devenir créateur » → `/creator-apply`; « Boutique » → shop |
+
+Individuals who want a single product of their own do it through door 2 when a creator offers that design;
+otherwise they request a quantity through door 1.
 
 ## 4. Problems solved
+
 1. One production partner for several product types instead of coordinating many suppliers.
 2. The same identity applied consistently across textile, objects, print and packaging.
 3. From an idea and specifications to finished products: quote, validation, production, tracking.
+4. Creators can sell their designs without making, stocking or delivering them.
 
 ## 5. Homepage narrative (five-second test)
-1. Hero — promise + lead naming the product families and the three audiences (businesses,
-   institutions, individuals) + "bulk orders only, quoted" note + CTAs (production quote / services).
-2. How your project comes to life — animated six-stage journey (quote request → review &
-   quotation → approval → production → packaging → delivery), right after the hero.
-3. What we print and produce — the six core services.
-   Then the Digital Solutions band (web division).
-4. What MSLAB simplifies — the three problems above.
-5. About, client logos.
 
-## 6. Changes by page
+1. Hero — brand promise + lead naming both doors + the two paths: « Production » (quote) and « MSLAB Creators »
+   (become a creator), + tracking link.
+2. How your project comes to life — animated six-stage journey (quote request → review & quotation → approval →
+   production → packaging → delivery).
+3. What we print and produce — the six offers of door 1, then 3D printing, then Digital Solutions as a service band.
+4. MSLAB Creators — door 2 band (how creators work with MSLAB; shop link).
+5. FAQ, About, client logos, closing band with the two actions.
+
+## 6. Navigation
+
+Header: **Production** (menu: six offers, 3D printing, Digital Solutions, « Essayer le studio » only when the studio
+is on) · **Creators** (menu: apply, shop, sign-in) · About · Contact. Footer lists both doors.
+A creators entry is hidden while `CREATORS_ENABLED` is off; the Production entry never is.
+
+## 7. Changes by page
+
 | Page | Change |
 |---|---|
-| Home | Narrative above; live proof asks for a *brand* name, not a personal name. |
-| Services | Production capabilities first, then the other (supply) services from the database. |
-| Production page (`impression-a-la-demande` slug kept for URL stability) | Renamed « Production sur mesure »; bulk-only notice; FAQ on quantities and MOQ; no "gift" wording. |
-| Catalogue / product | MOQ shown when set; bulk/customization copy; quote CTAs only. |
-| Forms | Quantity no longer defaults to 1; quick picks start at volume; project type options for corporate / collection / private label. |
-| Footer, meta, JSON-LD descriptions | Production-first wording in fr/ar/en. |
+| Home | Two-door narrative above. Live proof asks for a *brand* name, not a personal name. |
+| Services | Door 1 first (the six offers), then 3D printing, then Digital Solutions. Creators are linked, not listed as a service. |
+| Production page (`impression-a-la-demande` slug kept for URL stability) | « Production sur mesure »; quote-only notice for door 1; FAQ on quantities and MOQ; no "gift" wording. |
+| Catalogue / product | MOQ shown when set; quote CTAs for door 1 products. Creators' products link to the shop (door 2). |
+| About | « La porte Production, en trois offres » (door 1 offers), then the Creators door. |
+| Forms | Quantity never defaults to 1; quick picks start at volume; project type options for corporate / collection / private label. |
+| Footer, meta, JSON-LD descriptions | Both doors named, production first, in fr/ar/en. |
 
-## 7. Copy rules
-Professional, concrete, short. No "bring your ideas to life", "unlimited possibilities",
-"one-stop", superlatives or invented figures. Prefer: Demander un devis de production ·
-Démarrer un projet de production · Voir nos capacités · Discuter de votre projet.
+## 8. Copy rules
+
+Professional, concrete, short. No "bring your ideas to life", "unlimited possibilities", "one-stop",
+superlatives or invented figures. Door 1 language: « en quantité, sur devis ». Door 2 language: « designs de
+créateurs marocains », « vendu à l'unité », « fabriqué et livré par MSLAB ». Never say "bulk only" about the
+whole site: it describes door 1 only.
+Prefer: Demander un devis de production · Démarrer un projet de production · Devenir créateur · Voir la boutique ·
+Voir nos services · Discuter de votre projet.

@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-MSLAB is a Moroccan **custom production partner**: it manufactures customized products **in quantity only** (apparel, promotional merchandise, printing & stationery, packaging, private-label collections) for businesses, brands and creators, and also supplies office/school stationery and books to organizations (secondary). Positioning and copy rules: `docs/POSITIONING.md`. This repository is its public website, product catalog, inquiry/quotation system and private admin back office.
+MSLAB is a Moroccan **printing, reprographics and custom-production company** with **two doors** (`docs/POSITIONING.md` §1): **Door 1 — Impression & production sur mesure**, for businesses, institutions and individuals, in quantity and quoted per project (printing, apparel, merchandise, stationery and office supplies, books, packaging, and digital solutions as a service); **Door 2 — MSLAB Creators**, where Moroccan creators' designs are printed by MSLAB and sold unit by unit. Every page and CTA belongs to one door. "Bulk only" describes door 1 only. Positioning and copy rules: `docs/POSITIONING.md`. This repository is its public website, product catalog, inquiry/quotation system and private admin back office.
 
 The primary business goal is to **generate qualified B2B inquiries** and make MSLAB's services easy to discover in **French (primary), Arabic (RTL) and English**.
 

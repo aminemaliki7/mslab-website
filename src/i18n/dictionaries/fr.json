@@ -1,10 +1,10 @@
 {
   "meta": {
     "siteName": "MSLAB",
-    "defaultDescription": "MSLAB, entreprise marocaine d'impression, de reprographie et de production sur mesure : imprimés, livres et brochures, vêtements et objets personnalisés, papeterie d'entreprise et packaging, pour les entreprises, les institutions et les particuliers. Commandes en quantité, sur devis."
+    "defaultDescription": "MSLAB, entreprise marocaine d'impression, de reprographie et de production sur mesure : imprimés, livres et brochures, vêtements et objets personnalisés, papeterie et packaging pour les entreprises, les institutions et les particuliers, en quantité et sur devis. MSLAB Creators : des designs de créateurs marocains, vendus à l'unité."
   },
   "seo": {
-    "homeDescription": "Impression, reprographie et production sur mesure au Maroc : imprimés, livres, textile et objets personnalisés, papeterie et packaging. En quantité, sur devis.",
+    "homeDescription": "Impression, reprographie et production sur mesure au Maroc, en quantité et sur devis : imprimés, livres, textile, objets personnalisés, papeterie et packaging. Et MSLAB Creators : designs de créateurs marocains.",
     "servicesTitle": "Services d’impression et de production sur mesure",
     "servicesDescription": "Impression et reprographie, textile et objets personnalisés, papeterie, livres, packaging et solutions digitales : les services de MSLAB au Maroc, sur devis.",
     "catalogTitle": "Catalogue de produits personnalisables",
@@ -30,11 +30,11 @@
     "about": "À propos",
     "services": "Services",
     "catalog": "Catalogue",
-    "contact": "Contact",
+    "contact": "Contact",
     "quote": "Devis"
   },
   "footer": {
-    "about": "MSLAB, entreprise marocaine d'impression, de reprographie et de production sur mesure, au service des entreprises, des institutions et des particuliers. Commandes en quantité, sur devis.",
+    "about": "MSLAB, entreprise marocaine d'impression, de reprographie et de production sur mesure, au service des entreprises, des institutions et des particuliers, en quantité et sur devis. MSLAB Creators : designs de créateurs marocains, vendus à l'unité.",
     "navigation": "Navigation",
     "contact": "Contact",
     "rights": "Tous droits réservés.",
@@ -283,7 +283,7 @@
     },
     "services": {
       "title": "Services",
-      "description": "Production sur mesure, catalogue de fournitures et solutions digitales : les trois activités de MSLAB, pour les entreprises, les institutions, les marques et les créateurs, sur devis."
+      "description": "Production sur mesure et fournitures pour les entreprises, les institutions et les particuliers, en quantité et sur devis ; MSLAB Creators, la boutique des créateurs marocains, vendus à l'unité. Solutions digitales : les activités de MSLAB."
     },
     "catalog": {
       "title": "Catalogue",
@@ -350,7 +350,7 @@
     "faq": [
       {
         "q": "Produisez-vous des pièces à l'unité ?",
-        "a": "Non. MSLAB produit uniquement en quantité, pour les entreprises, les institutions comme pour les particuliers : commandes d'entreprise, collections, séries pour un événement. La quantité minimum dépend du produit et de la technique ; elle est indiquée sur la fiche produit lorsqu'elle est définie, sinon confirmée dans votre devis."
+        "a": "Pas en production sur mesure : MSLAB produit en quantité, pour les entreprises, les institutions comme pour les particuliers. Pour un article à l'unité, choisissez une création de MSLAB Creators, vendue à l'unité."
       },
       {
         "q": "Pouvez-vous produire sous ma propre marque ?",
@@ -863,8 +863,8 @@
       "home": "Accueil"
     },
     "hero": {
-      "tagline": "Production sur mesure, fournitures et solutions digitales",
-      "lead": "Impression et solutions digitales, un seul partenaire : MSLAB produit vos imprimés et objets à votre identité, et développe vos sites et outils web.",
+      "tagline": "Impression & production sur mesure · MSLAB Creators",
+      "lead": "Deux portes. La production sur mesure pour les entreprises, les institutions et les particuliers, en quantité et sur devis. MSLAB Creators pour les designs de créateurs marocains, vendus à l'unité, fabriqués et livrés par MSLAB.",
       "paths": {
         "label": "Par où commencer",
         "production": {
@@ -876,11 +876,6 @@
           "who": "Créateurs",
           "what": "Vendez vos designs : MSLAB fabrique et livre",
           "action": "Devenir créateur"
-        },
-        "digital": {
-          "who": "Projets digitaux",
-          "what": "Sites web, e-commerce, ERP et CRM",
-          "action": "Solutions digitales"
         }
       },
       "quote": "Demander un devis"
@@ -902,8 +897,8 @@
       "playVideo": "Lire la vidéo"
     },
     "divisions": {
-      "title": "Trois activités, un seul interlocuteur",
-      "lead": "Choisissez votre point de départ : un produit à fabriquer à votre identité, des fournitures à commander ou un outil numérique à développer.",
+      "title": "La porte Production : trois offres, un seul interlocuteur",
+      "lead": "Production sur mesure, fournitures et solutions digitales, suivies par la même équipe, en quantité ou sur devis. MSLAB Creators est la seconde porte, pour les créateurs.",
       "examplesLabel": "Exemples",
       "production": {
         "title": "Production sur mesure",
@@ -1362,7 +1357,7 @@
       }
     },
     "about": {
-      "divisionsTitle": "Nos trois activités",
+      "divisionsTitle": "La porte Production, en trois offres",
       "audienceTitle": "Pour qui nous travaillons",
       "audiences": [
         "Entreprises et commerces",

@@ -1,7 +1,8 @@
 -- ═══════════════════════════════════════════════════════════════════════════
 -- MSLAB — positioning content (docs/POSITIONING.md; revised with the owner 2026-11-21)
 -- MSLAB: a Moroccan printing, reprographics and custom-production company serving businesses,
--- institutions and individuals. Bulk orders only, quoted per project.
+-- institutions and individuals, in quantity and quoted per project. Second door: MSLAB Creators.
+-- Two doors (docs/POSITIONING.md §1), revised 2026-12-10.
 -- Safe for production: owner-confirmed wording, no figures. Idempotent (updates by slug_fr).
 -- The French slug `impression-a-la-demande` is kept so existing URLs keep working; the page is
 -- recognised by that slug (src/components/illustrations/service-art.tsx → PRINT_ON_DEMAND_SLUG).
@@ -11,9 +12,9 @@
 
 -- "Who we are" (homepage) and "Presentation" (About page).
 update public.site_settings set
-  about_fr = 'MSLAB est une entreprise marocaine d''impression, de reprographie et de production sur mesure. Nous imprimons et produisons en quantité, sur devis, pour les entreprises, les institutions et les particuliers : imprimés et documents, vêtements et objets personnalisés, objets d''entreprise, papeterie et fournitures de bureau, livres et brochures, packaging.',
-  about_ar = 'MSLAB شركة مغربية للطباعة والاستنساخ والإنتاج حسب الطلب. نطبع وننتج بكميات، بعرض سعر، للشركات والمؤسسات والأفراد: مطبوعات ووثائق، ملابس ومنتجات مخصصة، منتجات الشركات، قرطاسية ولوازم مكتبية، كتب وكتيبات، وتغليف.',
-  about_en = 'MSLAB is a Moroccan printing, reprographics and custom-production company. We print and produce in quantity, quoted per project, for businesses, institutions and individuals: printed materials and documents, custom apparel and personalized products, corporate merchandise, stationery and office supplies, books and brochures, packaging.';
+  about_fr = 'MSLAB est une entreprise marocaine d''impression, de reprographie et de production sur mesure. Porte Production : nous imprimons et produisons en quantité, sur devis, pour les entreprises, les institutions et les particuliers (imprimés et documents, vêtements et objets personnalisés, objets d''entreprise, papeterie et fournitures de bureau, livres et brochures, packaging). Porte MSLAB Creators : des designs de créateurs marocains, imprimés, emballés et livrés par MSLAB, vendus à l''unité.',
+  about_ar = 'MSLAB شركة مغربية للطباعة والاستنساخ والإنتاج حسب الطلب. الإنتاج: نطبع وننتج بكميات، بعرض سعر، للشركات والمؤسسات والأفراد (مطبوعات ووثائق، ملابس ومنتجات مخصصة، منتجات الشركات، قرطاسية ولوازم مكتبية، كتب وكتيبات، وتغليف). MSLAB Creators: تصاميم مبدعين مغاربة تطبعها MSLAB وتغلفها وتوصلها، تُباع قطعةً قطعة.',
+  about_en = 'MSLAB is a Moroccan printing, reprographics and custom-production company. Production: we print and produce in quantity, quoted per project, for businesses, institutions and individuals (printed materials and documents, custom apparel and personalized products, corporate merchandise, stationery and office supplies, books and brochures, packaging). MSLAB Creators: designs by Moroccan creators, printed, packed and delivered by MSLAB, sold unit by unit.';
 
 update public.services set
   name_fr = 'Production sur mesure',

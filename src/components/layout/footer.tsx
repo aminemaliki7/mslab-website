@@ -15,16 +15,15 @@ import { Wordmark } from "./wordmark";
 export async function Footer() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
-  const [settings, { items }] = await Promise.all([getSiteSettings(), buildNavigation(locale, dict)]);
+  const [settings, { items, digitalHref }] = await Promise.all([getSiteSettings(), buildNavigation(locale, dict)]);
   const production = items.find((item) => item.key === "production");
-  const digital = items.find((item) => item.key === "digital");
 
   const address = settings.address[locale] ?? settings.address.fr ?? null;
   const hasContact = Boolean(settings.email || settings.phone || address);
 
   const navLinks = [
     { href: localizedPath(locale, { route: "services" }), label: dict.nav.services },
-    ...(digital ? [{ href: digital.href, label: dict.cx.menu.digital }] : []),
+    ...(digitalHref ? [{ href: digitalHref, label: dict.cx.menu.digital }] : []),
     { href: localizedPath(locale, { route: "about" }), label: dict.nav.about },
     { href: localizedPath(locale, { route: "contact" }), label: dict.nav.contact },
     { href: quoteFormHref(locale), label: dict.common.requestQuote },

@@ -1,10 +1,10 @@
 {
   "meta": {
     "siteName": "MSLAB",
-    "defaultDescription": "MSLAB is a Moroccan printing, reprographics and custom-production company: printed materials, books and brochures, custom apparel and personalized products, business stationery and packaging for businesses, institutions and individuals. Bulk orders, quoted per project."
+    "defaultDescription": "MSLAB is a Moroccan printing, reprographics and custom-production company: printed materials, books and brochures, custom apparel and personalized products, business stationery and packaging for businesses, institutions and individuals, in quantity and quoted per project. MSLAB Creators: designs by Moroccan creators, sold unit by unit."
   },
   "seo": {
-    "homeDescription": "Printing, reprographics and custom production in Morocco: print, books, custom apparel and merchandise, stationery and packaging. Bulk orders, quoted per project.",
+    "homeDescription": "Printing, reprographics and custom production in Morocco, in quantity and quoted per project: print, books, custom apparel, objects, stationery and packaging. And MSLAB Creators: designs by Moroccan creators.",
     "servicesTitle": "Printing and custom production services",
     "servicesDescription": "Printing and reprographics, custom apparel and merchandise, stationery, books, packaging and digital solutions: MSLAB’s services in Morocco, quoted per project.",
     "catalogTitle": "Catalog of customizable products",
@@ -30,11 +30,11 @@
     "about": "About",
     "services": "Services",
     "catalog": "Catalog",
-    "contact": "Contact",
+    "contact": "Contact",
     "quote": "Quote"
   },
   "footer": {
-    "about": "MSLAB is a Moroccan printing, reprographics and custom-production company serving businesses, institutions and individuals. Bulk orders, quoted per project.",
+    "about": "MSLAB is a Moroccan printing, reprographics and custom-production company, serving businesses, institutions and individuals, in quantity and quoted per project. MSLAB Creators: designs by Moroccan creators, sold unit by unit.",
     "navigation": "Navigation",
     "contact": "Contact",
     "rights": "All rights reserved.",
@@ -283,7 +283,7 @@
     },
     "services": {
       "title": "Services",
-      "description": "Custom production, a supplies catalogue and digital solutions: MSLAB's three activities for businesses, institutions, brands and creators, quoted per project."
+      "description": "Custom production and supplies for businesses, institutions and individuals, in quantity and quoted per project; MSLAB Creators, the shop of Moroccan creators, sold unit by unit. Digital solutions: MSLAB's other activity."
     },
     "catalog": {
       "title": "Catalog",
@@ -350,7 +350,7 @@
     "faq": [
       {
         "q": "Do you produce single items?",
-        "a": "No. MSLAB only produces in quantity, for businesses, institutions and individuals alike: corporate orders, collections, runs for an event. The minimum quantity depends on the product and technique; it is shown on the product page when defined, otherwise confirmed in your quote."
+        "a": "Not in custom production: MSLAB produces in quantity, for businesses, institutions and individuals alike. For a single item, choose a design from MSLAB Creators, sold unit by unit."
       },
       {
         "q": "Can you produce under my own brand?",
@@ -863,8 +863,8 @@
       "home": "Home"
     },
     "hero": {
-      "tagline": "Custom production, supplies and digital solutions",
-      "lead": "Printing and digital solutions, one partner: MSLAB produces your printed materials and branded products, and builds your websites and web tools.",
+      "tagline": "Custom printing & production · MSLAB Creators",
+      "lead": "Two doors. Custom production for businesses, institutions and individuals, in quantity and quoted per project. MSLAB Creators for designs by Moroccan creators, sold unit by unit, made and delivered by MSLAB.",
       "paths": {
         "label": "Where to start",
         "production": {
@@ -876,11 +876,6 @@
           "who": "Creators",
           "what": "Sell your designs: MSLAB makes and delivers",
           "action": "Become a creator"
-        },
-        "digital": {
-          "who": "Digital projects",
-          "what": "Websites, e-commerce, ERP and CRM",
-          "action": "Digital solutions"
         }
       },
       "quote": "Request a quote"
@@ -902,8 +897,8 @@
       "playVideo": "Play the video"
     },
     "divisions": {
-      "title": "Three activities, one point of contact",
-      "lead": "Choose your starting point: a product made in your brand identity, supplies to order, or a digital tool to build.",
+      "title": "The Production door: three offers, one point of contact",
+      "lead": "Custom production, supplies and digital solutions, handled by the same team, in quantity or quoted per project. MSLAB Creators is the second door, for creators.",
       "examplesLabel": "Examples",
       "production": {
         "title": "Custom production",
@@ -1362,7 +1357,7 @@
       }
     },
     "about": {
-      "divisionsTitle": "Our three activities",
+      "divisionsTitle": "The Production door, in three offers",
       "audienceTitle": "Who we work with",
       "audiences": [
         "Businesses and shops",

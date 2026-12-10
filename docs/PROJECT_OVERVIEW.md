@@ -5,7 +5,7 @@ _Last updated: 2026-11-14 · Phase 1 (Architecture & Foundation)_
 ## 1. Purpose
 MSLAB is a **Moroccan company**. The website must present its identity, activities, services, products and business information professionally, and above all **generate qualified business inquiries** while making MSLAB's services easy to discover.
 
-> **Positioning (2026-11-19):** MSLAB is a bulk custom-production partner for businesses, brands and creators. See [POSITIONING.md](POSITIONING.md) for the confirmed production lines, journeys and copy rules; supplies below are a secondary activity.
+> **Positioning (revised 2026-12-10, two doors):** MSLAB is a Moroccan printing, reprographics and custom-production company. Door 1 — Impression & production sur mesure — serves businesses, institutions and individuals in quantity, quoted per project, with supplies and digital solutions as services of that door. Door 2 — MSLAB Creators — sells creators' designs printed by MSLAB, unit by unit. See [POSITIONING.md](POSITIONING.md) for the offers, journeys and copy rules.
 
 ## 2. Business areas (verified from brief)
 | # | Area | Website expression |

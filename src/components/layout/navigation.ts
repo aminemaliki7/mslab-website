@@ -11,11 +11,11 @@ import type { NavItem, NavLink } from "./nav-links";
 import { CREATORS_ENABLED, CREATOR_SIGN_IN_ENABLED, STUDIO_ENABLED } from "@/config/features";
 
 /**
- * Main navigation, organised around MSLAB's three divisions (docs/CX_AUDIT_AND_PLAN.md):
- * Production · Creators · Digital solutions — the homepage's three paths, in the same order — then
- * About and Contact. Creators took the Catalogue menu's place when the catalogue page was removed
- * (owner, 2026-12-06; this replaces D11, which kept Creators out of the header). Every link points
- * to a page that exists: a menu entry whose service or category is not published is left out.
+ * Main navigation, two doors (docs/POSITIONING.md §1): Production (businesses, institutions and
+ * individuals, in quantity, quoted) and Creators (designs by Moroccan creators, sold unit by unit),
+ * then About and Contact. Digital solutions is a service of the Production door: it sits in the
+ * Production menu, not in the header. Every link points to a page that exists: a menu entry whose
+ * service or category is not published is left out.
  */
 export async function buildNavigation(locale: Locale, dict: Dictionary): Promise<{
   items: NavItem[];
@@ -42,7 +42,11 @@ export async function buildNavigation(locale: Locale, dict: Dictionary): Promise
     match: productionHref ? [productionHref] : [],
     overview: { href: productionHref ?? localizedPath(locale, { route: "services" }), label: m.productionOverview, hint: m.productionOverviewHint },
     // 3D printing has no page of its own yet: it links to its homepage section.
-    children: [...lines, { href: `${localizedPath(locale, { route: "home" })}#${PRINT_3D_ID}`, label: m.print3d }],
+    children: [
+      ...lines,
+      { href: `${localizedPath(locale, { route: "home" })}#${PRINT_3D_ID}`, label: m.print3d },
+      ...(digitalHref ? [{ href: digitalHref, label: m.digital }] : []),
+    ],
     extra: STUDIO_ENABLED ? { href: studioHref(locale), label: m.studio, hint: m.studioHint } : undefined,
   };
 
@@ -66,24 +70,9 @@ export async function buildNavigation(locale: Locale, dict: Dictionary): Promise
       }
     : null;
 
-  const digital: NavItem | null = digitalHref
-    ? {
-        key: "digital",
-        label: m.digital,
-        href: digitalHref,
-        match: [digitalHref],
-        overview: { href: digitalHref, label: m.digitalOverview, hint: m.digitalOverviewHint },
-        children: dict.digital.services.map((service, index) => ({
-          href: `${digitalHref}#${dict.cx.digital.details[index]?.id ?? ""}`,
-          label: service.title,
-        })),
-      }
-    : null;
-
   const items: NavItem[] = [
     production,
     ...(creators ? [creators] : []),
-    ...(digital ? [digital] : []),
     { key: "about", label: dict.nav.about, href: localizedPath(locale, { route: "about" }), sections: ["about"] },
     { key: "contact", label: dict.nav.contact, href: localizedPath(locale, { route: "contact" }), sections: ["contact"] },
   ];

@@ -39,11 +39,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Homepage (owner, 2026-12-06): every section leads to one of MSLAB's three actions — request a
- * quote (production), become a creator (MSLAB Creators), digital solutions — and nothing is said
- * twice. Hero (the three paths) → how a quote works (quote) → 3D
- * printing (quote) → MSLAB Creators (become a creator) → Digital Solutions → FAQ → closing band
- * with the three actions. No prices, quantities or figures are invented.
+ * Homepage, two doors (docs/POSITIONING.md §1): every section leads to one of the two doors —
+ * the production door (request a quote: businesses, institutions, individuals in quantity) and
+ * the Creators door (become a creator: designs sold unit by unit). Digital Solutions is a service
+ * of the production door, not a third door. Hero (the two paths) → how a quote works (quote) →
+ * 3D printing (quote) → MSLAB Creators (become a creator) → Digital Solutions → FAQ → closing band
+ * with the two actions. No prices, quantities or figures are invented.
  */
 export default async function HomePage() {
   const locale = await getLocale();
@@ -76,7 +77,6 @@ export default async function HomePage() {
   const paths = {
     production: quoteHref,
     creators: creatorApplyHref,
-    digital: digitalHref,
   };
 
   return (
@@ -171,9 +171,6 @@ export default async function HomePage() {
                 {dict.cx.hero.paths.creators.action}
               </ButtonLink>
             ) : null}
-            <ButtonLink href={digitalHref} variant="inverse" size="lg" className="max-sm:hidden">
-              {dict.cx.hero.paths.digital.action}
-            </ButtonLink>
             {settings.whatsappNumber ? (
               <a
                 href={whatsappHref(settings.whatsappNumber, dict.whatsapp.prefill)}
@@ -276,7 +273,7 @@ function Hero({
   );
 }
 
-type Paths = { production: string; creators: string | null; digital: string };
+type Paths = { production: string; creators: string | null };
 
 /**
  * The three ways to start with MSLAB, one per audience: who it is for, what MSLAB does for them,
@@ -288,7 +285,6 @@ function PathList({ copy, paths }: { copy: Dictionary["cx"]["hero"]["paths"]; pa
   const rows = [
     { key: "production", ink: "var(--color-process-c)", href: paths.production, ...copy.production },
     ...(paths.creators ? [{ key: "creators", ink: "var(--color-process-m)", href: paths.creators, ...copy.creators }] : []),
-    { key: "digital", ink: "var(--color-process-y)", href: paths.digital, ...copy.digital },
   ];
   return (
     <ul aria-label={copy.label} className="grid max-w-xl gap-2.5">

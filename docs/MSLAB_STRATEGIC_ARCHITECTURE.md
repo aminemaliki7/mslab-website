@@ -75,10 +75,8 @@ production remain an important revenue channel** and keep their place in the mai
 The site gets **two equally clear commercial entry points: "Impression & Production" (quote) and
 "Creators" (shop).**
 
-Today `docs/POSITIONING.md` and `CLAUDE.md` still describe a bulk-only B2B company with the shop
-reached from the footer only. They will be rewritten together with the navigation change. Timing
-is decision S1b (§8): I recommend switching the header once Phase 1 makes shop orders fulfillable
-and profitable end to end, so the extra traffic lands on an operation that can serve it.
+2026-12-10: `docs/POSITIONING.md`, `CLAUDE.md` and the navigation now describe the two doors (Production + Creators); the bulk-only rule applies to the Production door only. The header now shows
+both doors (owner, 2026-12-10). The timing of online-order volume stays under decision S1b (§8).
 
 ---
 

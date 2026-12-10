@@ -10,7 +10,8 @@ export const STUDIO_ENABLED = false;
 /**
  * CREATORS_ENABLED: MSLAB Creators (docs/CREATOR_MARKETPLACE_AUDIT.md §5,
  * docs/CREATOR_SHOP_PROPOSAL.md): creator applications, sign-in, terms, workspace, the shop pages,
- * /c/ share links and the /admin/creators screens. Reached from the footer only (D11).
+ * /c/ share links and the /admin/creators screens. Reached from the header (the Creators door,
+ * docs/POSITIONING.md §1) and the footer.
  * ON since 2026-12-05: migrations 20261205100000_creators_foundation.sql and
  * 20261206100000_creators_shop.sql are applied on the live project. Build with
  * NEXT_PUBLIC_CREATORS_ENABLED=false to switch it all off (every page 404, out of the sitemap,
