@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PRINT_ON_DEMAND_SLUG } from "@/components/illustrations/service-art";
-import { ArrowIcon } from "@/components/ui/icons";
+import { HScroll } from "@/components/ui/h-scroll";
+import { ArrowIcon, ChevronIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/layout";
 import { OFFER_TYPES, type OfferType } from "@/config/catalog-offers";
 import { listProducts, type CategorySummary } from "@/features/catalog/queries";
@@ -55,9 +56,8 @@ export function OfferLegend({ dict, customHref }: { dict: Dictionary; customHref
     { type: "standard", hint: o.standardHint },
     { type: "custom", hint: o.customHint, href: customHref },
   ];
-  return (
-    <section aria-label={o.legendLabel} className="bg-surface mt-6 rounded-[var(--radius-card)] px-4 py-4 sm:px-5">
-      <ul className="grid gap-3 sm:grid-cols-3 sm:gap-6">
+  const list = (
+    <ul className="grid gap-3 sm:grid-cols-3 sm:gap-6">
         {items.map((item) => (
           <li key={item.type} className="flex flex-col items-start gap-1.5">
             <OfferBadge type={item.type} labels={o} />
@@ -74,8 +74,22 @@ export function OfferLegend({ dict, customHref }: { dict: Dictionary; customHref
             </p>
           </li>
         ))}
-      </ul>
-    </section>
+    </ul>
+  );
+  return (
+    <>
+      {/* Phones: one row that opens on demand, so the first products show on the first screen. */}
+      <details className="group bg-surface mt-5 rounded-[var(--radius-card)] sm:hidden">
+        <summary className="text-fg flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          {o.legendLabel}
+          <ChevronIcon width={18} height={18} aria-hidden="true" className="text-fg-muted shrink-0 rotate-90 transition-transform duration-200 group-open:-rotate-90" />
+        </summary>
+        <div className="px-4 pb-4">{list}</div>
+      </details>
+      <section aria-label={o.legendLabel} className="bg-surface mt-6 rounded-[var(--radius-card)] px-4 py-4 max-sm:hidden sm:px-5">
+        {list}
+      </section>
+    </>
   );
 }
 
@@ -95,8 +109,8 @@ function ListingControls({ dict, basePath, query, keep }: { dict: Dictionary; ba
     );
   return (
     <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-      <nav aria-label={o.filterLabel} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-        <ul className="flex gap-2">
+      <HScroll as="nav" aria-label={o.filterLabel} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        <ul className="flex gap-2 after:w-2 after:shrink-0 after:content-[''] sm:after:hidden">
           {types.map((type) => {
             const active = query.type === type.value;
             return (
@@ -108,7 +122,7 @@ function ListingControls({ dict, basePath, query, keep }: { dict: Dictionary; ba
             );
           })}
         </ul>
-      </nav>
+      </HScroll>
       <nav aria-label={o.sortLabel} className="flex items-center gap-3 text-sm">
         <span className="text-fg-subtle">{o.sortLabel}</span>
         <ul className="flex gap-3">

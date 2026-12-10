@@ -77,7 +77,8 @@ export default async function AboutPage() {
     <>
       <PageHeader title={dict.pages.about.title} lead={dict.pages.about.description} illustration={<LibraryIllustration />} />
 
-      <Section aria-labelledby="presentation-heading">
+      {/* Phones: the page lead above already says this — shown from sm only. */}
+      <Section aria-labelledby="presentation-heading" className="max-sm:hidden">
         <Container className="grid gap-8 lg:grid-cols-12">
           <Heading as="h2" size="lg" id="presentation-heading" className="lg:col-span-4">
             {dict.about.presentationTitle}
@@ -94,6 +95,7 @@ export default async function AboutPage() {
         title={a.divisionsTitle}
         lead={null}
         tone="surface"
+        phone="compact"
         links={{
           production: productionHref ?? servicesHref,
           studio: STUDIO_ENABLED && mockups.length > 0 ? studioHref(locale) : null,
@@ -123,9 +125,9 @@ export default async function AboutPage() {
             </Heading>
             <ul className="border-fg mt-6 grid border-t-2 sm:grid-cols-2">
               {a.approach.map((item) => (
-                <li key={item.title} className="border-line border-b py-5 sm:pe-6">
+                <li key={item.title} className="border-line border-b py-3.5 sm:py-5 sm:pe-6">
                   <h3 className="text-fg font-semibold">{item.title}</h3>
-                  <p className="text-fg-muted mt-1.5 text-sm leading-relaxed">{item.body}</p>
+                  <p className="text-fg-muted mt-1.5 text-sm leading-relaxed max-sm:hidden">{item.body}</p>
                 </li>
               ))}
             </ul>

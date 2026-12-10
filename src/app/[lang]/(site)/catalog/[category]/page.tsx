@@ -60,7 +60,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   return (
     <>
       <div>
-        <Container className="py-10 lg:py-14">
+        <Container className="pt-6 pb-2 sm:py-10 lg:py-14">
           <Breadcrumbs
             label={dict.sections.breadcrumb}
             items={[
@@ -69,14 +69,14 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
               { label: category.name },
             ]}
           />
-          <Heading as="h1" size="xl" className="mt-6 max-w-3xl">
+          <Heading as="h1" size="xl" className="mt-4 max-w-3xl sm:mt-6">
             {category.name}
           </Heading>
           {category.description ? <Lead className="mt-4 max-w-2xl">{category.description}</Lead> : null}
         </Container>
       </div>
 
-      <section className="py-6 lg:py-10">
+      <section className="pt-4 pb-10 sm:py-6 lg:py-10">
         <Container>
           <div>
             <Suspense fallback={<ProductListingSkeleton nav={nav} />}>

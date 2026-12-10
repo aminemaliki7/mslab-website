@@ -47,6 +47,7 @@ export function NavIconGlyph({ name, size }: { name: NavIconName; size?: number 
 }
 
 export const SearchIcon = ({ size }: { size?: number }) => <Svg size={size}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></Svg>;
+export const FilterIcon = ({ size }: { size?: number }) => <Svg size={size}><path d="M4 6h16M7 12h10M10 18h4" /></Svg>;
 export const PlusIcon = ({ size }: { size?: number }) => <Svg size={size}><path d="M12 5v14M5 12h14" /></Svg>;
 export const ChevronIcon = ({ size, className }: { size?: number; className?: string }) => <Svg size={size} className={className}><path d="M9 6l6 6-6 6" /></Svg>;
 export const PanelIcon = ({ size }: { size?: number }) => <Svg size={size}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></Svg>;

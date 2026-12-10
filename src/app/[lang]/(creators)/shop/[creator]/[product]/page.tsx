@@ -112,8 +112,11 @@ export default async function CreatorProductPage({ params }: Params) {
             ]}
           />
 
+          {/* Phones: picture → title, price and sizes → the design-alone tile (it would otherwise push
+              the purchase block off the first screen). From lg: picture column | text column. */}
           <div className="mt-4 grid gap-8 sm:mt-8 lg:grid-cols-2 lg:gap-14">
-            <div>
+            <div className="max-lg:contents">
+              <div className="order-1 lg:order-none">
               <ShopProductVisual
                 productKey={product.productKey}
                 mockups={product.mockups}
@@ -128,8 +131,9 @@ export default async function CreatorProductPage({ params }: Params) {
                   (config/creator-photos.ts); the creator's own design is drawn below it when it has
                   text layers to draw (image-only designs wait for their mockup). */}
               {product.mockups.length === 0 ? <p className="text-ink-900/60 mt-2 text-xs">{p.photoNote}</p> : null}
+              </div>
               {product.mockups.length === 0 && product.preview.length > 0 ? (
-                <figure className="mt-4 grid grid-cols-[7rem_1fr] items-center gap-4 sm:grid-cols-[9rem_1fr]">
+                <figure className="order-3 grid lg:order-none lg:mt-4 grid-cols-[7rem_1fr] items-center gap-4 sm:grid-cols-[9rem_1fr]">
                   <ShopProductVisual
                     productKey={product.productKey}
                     mockups={product.mockups}
@@ -143,7 +147,7 @@ export default async function CreatorProductPage({ params }: Params) {
                 </figure>
               ) : null}
               {designAlone ? (
-                <figure className="mt-4 grid grid-cols-[9rem_1fr] items-center gap-4 sm:grid-cols-[12rem_1fr]">
+                <figure className="order-3 grid lg:order-none lg:mt-4 grid-cols-[9rem_1fr] items-center gap-4 sm:grid-cols-[12rem_1fr]">
                   <div className="border-ink-900/15 relative aspect-square overflow-hidden border bg-white">
                     <Image src={catalogImageUrl(designAlone.path)} alt={format(p.designAlt, { title })} fill sizes="192px" className="object-contain p-3" />
                   </div>
@@ -155,7 +159,7 @@ export default async function CreatorProductPage({ params }: Params) {
               ) : null}
             </div>
 
-            <div>
+            <div className="order-2 lg:order-none">
               <h1 className="type-serif text-ink-900 text-[clamp(2.25rem,4.5vw,3.25rem)]">{title}</h1>
               <p className="text-ink-900/70 mt-1">
                 <Link href={creatorHref} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">

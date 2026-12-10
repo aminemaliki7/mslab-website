@@ -111,7 +111,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
         )}
       </Panel>
 
-      <div className="mt-6 grid gap-4 xl:grid-cols-2">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[repeat(2,minmax(0,1fr))]">
         <Panel title={t.completion} description={t.completionHint}>
           <p className="text-2xl font-semibold tabular-nums">{rate === null ? "—" : `${rate} %`}</p>
           <p className="text-fg-muted mt-1 text-sm">{format(t.ordersLine, a.orders)}</p>
@@ -195,7 +195,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
         </Panel>
 
         <Panel title={t.customersTitle} className="xl:col-span-2">
-          <ul className="mb-4 grid grid-cols-3 gap-3 text-sm sm:max-w-2xl">
+          <ul className="mb-4 grid grid-cols-2 gap-3 text-sm sm:max-w-2xl sm:grid-cols-3 max-sm:[&>li:last-child]:col-span-2">
             <li className="border-line rounded-[var(--radius-control)] border p-3"><p className="text-fg-muted text-xs">{t.activeCustomers}</p><p className="text-xl font-semibold">{a.customers.active}</p></li>
             <li className="border-line rounded-[var(--radius-control)] border p-3"><p className="text-fg-muted text-xs">{t.newCustomers}</p><p className="text-xl font-semibold">{a.customers.new}</p></li>
             <li className="border-line rounded-[var(--radius-control)] border p-3"><p className="text-fg-muted text-xs">{t.walkIn}</p><p className="font-semibold tabular-nums" dir="ltr">{m(a.customers.walkInRevenue)}</p></li>
@@ -238,7 +238,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
 function DataTable({ head, children }: { head: string[]; children: ReactNode }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[28rem] text-sm">
+      <table className="w-full text-sm sm:min-w-[28rem]">
         <thead className="text-fg-muted text-xs">
           <tr>
             {head.map((h) => (

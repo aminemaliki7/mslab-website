@@ -60,9 +60,9 @@ export default async function ProductionPage({ searchParams }: PageProps<"/admin
             {BOARD.map((k, i) => {
               const rows = columns[i].data;
               return (
-                <section key={k} aria-labelledby={`col-${k}`} className="bg-surface border-line flex min-h-48 flex-col rounded-[var(--radius-card)] border">
-                  <h2 id={`col-${k}`} className="flex items-center justify-between gap-2 px-3 py-2.5 text-[0.8125rem] font-semibold">
-                    <Link href={`/admin/production?status=${k}`} className="hover:underline">
+                <section key={k} aria-labelledby={`col-${k}`} className="bg-surface border-line flex flex-col rounded-[var(--radius-card)] border sm:min-h-48">
+                  <h2 id={`col-${k}`} className="flex items-center justify-between gap-2 px-3 py-0.5 text-[0.8125rem] font-semibold sm:py-2.5">
+                    <Link href={`/admin/production?status=${k}`} className="inline-flex min-h-11 items-center hover:underline sm:min-h-0">
                       {b.orderStatus[k]}
                     </Link>
                     <span className="bg-bg border-line rounded-full border px-1.5 text-[0.6875rem] leading-5 tabular-nums">{counts[k]}</span>

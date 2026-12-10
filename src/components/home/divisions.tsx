@@ -31,6 +31,7 @@ export function DivisionsSection({
   title,
   lead,
   tone,
+  phone = "full",
   className,
 }: {
   dict: Dictionary;
@@ -39,13 +40,20 @@ export function DivisionsSection({
   title?: string;
   lead?: string | null;
   tone?: "default" | "surface";
+  /**
+   * Phones only (below sm): "compact" = a shorter photo band and no example list; "hidden" = no
+   * overview at all, for pages where each division has its own section right below (Services),
+   * so the same three activities are not read twice. Tablets and desktops always get the full cards.
+   */
+  phone?: "full" | "compact" | "hidden";
   className?: string;
 }) {
   const d = dict.cx.divisions;
   const headingId = `${id}-heading`;
+  const compact = phone === "compact";
   const leadText = lead === null ? null : (lead ?? d.lead);
   return (
-    <Section id={id} tone={tone} aria-labelledby={headingId} className={cn("scroll-mt-20", className)}>
+    <Section id={id} tone={tone} aria-labelledby={headingId} className={cn("scroll-mt-20", phone === "hidden" && "max-sm:hidden", className)}>
       <Container>
         <div className="reveal grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
           <Heading as="h2" size="xl" id={headingId} className="type-display lg:col-span-6">
@@ -56,6 +64,7 @@ export function DivisionsSection({
         {/* Phones: stacked cards. Tablets: one card per row, photo beside the text. Desktop: three columns. */}
         <ul className="reveal-stagger mt-8 grid gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-6">
           <DivisionCard
+            compact={compact}
             number="01"
             ink="var(--color-process-c)"
             title={d.production.title}
@@ -67,6 +76,7 @@ export function DivisionsSection({
             secondary={links.studio ? { href: links.studio, label: d.production.secondary } : null}
           />
           <DivisionCard
+            compact={compact}
             number="02"
             ink="var(--color-process-m)"
             title={d.catalog.title}
@@ -77,6 +87,7 @@ export function DivisionsSection({
             cta={{ href: links.catalog, label: d.catalog.cta }}
           />
           <DivisionCard
+            compact={compact}
             number="03"
             ink="var(--color-process-y)"
             title={d.digital.title}
@@ -139,6 +150,7 @@ function CardLink({ href, strong, children }: { href: string; strong?: boolean; 
 }
 
 function DivisionCard({
+  compact,
   number,
   ink,
   title,
@@ -149,6 +161,7 @@ function DivisionCard({
   cta,
   secondary,
 }: {
+  compact: boolean;
   number: string;
   /** Process ink of the card's marker (C, M or Y). */
   ink: string;
@@ -162,7 +175,14 @@ function DivisionCard({
 }) {
   return (
     <li className="lift bg-bg flex flex-col overflow-hidden md:flex-row lg:flex-col rounded-[var(--radius-card)] shadow-[0_18px_40px_-32px_rgb(14_26_43/0.45)] ring-1 ring-[var(--color-line)]">
-      <div className="bg-paper-100 relative aspect-[4/3] shrink-0 overflow-hidden md:aspect-auto md:min-h-72 md:w-[42%] lg:aspect-[4/3] lg:min-h-0 lg:w-auto">{visual}</div>
+      <div
+        className={cn(
+          "bg-paper-100 relative shrink-0 overflow-hidden md:aspect-auto md:min-h-72 md:w-[42%] lg:aspect-[4/3] lg:min-h-0 lg:w-auto",
+          compact ? "aspect-[16/9] sm:aspect-[4/3]" : "aspect-[4/3]",
+        )}
+      >
+        {visual}
+      </div>
       <div className="flex flex-1 flex-col p-6 sm:p-7">
         <p className="text-fg-subtle flex items-center gap-3 text-xs font-semibold tracking-[0.14em] tabular-nums">
           <span aria-hidden="true" className="h-[3px] w-6 rounded-[1px]" style={{ backgroundColor: ink }} />
@@ -170,8 +190,8 @@ function DivisionCard({
         </p>
         <h3 className="type-display text-fg mt-3 text-[1.5rem]">{title}</h3>
         <p className="text-fg-muted mt-3 leading-relaxed text-pretty">{body}</p>
-        <p className="sr-only">{examplesLabel}</p>
-        <ul className="mt-5 mb-6 space-y-2.5">
+        <p className={cn("sr-only", compact && "max-sm:hidden")}>{examplesLabel}</p>
+        <ul className={cn("mt-5 mb-6 space-y-2.5", compact && "max-sm:hidden")}>
           {examples.map((example) => (
             <li key={example} className="text-fg flex items-start gap-2.5 text-sm">
               <CheckIcon width={15} height={15} strokeWidth={2.25} className="text-accent mt-[0.2rem] shrink-0" aria-hidden="true" />
@@ -179,7 +199,7 @@ function DivisionCard({
             </li>
           ))}
         </ul>
-        <div className="border-line mt-auto flex flex-wrap items-center justify-between gap-x-6 border-t pt-4">
+        <div className={cn("border-line mt-auto flex flex-wrap items-center justify-between gap-x-6 border-t pt-4", compact && "max-sm:mt-5")}>
           <CardLink href={cta.href} strong>
             {cta.label}
           </CardLink>

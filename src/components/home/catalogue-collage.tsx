@@ -65,7 +65,8 @@ export function CatalogueCollage({
         <figure
           key={photo.alt}
           className={cn(
-            "relative aspect-[5/4] overflow-hidden rounded-[var(--radius-card)]",
+            // Phones: only the large product tile — one strong picture, not three.
+            "relative aspect-[5/4] overflow-hidden rounded-[var(--radius-card)] max-sm:hidden",
             photo.tint ? "" : photo.contain ? "border-line border bg-white" : "bg-paper-100",
           )}
           style={photo.tint ? { backgroundColor: photo.tint } : undefined}

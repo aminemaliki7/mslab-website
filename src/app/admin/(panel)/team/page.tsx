@@ -71,7 +71,30 @@ export default async function TeamPage() {
 
       {/* Reference for the owner: what each role may do. Folded. */}
       <Fold title={t.matrixTitle} hint={t.roleHint} className="mt-6">
-        <div className="overflow-x-auto">
+        {/* Phones: one block per role listing what it may do (the grid is ~70 rem wide). */}
+        <ul className="divide-line -my-1 divide-y md:hidden">
+          {roles.map((r) => {
+            const allowed = r.key === "administrator" ? [] : businessKeys.filter((k) => grants.some((g) => g.role_id === r.id && g.permission_key === k));
+            return (
+              <li key={r.id} className="py-3">
+                <p className="text-sm font-medium">
+                  {r.name}{" "}
+                  <span className="text-fg-muted text-xs font-normal">{r.key === "administrator" ? "∗" : format(t.permissions, { count: grantCount(r.id) })}</span>
+                </p>
+                {allowed.length > 0 ? (
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {allowed.map((k) => (
+                      <li key={k}>
+                        <Badge tone="neutral">{b.permission[k] ?? k}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="overflow-x-auto max-md:hidden">
           <table className="w-full min-w-[40rem] text-sm">
             <thead>
               <tr className="text-fg-muted text-xs">

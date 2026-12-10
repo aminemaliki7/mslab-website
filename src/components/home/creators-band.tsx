@@ -40,7 +40,11 @@ export function CreatorsBand({ dict, applyHref, shopHref }: { dict: Dictionary; 
           <p className="text-fg-muted text-base leading-relaxed text-pretty lg:col-span-5">{a.lead}</p>
         </div>
 
-        <ol className="reveal-stagger mt-8 grid gap-3 sm:grid-cols-3 sm:gap-5 lg:mt-12 lg:gap-6">
+        {/* Phones: one picture says it (worn product), the three step cards start at sm. */}
+        <div className="bg-paper-100 relative mt-6 aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] sm:hidden">
+          <Image src={CREATOR_PHOTOS.mensGraphicTee01} alt={delivery.alt} fill quality={CREATOR_PHOTO_QUALITY} sizes="92vw" className="object-cover" />
+        </div>
+        <ol className="reveal-stagger mt-8 grid gap-3 max-sm:hidden sm:grid-cols-3 sm:gap-5 lg:mt-12 lg:gap-6">
           {stages.map(({ step, photo }, index) => (
             <li key={step.title} className="bg-bg flex overflow-hidden rounded-[var(--radius-card)] ring-1 ring-[var(--color-line)] sm:flex-col">
               <span className="bg-paper-100 relative block aspect-square w-28 shrink-0 overflow-hidden sm:aspect-[4/5] sm:w-full">

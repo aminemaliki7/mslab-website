@@ -50,6 +50,7 @@ export default async function ServicesPage() {
       <DivisionsSection
         dict={dict}
         lead={null}
+        phone="hidden"
         className="pt-0 sm:pt-0 lg:pt-4"
         links={{
           production: `#production`,

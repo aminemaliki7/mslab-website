@@ -41,7 +41,7 @@ export default async function PurchasesPage({ searchParams }: PageProps<"/admin/
           ) : null
         }
       />
-      <DateRangeFilter action="/admin/inventory/purchases" from={from} to={to} labels={{ from: b.common.from, to: b.common.to, apply: b.overview.apply }}>
+      <DateRangeFilter action="/admin/inventory/purchases" from={from} to={to} labels={{ from: b.common.from, to: b.common.to, apply: b.overview.apply }} fold={{ label: b.common.filter, active: [params.from, supplier].filter(Boolean).length }}>
         <label className="text-fg-muted grid gap-0.5 text-xs">
           {p.colSupplier}
           <select name="supplier" defaultValue={supplier ?? ""} className={filterSelectClass}>

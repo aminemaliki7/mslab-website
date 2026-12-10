@@ -32,7 +32,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/s
         title={p.title}
         description={p.description}
       />
-      <DateRangeFilter action="/admin/sales/payments" from={from} to={to} labels={{ from: b.common.from, to: b.common.to, apply: b.overview.apply }}>
+      <DateRangeFilter action="/admin/sales/payments" from={from} to={to} labels={{ from: b.common.from, to: b.common.to, apply: b.overview.apply }} fold={{ label: b.common.filter, active: [params.from, method].filter(Boolean).length }}>
         <label className="text-fg-muted grid gap-0.5 text-xs">
           {p.colMethod}
           <select name="method" defaultValue={method ?? ""} className={filterSelectClass}>

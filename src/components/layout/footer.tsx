@@ -8,6 +8,7 @@ import { getSiteSettings } from "@/features/settings/queries";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localizedPath, quoteFormHref } from "@/i18n/routes";
 import { formatPhone, telHref } from "@/lib/phone";
+import { FooterGroup } from "./footer-group";
 import { buildNavigation } from "./navigation";
 import { Wordmark } from "./wordmark";
 
@@ -46,24 +47,27 @@ export async function Footer() {
       <Container>
         <div aria-hidden="true" className="h-px bg-white/20" />
       </Container>
-      <Container className="grid gap-8 py-10 sm:grid-cols-2 sm:gap-10 sm:py-14 lg:grid-cols-12 lg:gap-8">
-        <div className="sm:col-span-2 lg:col-span-3">
+      <Container className="grid gap-x-8 py-10 sm:grid-cols-2 sm:gap-10 sm:py-14 lg:grid-cols-12 lg:gap-8">
+        <div className="max-sm:pb-6 sm:col-span-2 lg:col-span-3">
           <Wordmark inverted />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/75">{dict.footer.about}</p>
         </div>
 
         {/* Production sur mesure: the six lines, each to its catalogue category (docs/POSITIONING.md). */}
-        <div className="lg:col-span-2">
-          <h2 className={headingClass}>
-            {production ? (
+        <FooterGroup
+          className="lg:col-span-2"
+          label={dict.footer.production}
+          heading={
+            production ? (
               <Link href={production.href} className="underline-offset-4 hover:underline">
                 {dict.footer.production}
               </Link>
             ) : (
               dict.footer.production
-            )}
-          </h2>
-          <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm sm:block">
+            )
+          }
+        >
+          <ul className="grid grid-cols-2 gap-x-4 text-sm sm:mt-2 sm:block">
             {(production?.children ?? []).map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className={linkClass}>
@@ -72,11 +76,10 @@ export async function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </FooterGroup>
 
-        <div className="lg:col-span-2">
-          <h2 className={headingClass}>{dict.footer.navigation}</h2>
-          <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm sm:block">
+        <FooterGroup className="lg:col-span-2" label={dict.footer.navigation} heading={dict.footer.navigation}>
+          <ul className="grid grid-cols-2 gap-x-4 text-sm sm:mt-2 sm:block">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className={linkClass}>
@@ -85,13 +88,10 @@ export async function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </FooterGroup>
 
-        <nav aria-labelledby="footer-legal" className="lg:col-span-3">
-          <h2 id="footer-legal" className={headingClass}>
-            {dict.footer.legalInfo}
-          </h2>
-          <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm sm:block">
+        <FooterGroup as="nav" headingId="footer-legal" className="lg:col-span-3 max-sm:border-b" label={dict.footer.legalInfo} heading={dict.footer.legalInfo}>
+          <ul className="grid grid-cols-2 gap-x-4 text-sm sm:mt-2 sm:block">
             {legalLinks.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className={linkClass}>
@@ -103,10 +103,10 @@ export async function Footer() {
               <CookieSettingsButton className={`${linkClass} cursor-pointer text-start`}>{dict.footer.cookieSettings}</CookieSettingsButton>
             </li>
           </ul>
-        </nav>
+        </FooterGroup>
 
         {hasContact ? (
-          <div className="min-w-0 lg:col-span-2">
+          <div className="min-w-0 max-sm:pt-8 lg:col-span-2">
             <h2 className={headingClass}>{dict.footer.contact}</h2>
             <ul className="mt-4 space-y-3 text-sm">
               {settings.phone ? (

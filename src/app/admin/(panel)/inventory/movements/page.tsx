@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FilterPanel } from "@/components/admin/filter-panel";
 import { AdminPageHeader, EmptyState, Notice, Table, Td } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { formatAdminDateTime } from "@/features/admin/dictionary";
@@ -27,28 +28,32 @@ export default async function StockLedgerPage({ searchParams }: PageProps<"/admi
   return (
     <>
       <AdminPageHeader title={s.title} description={s.description} />
-      <form method="get" action="/admin/inventory/movements" className="mb-6 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
-        {product ? <input type="hidden" name="product" value={product} /> : null}
-        <label className="grid gap-1 text-sm">
-          {b.common.from}
-          <input type="date" name="from" defaultValue={from} className={control} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {b.common.to}
-          <input type="date" name="to" defaultValue={to} className={control} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {s.colType}
-          <select name="type" defaultValue={type ?? ""} className={`${control} select-control pe-10`}>
-            <option value="">{s.allTypes}</option>
-            {MOVEMENT_TYPES.map((m) => (
-              <option key={m} value={m}>{b.movementType[m]}</option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className="border-line-strong bg-bg hover:bg-surface h-9 rounded-[var(--radius-control)] border px-3.5 text-[0.8125rem] font-medium pointer-coarse:h-11">{b.common.filter}</button>
-        {product ? <Link href="/admin/inventory/movements" className="text-accent inline-flex min-h-11 items-center text-sm">{b.common.all}</Link> : null}
-      </form>
+      <FilterPanel label={b.common.filter} active={[params.from, type, product].filter(Boolean).length}>
+        <form method="get" action="/admin/inventory/movements" className="mb-6 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
+          {product ? <input type="hidden" name="product" value={product} /> : null}
+          <div className="grid grid-cols-2 gap-3 sm:contents">
+            <label className="grid gap-1 text-sm">
+              {b.common.from}
+              <input type="date" name="from" defaultValue={from} className={control} />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {b.common.to}
+              <input type="date" name="to" defaultValue={to} className={control} />
+            </label>
+          </div>
+          <label className="grid gap-1 text-sm">
+            {s.colType}
+            <select name="type" defaultValue={type ?? ""} className={`${control} select-control pe-10`}>
+              <option value="">{s.allTypes}</option>
+              {MOVEMENT_TYPES.map((m) => (
+                <option key={m} value={m}>{b.movementType[m]}</option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="border-line-strong bg-bg hover:bg-surface h-9 rounded-[var(--radius-control)] border px-3.5 text-[0.8125rem] font-medium pointer-coarse:h-11">{b.common.filter}</button>
+          {product ? <Link href="/admin/inventory/movements" className="text-accent inline-flex min-h-11 items-center text-sm">{b.common.all}</Link> : null}
+        </form>
+      </FilterPanel>
       {error ? <Notice tone="danger">{b.common.loadError}</Notice> : null}
       {data.length === 0 ? (
         <EmptyState>{s.empty}</EmptyState>

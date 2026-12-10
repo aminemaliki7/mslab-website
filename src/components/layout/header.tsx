@@ -65,6 +65,13 @@ export async function Header() {
                 {cta.label}
               </ButtonLink>
             </div>
+            {/* Phones and tablets: the main action stays one tap away beside the menu, in a short
+                label so the bar never crowds (the full label is the accessible name). */}
+            <div className="lg:hidden">
+              <ButtonLink href={cta.href} size="sm" aria-label={cta.label}>
+                {dict.nav.quote}
+              </ButtonLink>
+            </div>
             <Suspense fallback={<MobileNavFallback label={dict.common.openMenu} />}>
               <MobileNav
                 items={items}

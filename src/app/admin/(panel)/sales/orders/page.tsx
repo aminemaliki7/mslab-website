@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminPageHeader, EmptyState, Notice, StatusBadge, Table, Td } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/admin/button";
+import { FilterPanel } from "@/components/admin/filter-panel";
 import { formatAdminDateTime } from "@/features/admin/dictionary";
 import { safeSearchTerm } from "@/features/admin/search";
 import { isIsoDate } from "@/features/business/dates";
@@ -46,29 +47,33 @@ export default async function BusinessSalesPage({ searchParams }: PageProps<"/ad
           {b.common.search}
           <input type="search" name="q" defaultValue={q} placeholder={s.searchPlaceholder} className={control} />
         </label>
-        <label className="grid gap-1 text-sm">
-          {s.colStatus}
-          <select name="status" defaultValue={status ?? ""} className={`${control} select-control pe-10`}>
-            <option value="">{s.allOrderStatuses}</option>
-            {ORDER_STATUSES.map((v) => <option key={v} value={v}>{b.orderStatus[v]}</option>)}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm">
-          {s.colPayment}
-          <select name="payment" defaultValue={payment ?? ""} className={`${control} select-control pe-10`}>
-            <option value="">{s.allPaymentStatuses}</option>
-            {PAYMENT_STATUSES.map((v) => <option key={v} value={v}>{b.paymentStatus[v]}</option>)}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm">
-          {b.common.from}
-          <input type="date" name="from" defaultValue={from} className={control} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {b.common.to}
-          <input type="date" name="to" defaultValue={from ? to : undefined} className={control} />
-        </label>
-        <button type="submit" className="border-line-strong bg-bg hover:bg-surface h-9 rounded-[var(--radius-control)] border px-3.5 text-[0.8125rem] font-medium pointer-coarse:h-11">{b.common.filter}</button>
+        <FilterPanel inline label={b.common.filter} active={[status, payment, from].filter(Boolean).length}>
+          <label className="grid gap-1 text-sm">
+            {s.colStatus}
+            <select name="status" defaultValue={status ?? ""} className={`${control} select-control pe-10`}>
+              <option value="">{s.allOrderStatuses}</option>
+              {ORDER_STATUSES.map((v) => <option key={v} value={v}>{b.orderStatus[v]}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            {s.colPayment}
+            <select name="payment" defaultValue={payment ?? ""} className={`${control} select-control pe-10`}>
+              <option value="">{s.allPaymentStatuses}</option>
+              {PAYMENT_STATUSES.map((v) => <option key={v} value={v}>{b.paymentStatus[v]}</option>)}
+            </select>
+          </label>
+          <div className="grid grid-cols-2 gap-3 sm:contents">
+            <label className="grid gap-1 text-sm">
+              {b.common.from}
+              <input type="date" name="from" defaultValue={from} className={control} />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {b.common.to}
+              <input type="date" name="to" defaultValue={from ? to : undefined} className={control} />
+            </label>
+          </div>
+          <button type="submit" className="border-line-strong bg-bg hover:bg-surface h-9 rounded-[var(--radius-control)] border px-3.5 text-[0.8125rem] font-medium pointer-coarse:h-11">{b.common.filter}</button>
+        </FilterPanel>
       </form>
 
       {valid.length > 0 ? (

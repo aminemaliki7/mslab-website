@@ -41,11 +41,11 @@ export function ProductionIndex({ dict, href, className }: { dict: Dictionary; h
                 />
               </span>
               <span className="flex min-w-0 flex-1 flex-col p-4 sm:p-6">
-                <span className="text-fg-subtle flex items-center gap-3 text-xs font-semibold tracking-[0.14em] tabular-nums">
+                <span className="text-fg-subtle flex items-center gap-3 text-xs font-semibold tracking-[0.14em] tabular-nums max-sm:hidden">
                   <span aria-hidden="true" className="h-[3px] w-6 rounded-[1px]" style={{ backgroundColor: ink }} />
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="type-display text-fg mt-2 block text-lg leading-snug sm:mt-3 sm:text-[1.375rem]">{copy.name}</span>
+                <span className="type-display text-fg block text-lg leading-snug sm:mt-3 sm:text-[1.375rem]">{copy.name}</span>
                 <span className="text-fg-muted mt-1.5 block text-sm leading-relaxed text-pretty sm:mt-2 sm:text-[0.9375rem]">{copy.summary}</span>
                 <span className="text-fg group-hover:text-accent mt-auto hidden items-center gap-1.5 pt-5 text-sm font-semibold transition-colors sm:inline-flex">
                   {dict.cx.hero.quote}

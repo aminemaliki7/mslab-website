@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/admin/button";
 import { idle, type AdminActionState } from "@/features/admin/action-state";
 import { translateErrors, translateMessage } from "@/features/admin/dictionary";
@@ -28,12 +28,28 @@ type Props = {
  * Admin form shell: submits through useActionState without resetting the inputs, and shows
  * the result message in the admin's language. Field errors are passed to children (already
  * translated) via the state render-prop. The save bar sticks to the bottom of the screen on
- * long forms so the button is always reachable.
+ * long forms (taller than the screen) so the button is always reachable — on phones just above
+ * the bottom menu bar.
  */
 export function AdminForm({ action, submitLabel, children, className, confirm, submitVariant = "primary", idempotent }: Props) {
   const { lang, t } = useAdminT();
   const [state, formAction, pending] = useActionState(action, idle);
   const keyRef = useRef<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const measure = () => setLong(form.offsetHeight > window.innerHeight * 1.1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(form);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
   // A response arrived (success or failure): the next submission is a new operation.
   useEffect(() => {
     keyRef.current = null;
@@ -57,9 +73,14 @@ export function AdminForm({ action, submitLabel, children, className, confirm, s
   }
 
   return (
-    <form action={formAction} onSubmit={onSubmit} className={cn("space-y-6", className)} noValidate>
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} className={cn("space-y-6", className)} noValidate>
       {children(shown)}
-      <div className="flex flex-wrap items-center gap-4">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-4",
+          long && "border-line bg-bg/95 sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t px-4 py-3 backdrop-blur lg:bottom-0 print:static",
+        )}
+      >
         <Button type="submit" variant={submitVariant} disabled={pending} className="max-sm:w-full">
           {pending ? t.common.saving : submitLabel}
         </Button>

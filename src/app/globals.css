@@ -480,6 +480,19 @@
   /* Touch screens: a short press-down instead of the hover lift, so a tap is felt. */
   @media (hover: none) {
     .lift { transition-duration: 0.12s; }
+/*
+ * Phones and tablets (coarse pointer): form text at 16 px — iOS Safari zooms the whole page into
+ * any smaller field and stays zoomed — and disclosure rows tall enough to tap (44 px).
+ * Unlayered, so it wins over the text-[0.8125rem] utilities on purpose.
+ */
+@media (pointer: coarse) {
+  html[data-surface="admin"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select, textarea) {
+    font-size: 1rem;
+  }
+  html[data-surface="admin"] main summary:not([class*="min-h"]) {
+    padding-block: 0.75rem;
+  }
+}
     .lift:active { transform: scale(0.98); }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {

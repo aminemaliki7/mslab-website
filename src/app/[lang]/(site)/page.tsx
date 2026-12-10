@@ -86,6 +86,7 @@ export default async function HomePage() {
       <Hero
         dict={dict}
         products={heroProducts}
+        servicesHref={localizedPath(locale, { route: "services" })}
         trackingHref={localizedPath(locale, { route: "track" })}
         paths={paths}
       />
@@ -97,11 +98,26 @@ export default async function HomePage() {
             <h2 id="process-heading" className="type-display max-w-xl text-2xl text-balance sm:text-3xl">
               {dict.cx.flow.title}
             </h2>
-            <ButtonLink href={quoteHref} variant="accent" size="lg" className="w-full sm:w-auto">
+            <ButtonLink href={quoteHref} variant="accent" size="lg" className="w-full max-sm:hidden sm:w-auto">
               {dict.cx.flow.cta}
             </ButtonLink>
           </div>
-          <ProjectJourney steps={dict.cx.flow.steps} background={JOURNEY_BG} variant="home" className="mt-8 sm:mt-10 lg:mt-16" />
+          {/* Phones: the six steps as one short numbered list (titles only), then the action.
+              The animated journey with its cards starts at sm. */}
+          <ol className="mt-6 border-b border-white/10 sm:hidden">
+            {dict.cx.flow.steps.map((step, index) => (
+              <li key={step.title} className="flex items-baseline gap-4 border-t border-white/10 py-3">
+                <span aria-hidden="true" className="w-6 shrink-0 text-sm font-semibold text-cyan-300 tabular-nums" dir="ltr">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="font-medium">{step.title}</span>
+              </li>
+            ))}
+          </ol>
+          <ButtonLink href={quoteHref} variant="accent" size="lg" className="mt-6 w-full sm:hidden">
+            {dict.cx.flow.cta}
+          </ButtonLink>
+          <ProjectJourney steps={dict.cx.flow.steps} background={JOURNEY_BG} variant="home" className="mt-8 max-sm:hidden sm:mt-10 lg:mt-16" />
         </Container>
       </section>
 
@@ -151,11 +167,11 @@ export default async function HomePage() {
               {dict.cx.hero.paths.production.action}
             </ButtonLink>
             {creatorApplyHref ? (
-              <ButtonLink href={creatorApplyHref} variant="inverse" size="lg">
+              <ButtonLink href={creatorApplyHref} variant="inverse" size="lg" className="max-sm:hidden">
                 {dict.cx.hero.paths.creators.action}
               </ButtonLink>
             ) : null}
-            <ButtonLink href={digitalHref} variant="inverse" size="lg">
+            <ButtonLink href={digitalHref} variant="inverse" size="lg" className="max-sm:hidden">
               {dict.cx.hero.paths.digital.action}
             </ButtonLink>
             {settings.whatsappNumber ? (
@@ -188,11 +204,13 @@ export default async function HomePage() {
 function Hero({
   dict,
   products,
+  servicesHref,
   trackingHref,
   paths,
 }: {
   dict: Dictionary;
   products: HeroProduct[];
+  servicesHref: string;
   trackingHref: string;
   paths: Paths;
 }) {
@@ -218,19 +236,28 @@ function Hero({
             ))}
           </h1>
           <p className="text-fg-muted anim-rise mt-5 max-w-lg text-base leading-relaxed text-pretty [--d:4] sm:text-[1.0625rem]">{dict.cx.hero.lead}</p>
+          {/* Phones: one clear action and one way to see the offer — the three audience rows
+              come after the picture. From sm the rows below carry the actions. */}
+          <div className="anim-rise mt-6 flex flex-col items-start gap-2 [--d:5] sm:hidden">
+            <ButtonLink href={paths.production} size="lg" className="w-full">
+              {dict.common.requestQuote}
+            </ButtonLink>
+            <ArrowLink href={servicesHref}>{dict.sections.capabilitiesCta}</ArrowLink>
+          </div>
         </div>
 
-        <div className="anim-rise order-2 [--d:5] lg:order-none lg:col-span-6 lg:row-start-2">
+        <div className="anim-rise order-3 [--d:5] lg:order-none lg:col-span-6 lg:row-start-2">
           <PathList copy={dict.cx.hero.paths} paths={paths} />
         </div>
 
-        <div className="anim-rise order-4 [--d:6] lg:order-none lg:col-span-6 lg:row-start-3">
+        {/* Tracking link and control strip: secondary — in the menu / decorative, so desktop and tablet only. */}
+        <div className="anim-rise order-4 [--d:6] max-sm:hidden lg:order-none lg:col-span-6 lg:row-start-3">
           <ArrowLink href={trackingHref}>{dict.printOnDemand.trackCta}</ArrowLink>
           {/* Printer's control strip (docs/ART_DIRECTION.md): the four process inks, once per site. */}
           <ControlStrip variant="process" className="mt-7 lg:mt-9" barClassName="h-1.5 max-w-[10.5rem] gap-[3px] sm:h-2 [&>span]:rounded-[1px]" />
         </div>
 
-        <div className="anim-rise order-3 [--d:2] [--rise:36px] lg:order-none lg:col-span-6 lg:col-start-7 lg:row-span-3 lg:row-start-1 lg:ms-auto lg:w-full lg:max-w-[27rem] lg:self-center">
+        <div className="anim-rise order-2 [--d:2] [--rise:36px] lg:order-none lg:col-span-6 lg:col-start-7 lg:row-span-3 lg:row-start-1 lg:ms-auto lg:w-full lg:max-w-[27rem] lg:self-center">
           {products.length > 0 ? (
             <CatalogueCollage
               products={products}
@@ -269,14 +296,16 @@ function PathList({ copy, paths }: { copy: Dictionary["cx"]["hero"]["paths"]; pa
         <li key={row.key}>
           <Link
             href={row.href}
-            className="lift group bg-bg grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 rounded-[var(--radius-card)] px-4 py-3.5 ring-1 ring-[var(--color-line)] transition-shadow hover:ring-[var(--color-fg)] sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-5 sm:py-4"
+            className="lift group bg-bg grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 rounded-[var(--radius-card)] px-4 py-3.5 ring-1 ring-[var(--color-line)] transition-shadow hover:ring-[var(--color-fg)] sm:px-5 sm:py-4"
           >
             <span aria-hidden="true" className="h-[3px] w-6 rounded-[1px]" style={{ backgroundColor: row.ink }} />
             <span className="min-w-0">
               <span className="text-fg block font-semibold leading-snug">{row.who}</span>
               <span className="text-fg-muted block text-sm leading-snug text-pretty">{row.what}</span>
             </span>
-            <span className="text-accent col-start-2 inline-flex items-center gap-1.5 text-sm font-semibold sm:col-start-auto">
+            {/* Phones: the whole row is the link, an arrow says so (the hero button above is the action). */}
+            <ArrowIcon width={18} height={18} aria-hidden="true" className="text-fg-muted shrink-0 sm:hidden rtl:-scale-x-100" />
+            <span className="text-accent inline-flex items-center gap-1.5 text-sm font-semibold max-sm:hidden">
               {row.action}
               <ArrowIcon
                 width={16}

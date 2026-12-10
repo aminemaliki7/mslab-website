@@ -1,4 +1,5 @@
 import { HashFold } from "@/components/admin/hash-fold";
+import { FilterPanel } from "@/components/admin/filter-panel";
 import Link from "next/link";
 import { ExpenseForm } from "@/components/admin/business/expense-form";
 import { AdminPageHeader, EmptyState, Notice, Table, Td } from "@/components/admin/ui";
@@ -50,19 +51,23 @@ export default async function BusinessExpensesPage({ searchParams }: PageProps<"
         </HashFold>
       ) : null}
 
-      <form method="get" action="/admin/finance/expenses" className="mb-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
-        <label className="grid gap-1 text-sm">{b.common.from}<input type="date" name="from" defaultValue={from} className={control} /></label>
-        <label className="grid gap-1 text-sm">{b.common.to}<input type="date" name="to" defaultValue={to} className={control} /></label>
-        <label className="grid gap-1 text-sm">
-          {e.treatment}
-          <select name="treatment" defaultValue={treatment ?? ""} className={`${control} select-control pe-10`}>
-            <option value="">{e.allTreatments}</option>
-            {TREATMENTS.map((t) => <option key={t} value={t}>{b.treatment[t]}</option>)}
-          </select>
-        </label>
-        <button type="submit" className="border-line-strong bg-bg hover:bg-surface h-9 rounded-[var(--radius-control)] border px-3.5 text-[0.8125rem] font-medium pointer-coarse:h-11">{b.common.filter}</button>
-        <Link href={`/admin/finance/expenses?from=${addDays(today, -6)}&to=${today}`} className="text-accent inline-flex min-h-11 items-center text-sm">{b.common.last7}</Link>
-      </form>
+      <FilterPanel label={b.common.filter} active={[params.from, treatment].filter(Boolean).length}>
+        <form method="get" action="/admin/finance/expenses" className="mb-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
+          <div className="grid grid-cols-2 gap-3 sm:contents">
+            <label className="grid gap-1 text-sm">{b.common.from}<input type="date" name="from" defaultValue={from} className={control} /></label>
+            <label className="grid gap-1 text-sm">{b.common.to}<input type="date" name="to" defaultValue={to} className={control} /></label>
+          </div>
+          <label className="grid gap-1 text-sm">
+            {e.treatment}
+            <select name="treatment" defaultValue={treatment ?? ""} className={`${control} select-control pe-10`}>
+              <option value="">{e.allTreatments}</option>
+              {TREATMENTS.map((t) => <option key={t} value={t}>{b.treatment[t]}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="border-line-strong bg-bg hover:bg-surface h-9 rounded-[var(--radius-control)] border px-3.5 text-[0.8125rem] font-medium pointer-coarse:h-11">{b.common.filter}</button>
+          <Link href={`/admin/finance/expenses?from=${addDays(today, -6)}&to=${today}`} className="text-accent inline-flex min-h-11 items-center text-sm">{b.common.last7}</Link>
+        </form>
+      </FilterPanel>
 
       <h2 className="text-fg mb-2 text-sm font-semibold">{e.totals} · {formatShortDay(from, lang)} → {formatShortDay(to, lang)}</h2>
       <dl className="mb-6 grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">

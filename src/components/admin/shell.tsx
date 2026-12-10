@@ -151,14 +151,63 @@ function NavLink({ entry, label, active, badge, collapsed, onNavigate, newLabel 
   );
 }
 
-/** The current entry's pages as tabs (only when it has more than one page the member can open). */
+const FADE_LTR = {
+  both: "max-md:[mask-image:linear-gradient(to_right,transparent,#000_2rem,#000_calc(100%-2rem),transparent)]",
+  end: "max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]",
+  start: "max-md:[mask-image:linear-gradient(to_right,transparent,#000_2rem)]",
+} as const;
+const FADE_RTL = {
+  both: "max-md:[mask-image:linear-gradient(to_left,transparent,#000_2rem,#000_calc(100%-2rem),transparent)]",
+  end: "max-md:[mask-image:linear-gradient(to_left,#000_calc(100%-2rem),transparent)]",
+  start: "max-md:[mask-image:linear-gradient(to_left,transparent,#000_2rem)]",
+} as const;
+
+/**
+ * The current entry's pages as tabs (only when it has more than one page the member can open).
+ * Phones: the row scrolls sideways — the current tab is scrolled into view and the edges fade
+ * when more tabs are hidden — and record pages (an order, a product…) drop the row: their back
+ * link already leads to the list, and the screen space goes to the record.
+ */
 function SectionTabs({ permissions }: { permissions: ReadonlySet<string> }) {
   const pathname = usePathname();
   const { s } = useShellT();
+  const ref = useRef<HTMLElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false, rtl: false });
   const found = locate(pathname, visibleEntries(permissions));
+  const onRecord = Boolean(found && pathname !== found.tab.href && !(found.tab.also ?? []).some((p) => pathname === p));
+
+  useEffect(() => {
+    const nav = ref.current;
+    if (!nav) return;
+    const update = () => {
+      const max = nav.scrollWidth - nav.clientWidth;
+      const pos = Math.abs(nav.scrollLeft); // negative in right-to-left
+      setEdges({ start: pos > 2, end: max - pos > 2, rtl: getComputedStyle(nav).direction === "rtl" });
+    };
+    nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+    update();
+    nav.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      nav.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
+
   if (!found || found.entry.tabs.length < 2) return null;
+  // Literal class names (Tailwind only generates what it finds in the source). "Before" is the
+  // reading start: the left edge in French/English, the right edge in Arabic.
+  const fade = !edges.end && !edges.start ? "" : edges.rtl ? FADE_RTL[edges.start && edges.end ? "both" : edges.end ? "end" : "start"] : FADE_LTR[edges.start && edges.end ? "both" : edges.end ? "end" : "start"];
   return (
-    <nav aria-label={s.entries[found.entry.key]} className="border-line -mt-1 mb-5 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] print:hidden [&::-webkit-scrollbar]:hidden">
+    <nav
+      ref={ref}
+      aria-label={s.entries[found.entry.key]}
+      className={cn(
+        "border-line -mx-4 -mt-1 mb-5 overflow-x-auto overflow-y-hidden border-b px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 print:hidden [&::-webkit-scrollbar]:hidden",
+        fade,
+        onRecord && "max-md:hidden",
+      )}
+    >
       <ul className="flex min-w-max gap-1">
         {found.entry.tabs.map((t) => {
           const current = t === found.tab;

@@ -35,7 +35,7 @@ export function Print3dSection({ dict, quoteHref }: { dict: Dictionary; quoteHre
             {t.title}
           </Heading>
           <p className="text-fg-muted mt-4 text-base leading-relaxed text-pretty">{t.body}</p>
-          <ul className="mt-6 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-x-6 gap-y-2.5 max-sm:hidden sm:grid-cols-2">
             {t.uses.map((use) => (
               <li key={use} className="text-fg flex items-start gap-2.5 text-sm">
                 <CheckIcon width={15} height={15} strokeWidth={2.25} className="text-accent mt-[0.2rem] shrink-0" aria-hidden="true" />
@@ -43,11 +43,11 @@ export function Print3dSection({ dict, quoteHref }: { dict: Dictionary; quoteHre
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-5">
             <ButtonLink href={quoteHref} size="lg">
               {t.cta}
             </ButtonLink>
-            <p className="text-fg-muted text-sm">{t.note}</p>
+            <p className="text-fg-muted text-sm max-sm:hidden">{t.note}</p>
           </div>
         </div>
 

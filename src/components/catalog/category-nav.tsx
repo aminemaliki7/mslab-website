@@ -3,6 +3,7 @@ import type { CategorySummary } from "@/features/catalog/queries";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { localizedPath } from "@/i18n/routes";
+import { HScroll } from "@/components/ui/h-scroll";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,8 +37,9 @@ export function CategoryNav({
     );
 
   return (
-    <nav aria-label={dict.catalog.categoriesTitle} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-      <ul className="flex gap-x-6 gap-y-1 sm:flex-wrap">
+    <HScroll as="nav" aria-label={dict.catalog.categoriesTitle} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      {/* ::after = an empty last item: keeps a gutter after the last link once the row is scrolled to its end. */}
+      <ul className="flex gap-x-6 gap-y-1 after:w-px after:shrink-0 after:content-[''] sm:flex-wrap sm:after:hidden">
         {items.map((category) => (
           <li key={category.id}>
             <Link
@@ -50,6 +52,6 @@ export function CategoryNav({
           </li>
         ))}
       </ul>
-    </nav>
+    </HScroll>
   );
 }

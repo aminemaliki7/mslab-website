@@ -160,15 +160,15 @@ export function FilterBar({
 }) {
   const control = "border-line-strong bg-bg h-9 rounded-[var(--radius-control)] border px-3 text-[0.8125rem] pointer-coarse:h-11";
   return (
-    <form action={action} method="get" className="mb-5 grid gap-2 sm:flex sm:flex-wrap">
+    <form action={action} method="get" className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:flex-wrap">
       <label htmlFor="filter-q" className="sr-only">
         {labels.search}
       </label>
-      <input id="filter-q" name="q" type="search" defaultValue={q} placeholder={labels.placeholder} className={cn(control, "min-w-0 sm:min-w-64 sm:flex-1")} />
+      <input id="filter-q" name="q" type="search" defaultValue={q} placeholder={labels.placeholder} className={cn(control, "col-span-2 min-w-0 sm:min-w-64 sm:flex-1")} />
       <label htmlFor="filter-status" className="sr-only">
         {labels.status}
       </label>
-      <select id="filter-status" name="status" defaultValue={status ?? ""} className={control}>
+      <select id="filter-status" name="status" defaultValue={status ?? ""} className={cn(control, "min-w-0")}>
         <option value="">{labels.allStatuses}</option>
         {Object.entries(statuses).map(([value, s]) => (
           <option key={value} value={value}>

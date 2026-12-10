@@ -1,7 +1,10 @@
 "use client";
 
+import { useId, useState } from "react";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
 import { useAdminT } from "./admin-i18n";
+import { ChevronIcon } from "./icons";
 
 type Values = Record<string, string | number | boolean | null | undefined>;
 
@@ -10,7 +13,9 @@ const str = (v: Values[string]) => (v === null || v === undefined ? "" : String(
 /**
  * One translatable field (`<name>_fr/_ar/_en`). French is the source and the only required
  * language, so it comes first at full width; Arabic (right-to-left) and English sit underneath
- * as optional translations.
+ * as optional translations. Phones: the translations fold behind one row saying how many are
+ * filled (they open by themselves on an error) — long forms stay short; folded fields are still
+ * sent with the form.
  */
 export function LocalizedField({
   name,
@@ -34,6 +39,11 @@ export function LocalizedField({
   hint?: string;
 }) {
   const { t } = useAdminT();
+  const filled = (["ar", "en"] as const).filter((code) => str(values[`${name}_${code}`]).trim() !== "").length;
+  const hasError = Boolean(errors[`${name}_ar`] || errors[`${name}_en`]);
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const shown = open || hasError;
   const control = (code: "fr" | "ar" | "en", p: Record<string, unknown>, translationRows: number) =>
     multiline ? (
       <Textarea {...p} name={`${name}_${code}`} lang={code} rows={translationRows} maxLength={maxLength} defaultValue={str(values[`${name}_${code}`])} />
@@ -48,10 +58,22 @@ export function LocalizedField({
         {(p) => control("fr", p, rows)}
       </Field>
       <div className="bg-surface rounded-[var(--radius-control)] p-3">
-        <p className="text-fg-muted mb-2 text-xs">
+        <button
+          type="button"
+          aria-expanded={shown}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          className="text-fg-muted -m-3 flex min-h-11 w-[calc(100%+1.5rem)] items-center gap-2 px-3 text-start text-xs md:hidden"
+        >
+          <span className="min-w-0 flex-1">
+            {t.localized.translations} · {filled}/2
+          </span>
+          <ChevronIcon size={16} className={cn("shrink-0 transition-transform rtl:-scale-x-100", shown && "rotate-90 rtl:rotate-90")} />
+        </button>
+        <p className="text-fg-muted mb-2 text-xs max-md:hidden">
           {t.localized.translations} · {t.localized.translationsHint}
         </p>
-        <div className={multiline ? "grid gap-3" : "grid gap-3 md:grid-cols-2"}>
+        <div id={panelId} className={cn(multiline ? "grid gap-3" : "grid gap-3 md:grid-cols-2", shown ? "max-md:mt-4" : "max-md:hidden")}>
           <Field id={`${name}_ar`} label={t.locales.ar} error={errors[`${name}_ar`]} dir="rtl">
             {(p) => control("ar", p, Math.min(rows, 3))}
           </Field>

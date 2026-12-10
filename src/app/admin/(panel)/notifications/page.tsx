@@ -53,7 +53,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ad
       />
       <p className="text-fg-muted -mt-4 mb-6 flex flex-wrap gap-x-4 text-sm">
         {unread > 0 ? <span>{format(n.unread, { count: unread })}</span> : null}
-        <Link href={showAll ? "/admin/notifications" : "/admin/notifications?all=1"} className="text-accent font-medium underline-offset-4 hover:underline">
+        <Link href={showAll ? "/admin/notifications" : "/admin/notifications?all=1"} className="text-accent inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline">
           {showAll ? n.hideRead : n.showRead}
         </Link>
       </p>

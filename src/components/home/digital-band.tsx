@@ -37,7 +37,7 @@ export function DigitalBand({ dict, pageHref, quoteHref }: { dict: Dictionary; p
             {dict.digital.heroTitle}
           </Heading>
           <p className="text-fg-muted mt-4 text-base leading-relaxed text-pretty">{dict.digital.lead}</p>
-          <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-2.5 max-sm:hidden sm:grid-cols-2">
             {dict.cx.divisions.digital.examples.map((example) => (
               <li key={example} className="text-fg flex items-start gap-2.5 text-sm">
                 <CheckIcon width={15} height={15} strokeWidth={2.25} className="text-accent mt-[0.2rem] shrink-0" aria-hidden="true" />
@@ -45,7 +45,7 @@ export function DigitalBand({ dict, pageHref, quoteHref }: { dict: Dictionary; p
               </li>
             ))}
           </ul>
-          <p className="text-fg-subtle mt-6 text-sm">{dict.digital.quoteNote}</p>
+          <p className="text-fg-subtle mt-6 text-sm max-sm:hidden">{dict.digital.quoteNote}</p>
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
             <ButtonLink href={pageHref} size="lg">
               {dict.digital.discoverCta}

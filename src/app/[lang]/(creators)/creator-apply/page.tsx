@@ -25,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const PROCESS_SIZES = "(min-width: 768px) 33vw, 100vw";
+// Phones show the photos as 6rem thumbnails beside the text.
+const PROCESS_SIZES = "(min-width: 768px) 33vw, 6rem";
 
 /**
  * MSLAB Creators — public application ("Édition", DESIGN_SYSTEM §13). From the file to the
@@ -67,17 +68,18 @@ export default async function CreatorApplyPage() {
       <section aria-labelledby="apply-process" className="pb-16 lg:pb-24">
         <Container>
           <SectionHead id="apply-process" title={a.processTitle} />
-          <ol className="mt-8 grid gap-x-5 gap-y-10 md:grid-cols-3">
+          {/* Phones: three compact rows (small photo beside the text) instead of three tall photos. */}
+          <ol className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-3 md:gap-x-5 md:gap-y-10">
             {figures.map(({ step, media }, index) => (
               <li key={step.title}>
-                <figure>
+                <figure className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 md:block">
                   {media}
-                  <figcaption className="mt-4 grid grid-cols-[2.25rem_1fr] gap-x-2">
+                  <figcaption className="grid grid-cols-[2.25rem_1fr] gap-x-2 max-md:grid-cols-1 md:mt-4">
                     <span aria-hidden="true" className="text-ink-900/50 text-[13px] tabular-nums">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span>
-                      <span className="type-serif text-ink-900 block text-2xl">{step.title}</span>
+                      <span className="type-serif text-ink-900 block text-xl md:text-2xl">{step.title}</span>
                       <span className="text-ink-900/75 mt-1 block text-sm leading-relaxed">{step.body}</span>
                     </span>
                   </figcaption>
@@ -130,10 +132,10 @@ export default async function CreatorApplyPage() {
             />
           </div>
           <aside aria-labelledby="apply-after" className="lg:col-span-4 lg:col-start-9">
-            <h2 id="apply-after" className="text-ink-900/60 text-xs tracking-[0.08em] uppercase lg:mt-3">
+            <h2 id="apply-after" className="text-ink-900/60 text-xs tracking-[0.08em] uppercase max-sm:sr-only lg:mt-3">
               {a.afterTitle}
             </h2>
-            <ol className="border-ink-900/15 mt-3 border-b">
+            <ol className="border-ink-900/15 mt-3 border-b max-sm:hidden">
               {a.after.map((item, index) => (
                 <li key={item} className="border-ink-900/15 text-ink-900 grid grid-cols-[2.25rem_1fr] gap-x-2 border-t py-3.5 text-sm leading-relaxed">
                   <span aria-hidden="true" className="text-ink-900/50 tabular-nums">

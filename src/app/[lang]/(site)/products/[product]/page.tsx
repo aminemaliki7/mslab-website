@@ -15,6 +15,7 @@ import { resolveVisualKey } from "@/features/catalog/visual";
 import { JsonLd } from "@/components/content/json-ld";
 import { RichText } from "@/components/content/rich-text";
 import { AddToQuoteButton } from "@/components/quote/add-to-quote-button";
+import { PhoneFold } from "@/components/ui/phone-fold";
 import { ButtonLink } from "@/components/ui/button";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -130,7 +131,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
             <div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <OfferBadge type={product.offerType} labels={o} />
-                {product.category ? <p className="text-accent text-sm font-medium">{product.category.name}</p> : null}
+                {/* Phones: the breadcrumb above already names the category. */}
+                {product.category ? <p className="text-accent text-sm font-medium max-sm:hidden">{product.category.name}</p> : null}
               </div>
               <Heading as="h1" size="xl" className="mt-2">
                 {product.name}
@@ -167,7 +169,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
                   quoteHref={quoteFormHref(locale)}
                   labels={{ add: dict.quotePage.addToQuote, added: dict.quotePage.addedToQuote, view: dict.quotePage.viewQuote }}
                 />
-                <p className="text-fg-muted text-sm">{product.offerType === "standard" ? o.standardNote : dict.product.quoteHint}</p>
+                <p className="text-fg-muted text-sm max-sm:hidden">{product.offerType === "standard" ? o.standardNote : dict.product.quoteHint}</p>
                 {studioLink ? (
                   <div className="bg-accent-soft flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[var(--radius-card)] px-4 py-3">
                     <p className="text-fg text-sm">{dict.cx.product.studioHint}</p>
@@ -177,8 +179,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
               </div>
 
               {specItems.length > 0 ? (
-                <div className="mt-10">
-                  <h2 className="type-display text-fg text-xl">{dict.cx.product.specsTitle}</h2>
+                <PhoneFold className="mt-8 sm:mt-10" title={dict.cx.product.specsTitle} headingClassName="type-display text-xl">
                   <dl className="border-fg mt-4 border-t-2">
                     {specItems.map((spec) => (
                       <div key={spec.label} className="border-line grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-b py-3 text-sm">
@@ -193,12 +194,11 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
                       {dict.cx.product.customLink}
                     </ArrowLink>
                   ) : null}
-                </div>
+                </PhoneFold>
               ) : null}
 
               {product.specifications.length > 0 ? (
-                <div className="mt-10">
-                  <h2 className="type-display text-fg text-xl">{dict.product.specifications}</h2>
+                <PhoneFold className="mt-8 max-sm:-mt-px sm:mt-10" title={dict.product.specifications} headingClassName="type-display text-xl">
                   <dl className="border-fg mt-4 border-t-2">
                     {product.specifications.map((spec) => (
                       <div key={spec.label} className="border-line grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-b py-3 text-sm">
@@ -207,16 +207,22 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
                       </div>
                     ))}
                   </dl>
-                </div>
+                </PhoneFold>
               ) : null}
             </div>
           </div>
 
           {product.description ? (
-            <div className="border-fg mt-16 grid gap-6 border-t-2 pt-10 lg:grid-cols-12">
-              <h2 className="type-display text-fg text-2xl lg:col-span-4">{dict.product.description}</h2>
-              <RichText text={product.description} className="lg:col-span-8" />
-            </div>
+            <>
+              {/* Phones: the long description folds behind one row; from sm it shows in full. */}
+              <PhoneFold className="mt-8 sm:hidden" title={dict.product.description}>
+                <RichText text={product.description} />
+              </PhoneFold>
+              <div className="border-fg mt-16 grid gap-6 border-t-2 pt-10 max-sm:hidden lg:grid-cols-12">
+                <h2 className="type-display text-fg text-2xl lg:col-span-4">{dict.product.description}</h2>
+                <RichText text={product.description} className="lg:col-span-8" />
+              </div>
+            </>
           ) : null}
         </Container>
       </Section>

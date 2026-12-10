@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { HScroll } from "@/components/ui/h-scroll";
 import { CloseIcon } from "@/components/ui/icons";
 import { format } from "@/i18n/format";
 import { cn } from "@/lib/utils";
@@ -89,7 +90,7 @@ export function ShopBrowser({
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value as Sort)}
-              className="text-ink-900 min-h-11 cursor-pointer bg-transparent pe-1 text-[13px] underline decoration-1 underline-offset-[6px]"
+              className="text-ink-900 min-h-11 cursor-pointer bg-transparent pe-1 text-[13px] underline pointer-coarse:text-base decoration-1 underline-offset-[6px]"
             >
               <option value="newest">{labels.sortNewest}</option>
               <option value="price-asc">{labels.sortPriceAsc}</option>
@@ -104,7 +105,7 @@ export function ShopBrowser({
       </div>
 
       {kinds.length > 1 ? (
-        <div role="group" aria-label={labels.categoriesLabel} className="-mx-1 mt-4 flex gap-x-6 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <HScroll role="group" aria-label={labels.categoriesLabel} className="-mx-1 mt-4 flex gap-x-6 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => {
             const current = tab.key === kind;
             return (
@@ -122,7 +123,7 @@ export function ShopBrowser({
               </button>
             );
           })}
-        </div>
+        </HScroll>
       ) : null}
 
       {visible.length > 0 ? (

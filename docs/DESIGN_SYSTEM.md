@@ -88,6 +88,19 @@ Heading sizes (`<Heading size>`): `display` 36→60px, `xl` 30→36px, `lg` 24�
 
 Button variants also include `inverse` and `inverseGhost` for dark backgrounds.
 
+### Phone patterns (public site, 2026-12-10)
+
+Audit of every public page at 320 / 360 / 375 / 390 / 430 px in fr, ar and en (no horizontal overflow found; the issues were hierarchy and length). Rules that came out of it:
+
+- **Main action in the bar:** below `lg` the header shows a short teal pill (`nav.quote`: Devis / عرض سعر / Quote, accessible name = the full "Demander un devis") between the logo and the menu button.
+- **Sideways rows** (category links, offer chips, shop categories) use `components/ui/h-scroll.tsx`: they open on the current item (`aria-current`) and fade only the edge that hides more items (mirrored in Arabic). A list inside one ends with an empty `::after` item so the last link keeps a gutter once scrolled to the end.
+- **Explanations fold, results first:** on phones the catalogue legend ("Comment lire le catalogue") is one row that opens on demand, and the category header is tighter, so products start higher.
+- **Footer:** below `sm` the three link groups are 48 px rows that open (`components/layout/footer-group.tsx`); contact and the Creators band stay open. About 1 300 → 820 px at 320 px. From `sm` the footer is unchanged.
+- **No overview read twice:** `DivisionsSection compact` (Services page) gives phones a 16:9 photo and drops the example list, because each division has its own section right below.
+- **Commerce:** on a shop product page (phones) the "design alone" tile moves below the buy box, so title, price and sizes come right after the photo.
+- **Phones get a simpler page, not a smaller one (owner, 2026-12-10).** Below `sm`, secondary content is hidden or folded, never shrunk; tablets and desktops keep everything. Applied: homepage hero = headline, one sentence, one "Demander un devis" button, "Voir nos services", one product picture (the two small collage tiles, tracking link and control strip are hidden); the three audience rows follow as plain links; the process is a numbered list of step titles (the animated journey starts at `sm`); 3D and digital bands drop their check lists and notes; the Creators band shows one photo instead of three step cards; the closing keeps only the quote button and WhatsApp. Services hides the activity overview (`DivisionsSection phone="hidden"`); About hides the presentation that repeats the page lead and the approach details (`phone="compact"`). Product pages fold specifications and description (`components/ui/phone-fold.tsx`) and drop the category label and hint text. « Devenir créateur » shows its steps as small photos beside the text. New content must follow the same rule: ask whether a phone visitor needs it to understand MSLAB, pick a product or ask for a quote.
+- Touch fields that open the iOS keyboard or picker use 16 px text (`pointer-coarse:text-base`) so Safari does not zoom.
+
 ## 8. Accessibility baseline
 Skip link → `#main`; landmarks (`header`, `nav` with labels, `main`, `footer`); `aria-current` on active nav and language; visible focus everywhere; touch targets ≥ 40px in navigation; color contrast AA for all text tokens (fg-subtle darkened in M8 after axe flagged it).
 
