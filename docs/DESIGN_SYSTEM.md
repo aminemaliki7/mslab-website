@@ -129,13 +129,12 @@ Trademark check of the logo before print/signage use (logo approved 2026-11-14),
 | `EnvelopeIllustration` (letter rising) | `index.tsx` | Contact header |
 | `LostSheetIllustration` | `index.tsx` | 404 page |
 | `ProductArt` (notebook, pen, book, binder, stapler, paper, print, generic supplies) | `product-art.tsx` | Products without photos (cards, gallery). Chosen by `resolveProductVisual` (`src/features/catalog/visual.ts`): an uploaded photo always wins; otherwise the drawing MSLAB picked (`visual_key`), else keywords in the French slug |
-| `ProductPlaceholderIllustration` | `index.tsx` | Neutral fallback icon (no longer used on public pages) |
 
 The four homepage activities are **picture cards**: illustration first, then number, label and link.
 
 Page headers accept an `illustration` prop (shown from `md` up). Pass a width class when giving an illustration a `className`; without one it fills its container.
 
-**Motion** (`src/app/globals.css`): slow and subtle — `anim-float` (6–8 s), `anim-print` (7 s sheet output loop, fully visible ~85% of the time), `anim-draw` / `anim-draw-loop` (strokes), `anim-grow-x` (text lines composing, mirrored in RTL), `.reveal` (slide-up on scroll via CSS scroll-driven animations — transform only, never opacity, so text keeps full contrast; no JavaScript; content is simply in place where unsupported). Cards lift 2 px on hover. **Logo intro**: on the first page of a visit the header logo's sheet appears whole, then its corner turns over along the fold line and lands as the cyan flap (~1.3 s total). A tiny inline script in `app/[lang]/layout.tsx` sets `<html class="logo-intro">` once per browser session (`sessionStorage`); skipped under reduced motion.
+**Motion** (`src/app/globals.css`): slow and subtle — `anim-float` (6–8 s), `anim-print` (7 s sheet output loop, fully visible ~85% of the time), `anim-draw` / `anim-draw-loop` (strokes), `.reveal` (slide-up on scroll via CSS scroll-driven animations — transform only, never opacity, so text keeps full contrast; no JavaScript; content is simply in place where unsupported). Cards lift 2 px on hover. **Logo intro**: on the first page of a visit the header logo's sheet appears whole, then its corner turns over along the fold line and lands as the cyan flap (~1.3 s total). A tiny inline script in `app/[lang]/layout.tsx` sets `<html class="logo-intro">` once per browser session (`sessionStorage`); skipped under reduced motion.
 Accessibility: everything is disabled for `prefers-reduced-motion: reduce` (durations and delays zeroed; reveals not applied). Never animate text content or anything essential to understanding a page.
 
 ### Print-on-demand mockup studio

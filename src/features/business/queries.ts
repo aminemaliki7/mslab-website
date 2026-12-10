@@ -284,11 +284,6 @@ export async function recentActivities(limit = 6) {
   return data ?? [];
 }
 
-export async function lowStockProducts(limit = 6) {
-  const { data } = await listProducts({ view: "low" });
-  return data.slice(0, limit);
-}
-
 export async function reportForDay(day: string) {
   const db = await createSessionClient();
   const { data } = await db

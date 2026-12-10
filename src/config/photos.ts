@@ -79,9 +79,3 @@ export const PHOTOS = {
 } satisfies Record<string, StaticImageData>;
 
 export type PhotoKey = keyof typeof PHOTOS;
-
-/** Wide product views on a white background: shown whole (contain) on white, never cropped. */
-export const CONTAIN_PHOTOS: ReadonlySet<PhotoKey> = new Set<PhotoKey>([
-  "hoodies", "sketch", "tshirt",
-  "designedBusinessCards", "designedTshirt", "designedMug", "designedNotepad", "designedBrochure", "designedMailerBox",
-]);

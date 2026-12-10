@@ -16,9 +16,6 @@ export const SERVICE_ART: Record<string, ComponentType<{ className?: string }>> 
   "solutions-digitales": DigitalScene,
 };
 
-/** The four core services in display order (homepage picture cards). */
-export const CORE_SERVICE_SLUGS = ["impression-reprographie", "fournitures-de-bureau", "papeterie-fournitures-scolaires", "livres-ouvrages"];
-
 /** French slug of the print-on-demand service (dedicated page with gallery, form and tracking). */
 export const PRINT_ON_DEMAND_SLUG = "impression-a-la-demande";
 

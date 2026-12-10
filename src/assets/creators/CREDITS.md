@@ -26,20 +26,21 @@ AI-generated, and asked for them to replace every earlier picture in the MSLAB C
   shown with a photo of its product type (`productPhoto`). The product page must label it as an
   illustrative photo and also show the creator's design on the live preview.
 
+Cleanup 2026-12-10 (docs/PROJECT_CLEANUP_AUDIT.md, A1 #4): the five photos the site never imported
+(`mens-graphic-tee-02`, `mens-graphic-tee-04`, `womens-graphic-tee-02`, `womens-graphic-tee-04`,
+`printed-cap-04`) were removed from this folder. The four T-shirts still exist as house-store photos in
+`public/shop/mslab-originals/`, and every original stays in `design/creators-photos/`.
+`scripts/build-creator-photos.mjs` writes all fifteen again if it is re-run: delete the unused ones afterwards.
+
 | File | Shows |
 |---|---|
 | `mens-graphic-tee-01.webp` | Man, cream tee, sunset-over-waves print |
-| `mens-graphic-tee-02.webp` | Man, black tee, line-drawn astronaut |
-| `mens-graphic-tee-04.webp` | Man, white tee, black-and-white palm photo print |
 | `mens-hoodie-03.webp` | Man, sage hoodie, small mountain chest print |
 | `mens-sweatshirt-05.webp` | Man, charcoal sweatshirt, small globe chest print |
 | `womens-graphic-tee-01.webp` | Woman, white tee, pink flowers |
-| `womens-graphic-tee-02.webp` | Woman, black tee, line-drawn face |
-| `womens-graphic-tee-04.webp` | Woman, slate-blue tee, wave print |
 | `womens-hoodie-03.webp` | Woman, cream hoodie, small sun chest print |
 | `womens-sweatshirt-05.webp` | Woman, black sweatshirt, small daisy |
 | `folded-printed-apparel-05.webp` | Four folded printed tees |
-| `printed-cap-04.webp` | Black cap, mountain embroidery |
 | `printed-cushion-03.webp` | Cushion, leaf and sun print |
 | `printed-mug-02.webp` | White mug, wave print |
 | `printed-tote-bag-01.webp` | Canvas tote, mountains and sun |

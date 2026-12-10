@@ -1,5 +1,5 @@
 import type { Database } from "@/lib/supabase/database.types";
-import { formatAdminDateTime, type AdminDict, type AdminLang } from "./dictionary";
+import type { AdminDict } from "./dictionary";
 
 type Enums = Database["public"]["Enums"];
 export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
@@ -31,11 +31,5 @@ export const contentStatuses = (t: AdminDict) => withLabels(CONTENT_TONES, t.sta
 export const quotationStatuses = (t: AdminDict) => withLabels(QUOTATION_TONES, t.status.quotation);
 export const inquiryStatuses = (t: AdminDict) => withLabels(INQUIRY_TONES, t.status.inquiry);
 
-export const CONTENT_STATUS_KEYS = Object.keys(CONTENT_TONES) as Array<Enums["content_status"]>;
 export const QUOTATION_STATUS_KEYS = Object.keys(QUOTATION_TONES) as Array<Enums["quotation_status"]>;
 export const INQUIRY_STATUS_KEYS = Object.keys(INQUIRY_TONES) as Array<Enums["inquiry_status"]>;
-
-/** French date formatting kept for server code that has no interface language (emails, logs). */
-export function formatDateTime(value: string | null | undefined, lang: AdminLang = "fr"): string {
-  return formatAdminDateTime(value, lang);
-}

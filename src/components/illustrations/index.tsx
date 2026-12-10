@@ -83,15 +83,3 @@ export function LostSheetIllustration({ className }: { className?: string }) {
     </Svg>
   );
 }
-
-/** Small neutral placeholder for products without a photo. */
-export function ProductPlaceholderIllustration({ className }: { className?: string }) {
-  return (
-    <Svg viewBox="0 0 64 64" className={className}>
-      <path d="M18 8H40L50 18V54A2 2 0 0 1 48 56H18A2 2 0 0 1 16 54V10A2 2 0 0 1 18 8Z" fill={C.white} stroke={C.lineStrong} strokeWidth="2" />
-      <path d="M40 8V16A2 2 0 0 0 42 18H50Z" fill={C.line} />
-      <path d="M22 44L30 34L36 40L40 36L46 44Z" fill={C.lineStrong} />
-      <circle cx="40" cy="27" r="3" fill={C.lineStrong} />
-    </Svg>
-  );
-}

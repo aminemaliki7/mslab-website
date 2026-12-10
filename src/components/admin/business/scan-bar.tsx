@@ -1,28 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ScanIcon } from "@/components/admin/icons";
 import { Field, Input } from "@/components/ui/form";
-import { format } from "@/i18n/format";
-import type { BusinessDict } from "@/features/business/dictionary";
 import { isStorableCode, normalizeScannedCode } from "@/features/business/barcode";
 import { BarcodeScanner, type ScanFeedback } from "./barcode-scanner";
 import { useBusinessT } from "./use-business-t";
-
-/** Feedback for a code that matches no item, with a link to create one (new tab keeps the basket). */
-export function unknownCodeFeedback(code: string, canCreateItem: boolean, t: BusinessDict["scan"]): ScanFeedback {
-  return {
-    tone: "danger",
-    text: format(t.unknown, { code }),
-    action: canCreateItem ? (
-      <Link href={`/admin/inventory/items/new?barcode=${encodeURIComponent(code)}`} target="_blank" rel="noopener" className="underline underline-offset-4">
-        {t.createItem}
-      </Link>
-    ) : undefined,
-  };
-}
 
 /**
  * Scan bar of the sale and stock-purchase forms (ADR-030): camera button, a "barcode or reference"

@@ -196,11 +196,6 @@
   from { transform: translateY(105%); }
   to { transform: none; }
 }
-/* Images settle in: a slight zoom-out as they reach the screen. */
-@keyframes mslab-settle {
-  from { transform: scale(1.08); }
-  to { transform: none; }
-}
 /* Sticky header gains depth once the page has scrolled. */
 @keyframes mslab-header-lift {
   from { box-shadow: 0 0 0 0 rgb(14 26 43 / 0); }
@@ -210,22 +205,6 @@
 @keyframes mslab-ping {
   0% { transform: scale(1); opacity: 0.5; }
   80%, 100% { transform: scale(1.75); opacity: 0; }
-}
-/* Logo intro: the corner of the sheet turns over along the fold line (axis 1,1) and lands as
-   the cyan flap. Front half turns edge-on, then the flap turns in from the other side. */
-@keyframes mslab-corner-front {
-  0% { transform: none; opacity: 1; }
-  99% { transform: rotate3d(1, 1, 0, 89deg); opacity: 1; }
-  100% { transform: rotate3d(1, 1, 0, 90deg); opacity: 0; }
-}
-@keyframes mslab-corner-flap {
-  0% { transform: rotate3d(1, 1, 0, -90deg); }
-  70% { transform: rotate3d(1, 1, 0, 14deg); }
-  100% { transform: none; }
-}
-@keyframes mslab-crop-mark-enter {
-  from { transform: scale(0.65); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
 }
 /* Mobile menu sheet and its rows: a short drop-in, transform + opacity only. */
 @keyframes mslab-sheet-in {
@@ -346,7 +325,6 @@
   /* SVG parts animate around their own box. */
   .anim-float,
   .anim-print,
-  .anim-grow-x,
   .anim-grow-y {
     transform-box: fill-box;
     transform-origin: center;
@@ -361,47 +339,9 @@
     animation: mslab-draw 1.6s var(--ease-out-soft) both;
   }
   .anim-draw-loop { animation: mslab-draw 2.4s ease-in-out infinite alternate; }
-  .anim-grow-x {
-    transform-origin: left center;
-    animation: mslab-grow-x 0.9s var(--ease-out-soft) both;
-  }
-  [dir="rtl"] .anim-grow-x { transform-origin: right center; }
   .anim-grow-y {
     transform-origin: center bottom;
     animation: mslab-grow-y 4s var(--ease-out-soft) infinite;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-crop-mark { opacity: 0; animation: mslab-crop-mark-enter 0.35s var(--ease-out-soft) both; }
-    .hero-crop-mark-2 { animation-delay: 0.07s; }
-    .hero-crop-mark-3 { animation-delay: 0.14s; }
-    .hero-crop-mark-4 { animation-delay: 0.21s; }
-  }
-
-  /* Header logo intro, once per visit: <html class="logo-intro"> is set by an inline script
-     in app/[lang]/layout.tsx before first paint. Without the class the logo is static. */
-  .logo-corner-front,
-  .logo-corner-flap {
-    transform-box: view-box;
-    transform-origin: 28px 4px; /* middle of the fold line (24,0)–(32,8) */
-  }
-  .logo-corner-front { opacity: 0; }
-  .logo-corner-flap { transition: transform 0.35s var(--ease-out-soft), filter 0.35s var(--ease-out-soft); }
-  .logo-corner-flap-front,
-  .logo-corner-flap-back { transition: opacity 0.14s ease 0.14s; }
-  .logo-corner-flap-back { opacity: 0; }
-  .logo-lockup:hover .logo-corner-flap,
-  a:focus-visible .logo-lockup .logo-corner-flap {
-    transform: perspective(48px) rotate3d(1, 1, 0, -145deg) translateZ(2px);
-    filter: drop-shadow(0 1px 1px rgb(8 17 29 / 0.45));
-  }
-  .logo-lockup:hover .logo-corner-flap-front,
-  a:focus-visible .logo-lockup .logo-corner-flap-front { opacity: 0; }
-  .logo-lockup:hover .logo-corner-flap-back,
-  a:focus-visible .logo-lockup .logo-corner-flap-back { opacity: 1; }
-  @media (prefers-reduced-motion: no-preference) {
-    .logo-intro .logo-corner-front { animation: mslab-corner-front 0.35s ease-in 0.45s both; }
-    .logo-intro .logo-corner-flap { animation: mslab-corner-flap 0.5s var(--ease-out-soft) 0.8s backwards; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -421,14 +361,6 @@
       .reveal-stagger > :nth-child(3) { --i: 2; }
       .reveal-stagger > :nth-child(4) { --i: 3; }
       .reveal-stagger > :nth-child(n + 5) { --i: 4; }
-      /* Photos zoom out gently as they scroll in. The frame clips (overflow: hidden makes it a
-         scroll container), so the timeline is taken from the frame's own view of the page. */
-      .settle-frame { view-timeline-name: --settle; }
-      .reveal-settle {
-        animation: mslab-settle linear both;
-        animation-timeline: --settle;
-        animation-range: entry 0% cover 45%;
-      }
     }
     @supports (animation-timeline: scroll()) {
       .header-lift {
@@ -480,19 +412,6 @@
   /* Touch screens: a short press-down instead of the hover lift, so a tap is felt. */
   @media (hover: none) {
     .lift { transition-duration: 0.12s; }
-/*
- * Phones and tablets (coarse pointer): form text at 16 px — iOS Safari zooms the whole page into
- * any smaller field and stays zoomed — and disclosure rows tall enough to tap (44 px).
- * Unlayered, so it wins over the text-[0.8125rem] utilities on purpose.
- */
-@media (pointer: coarse) {
-  html[data-surface="admin"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select, textarea) {
-    font-size: 1rem;
-  }
-  html[data-surface="admin"] main summary:not([class*="min-h"]) {
-    padding-block: 0.75rem;
-  }
-}
     .lift:active { transform: scale(0.98); }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -560,6 +479,19 @@ html[data-surface="admin"] body {
 html[data-surface="admin"] :lang(ar) body,
 html[data-surface="admin"] [lang="ar"] {
   line-height: 1.65;
+}
+/*
+ * Phones and tablets (coarse pointer): form text at 16 px — iOS Safari zooms the whole page into
+ * any smaller field and stays zoomed — and disclosure rows tall enough to tap (44 px).
+ * Unlayered, so it wins over the text-[0.8125rem] utilities on purpose.
+ */
+@media (pointer: coarse) {
+  html[data-surface="admin"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select, textarea) {
+    font-size: 1rem;
+  }
+  html[data-surface="admin"] main summary:not([class*="min-h"]) {
+    padding-block: 0.75rem;
+  }
 }
 /* Figures line up in tables and KPI cards. */
 html[data-surface="admin"] .tabular-nums,
