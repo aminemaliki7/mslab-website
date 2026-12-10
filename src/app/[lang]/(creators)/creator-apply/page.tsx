@@ -29,7 +29,9 @@ const PROCESS_SIZES = "(min-width: 768px) 33vw, 100vw";
 
 /**
  * MSLAB Creators — public application ("Édition", DESIGN_SYSTEM §13). From the file to the
- * product (a printed tee, folded tees, a printed tote), who does what, the FAQ, then the form beside
+ * product, told as one order: a design on a catalogue product (the sunset tote), the order
+ * printed and packed (the folded tees, framed to keep the sunset-and-waves tee in the pile), then the
+ * customer wearing that same tee. Then who does what, the FAQ, then the form beside
  * what happens after. The commission is described as in the draft creator terms — a fixed
  * amount per product from MSLAB's schedule — with no figure: none is published yet.
  */
@@ -41,11 +43,13 @@ export default async function CreatorApplyPage() {
   const path = localizedPath(locale, { route: "creator-apply" });
   const [design, making, delivery] = a.process;
 
-  const photo = (src: StaticImageData, alt: string) => <Image src={src} alt={alt} sizes={PROCESS_SIZES} quality={CREATOR_PHOTO_QUALITY} className="aspect-[4/5] w-full object-cover" />;
+  const photo = (src: StaticImageData, alt: string, position = "object-center") => (
+    <Image src={src} alt={alt} sizes={PROCESS_SIZES} quality={CREATOR_PHOTO_QUALITY} className={`aspect-[4/5] w-full object-cover ${position}`} />
+  );
   const figures = [
-    { step: design, media: photo(CREATOR_PHOTOS.womensGraphicTee01, design.alt) },
-    { step: making, media: photo(CREATOR_PHOTOS.foldedApparel, making.alt) },
-    { step: delivery, media: photo(CREATOR_PHOTOS.printedTote, delivery.alt) },
+    { step: design, media: photo(CREATOR_PHOTOS.printedTote, design.alt) },
+    { step: making, media: photo(CREATOR_PHOTOS.foldedApparel, making.alt, "object-left") },
+    { step: delivery, media: photo(CREATOR_PHOTOS.mensGraphicTee01, delivery.alt) },
   ];
 
   return (

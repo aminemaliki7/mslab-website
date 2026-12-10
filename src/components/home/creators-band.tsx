@@ -17,9 +17,10 @@ export function CreatorsBand({ dict, applyHref, shopHref }: { dict: Dictionary; 
   const a = dict.creators.apply;
   const [design, making, delivery] = a.process;
   const stages: { step: { title: string; body: string; alt: string }; photo: StaticImageData }[] = [
-    { step: design, photo: CREATOR_PHOTOS.womensGraphicTee01 },
+    // Same photos as the « Devenir créateur » page, whose alt texts these steps share.
+    { step: design, photo: CREATOR_PHOTOS.printedTote },
     { step: making, photo: CREATOR_PHOTOS.foldedApparel },
-    { step: delivery, photo: CREATOR_PHOTOS.printedTote },
+    { step: delivery, photo: CREATOR_PHOTOS.mensGraphicTee01 },
   ];
   const headingId = `${CREATORS_BAND_ID}-heading`;
 
